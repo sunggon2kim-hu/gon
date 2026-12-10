@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>내 자산 노트</title>
+<title>곤패밀리 자산 노트</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap">
 <style>
@@ -32,12 +32,43 @@ table{width:100%;border-collapse:collapse}th{text-align:start;font-size:13px;col
 .gate{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;z-index:20;padding:16px;overflow:auto}
 .gbox{max-width:400px;width:100%;display:grid;gap:14px}.gbox h1{font-size:28px;font-weight:800}.gbox label{display:grid;gap:6px;font-weight:600}.gbox .chk{display:flex;gap:8px;align-items:center;font-weight:400}
 .gbox .hint{font-weight:400}#g-msg.err{color:var(--up)}
-.gmark{width:44px;height:44px;border-radius:12px;background:var(--yel)}
+.gwrap{width:100%;max-width:980px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
+.gart{position:relative;border-radius:22px;overflow:hidden;aspect-ratio:4/5;background:#f2b45a}.gart svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.gart p{position:absolute;left:24px;right:24px;top:22px;margin:0;color:#fff;font-size:clamp(19px,2.4vw,26px);font-weight:800;line-height:1.3;text-shadow:0 1px 12px #0005}
+.gart p span{display:block;font-size:14px;font-weight:500;margin-top:6px;opacity:.92}
+@media(max-width:760px){.gate{place-items:start center}.gwrap{grid-template-columns:minmax(0,1fr);gap:20px}.gart{aspect-ratio:16/10}.gart p{top:auto;bottom:16px;left:34%;right:14px;text-align:right;font-size:16px;word-break:keep-all}.gart p span{display:none}}
 </style>
 <div class="gate" id="gate">
+ <div class="gwrap">
+  <div class="gart" aria-hidden="true">
+    <svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMax slice">
+      <defs>
+        <linearGradient id="gsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5f8291"/><stop offset=".38" stop-color="#e9a65a"/><stop offset=".62" stop-color="#ffd27a"/><stop offset="1" stop-color="#f6b453"/></linearGradient>
+        <radialGradient id="gsun" cx="285" cy="290" r="190" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fffbe8"/><stop offset=".12" stop-color="#fff0b8"/><stop offset=".4" stop-color="#ffd84a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd84a" stop-opacity="0"/></radialGradient>
+        <linearGradient id="gfog" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe2a0" stop-opacity="0"/><stop offset="1" stop-color="#ffe2a0" stop-opacity=".7"/></linearGradient>
+      </defs>
+      <rect width="400" height="500" fill="url(#gsky)"/>
+      <circle cx="285" cy="290" r="190" fill="url(#gsun)"/>
+      <circle cx="285" cy="290" r="26" fill="#fffdf2"/>
+      <g fill="#fff6dc" opacity=".35"><path d="M285 290 L400 205 L400 235Z"/><path d="M285 290 L400 330 L400 362Z"/><path d="M285 290 L190 150 L215 145Z"/></g>
+      <path d="M0 330 L40 305 L85 318 L130 290 L170 308 L215 285 L260 312 L310 296 L360 318 L400 300 L400 500 L0 500Z" fill="#d9a46a" opacity=".55"/>
+      <path d="M0 360 L55 330 L95 345 L150 318 L190 342 L240 330 L300 352 L350 338 L400 356 L400 500 L0 500Z" fill="#a9825a" opacity=".75"/>
+      <rect y="330" width="400" height="70" fill="url(#gfog)"/>
+      <path d="M0 405 L45 380 L80 392 L110 372 L150 398 L205 388 L260 410 L330 395 L400 412 L400 500 L0 500Z" fill="#5d4b3a"/>
+      <path d="M60 500 L92 420 L108 404 L124 396 L140 402 L152 418 L178 500Z" fill="#2b231d"/>
+      <g fill="#1d1814" stroke="#1d1814" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M118 398 L120 370 L125 370 L124 398Z M128 398 L127 370 L132 370 L135 398Z" stroke-width="1.5"/>
+        <path d="M117 372 L119 344 Q126 338 133 344 L135 372Z" stroke-width="1.5"/>
+        <circle cx="126" cy="331" r="7.5"/>
+        <path d="M132 347 L139 327 L141 306" fill="none" stroke-width="5.5"/>
+        <circle cx="141.5" cy="303" r="4"/>
+        <path d="M120 348 L114 362 L116 374" fill="none" stroke-width="5"/>
+      </g>
+    </svg>
+    <p>오늘의 한 줄 기록이<br>곤패밀리의 내일을 만듭니다<span>매달 한 번, 우리 가족 자산을 함께 결산해요</span></p>
+  </div>
   <form class="gbox" id="gf" autocomplete="on">
-    <div class="gmark" aria-hidden="true"></div>
-    <h1>내 자산 노트</h1>
+    <h1>곤패밀리 자산 노트</h1>
     <p id="g-desc" class="mute" style="margin:0">불러오는 중…</p>
     <div id="g-fields" hidden style="display:grid;gap:14px">
       <label>아이디<input id="g-id" name="username" autocomplete="username" autocapitalize="off" spellcheck="false" required></label>
@@ -50,6 +81,7 @@ table{width:100%;border-collapse:collapse}th{text-align:start;font-size:13px;col
     </div>
     <p id="g-msg" class="small" role="alert" style="margin:0"></p>
   </form>
+ </div>
 </div>
 
 <style>
@@ -63,7 +95,7 @@ button:disabled{opacity:.45;cursor:default}
 </style>
 <header class="band top" style="padding-bottom:14px">
   <div class="wrap">
-    <h1>내 자산 노트</h1>
+    <h1>곤패밀리 자산 노트</h1>
     <div class="mon">
       <button data-act="prev" aria-label="이전 달">‹</button>
       <select id="msel" aria-label="월 선택"></select>
@@ -313,7 +345,7 @@ $('#gf').addEventListener('submit',async e=>{
       const t=$('#g-tok').value.trim();if(!t)return gMsg('처음 한 번은 GitHub 토큰이 필요해요.',1);
       gMsg('암호화해서 저장소에 만드는 중…');
       salt=crypto.getRandomValues(new Uint8Array(16));key=await derive(id,pw,salt);tok=t;S=blank();
-      try{await writeAll('내 자산 노트 시작')}catch(err){key=null;tok='';return gMsg(err.status===401||err.status===403||err.status===404?'토큰이 올바르지 않거나 my-assets 저장소에 쓰기 권한이 없어요.':'저장소에 쓰지 못했어요. 잠시 뒤 다시 시도해 주세요.',1)}
+      try{await writeAll('곤패밀리 자산 노트 시작')}catch(err){key=null;tok='';return gMsg(err.status===401||err.status===403||err.status===404?'토큰이 올바르지 않거나 my-assets 저장소에 쓰기 권한이 없어요.':'저장소에 쓰지 못했어요. 잠시 뒤 다시 시도해 주세요.',1)}
       await saveTok(t);if($('#g-rem').checked)await remember();mode='gh';$('#gate').hidden=true;render();route();toast('시작했어요. 자산 기록 탭에서 첫 기록을 적어 보세요.');return;
     }
     gMsg('확인 중…');key=await derive(id,pw,salt);
