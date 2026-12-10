@@ -105,7 +105,7 @@ button:disabled{opacity:.45;cursor:default}
     </div>
   </div>
   <div class="wrap">
-    <nav id="nav"><a href="#dashboard">대시보드</a><a href="#assets">자산 기록</a><a href="#loans">대출 현황</a><a href="#ledger">가계부</a><a href="#notes">월간 메모·설정</a></nav>
+    <nav id="nav"><a href="#dashboard">대시보드</a><a href="#assets">자산 기록</a><a href="#loans">대출 현황</a><a href="#pens">연금 현황</a><a href="#ledger">가계부</a><a href="#notes">월간 메모·설정</a></nav>
     <div class="mbar"><span id="mstate"></span><div class="mb"><button id="b-save" data-act="save">저장</button><button id="b-close" class="pri" data-act="close">월마감</button></div></div>
     <div id="banner" class="banner" hidden>
       <div style="flex:1 1 420px"><b>저장을 켜려면 딱 한 번만 GitHub 토큰을 등록해 주세요.</b> <span class="small mute">한 번 등록하면 휴대폰·다른 PC는 로그인만 하면 저장됩니다.</span>
@@ -165,6 +165,7 @@ button:disabled{opacity:.45;cursor:default}
       <div class="box"><h2>예산 대비 지출</h2><div id="bud"></div></div>
       <div class="box"><h2>대출 상환 현황</h2><div id="dln"></div></div>
     </div>
+    <div class="box"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline"><h2>연금 현황</h2><span class="small mute" id="dpn-s"></span></div><div id="dpn"></div></div>
   </div>
 </section>
 
@@ -187,7 +188,7 @@ button:disabled{opacity:.45;cursor:default}
       <div class="ymp-lg"><span>● 기록 있음</span><span>✓ 마감됨</span><span>빈칸: 아직 기록 없음</span></div>
     </div>
     <div class="hd"><h2 style="margin:0"><span id="a-month"></span> 자산 기록</h2>
-      <div class="btns"><label class="cmpl" style="margin:0">비교 기준 <select id="bsel2" aria-label="비교 기준 월" style="background:var(--bg);color:var(--ink);border-color:var(--line)"></select></label><button id="a-copy" data-act="copy-prev">지난달 기록 불러오기</button><button id="a-ln" data-act="ln-sync">대출 잔액 반영</button><button class="pri" id="a-add" data-act="add-acct">계좌·항목 추가</button></div></div>
+      <div class="btns"><label class="cmpl" style="margin:0">비교 기준 <select id="bsel2" aria-label="비교 기준 월" style="background:var(--bg);color:var(--ink);border-color:var(--line)"></select></label><button id="a-copy" data-act="copy-prev">지난달 기록 불러오기</button><button id="a-ln" data-act="ln-sync">대출 잔액 반영</button><button id="a-pn" data-act="pn-sync">연금 평가액 반영</button><button class="pri" id="a-add" data-act="add-acct">계좌·항목 추가</button></div></div>
     <table class="stack" id="a-table"><thead><tr><th>계좌·항목</th><th>분류</th><th class="r">금액(만원)</th><th class="r" id="a-dh">비교 기준 대비</th><th></th></tr></thead><tbody id="a-body"></tbody></table>
     <div class="tot" id="a-tot"></div>
     <p class="small mute">매달 말일 기준 잔액을 만원 단위로 적어 주세요. 부채는 양수로 적으면 순자산에서 빠집니다. ‘대출 잔액 반영’을 누르면 대출 현황의 남은 금액이 같은 이름의 부채 항목에 들어갑니다. 증감은 위에서 고른 비교 기준 월의 같은 이름·분류 항목과 비교합니다.</p>
@@ -215,6 +216,28 @@ button:disabled{opacity:.45;cursor:default}
       <button class="pri" type="submit">대출 추가</button>
     </form>
     <p class="small mute" style="margin:0">대출 금액은 처음 빌린 금액(또는 지금부터 관리할 시작 잔액)을 적고, 매달 갚은 원금을 상환 기록에 더하면 남은 금액이 자동으로 계산됩니다. 이자는 남은 금액에 영향을 주지 않으며, 체크하면 가계부의 금융비용 지출로도 기록됩니다.</p>
+  </div>
+</section>
+
+<style>
+.add.pnf{grid-template-columns:minmax(0,1fr) 10em 11em 10em auto}.add.ppayf{grid-template-columns:10em 11em minmax(0,1fr) auto}
+.phead{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;align-items:end}.phead label{font-size:13px;color:var(--mute);display:grid;gap:4px}
+.pst{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.pst div{background:var(--card);border-radius:12px;padding:10px 12px}.pst b{display:block;font-size:19px}
+@media(max-width:900px){.add.pnf,.add.ppayf{grid-template-columns:repeat(2,minmax(0,1fr))}.pst{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section id="pens" class="band" hidden>
+  <div class="wrap" style="display:grid;gap:18px">
+    <div class="hd" style="margin:0"><h2 style="margin:0">연금 현황</h2><div class="stats" id="pn-sum" style="margin:0;flex:1;max-width:760px"></div></div>
+    <div class="box" id="pn-tax"></div>
+    <div id="pn-list" style="display:grid;gap:16px"></div>
+    <form class="add pnf" id="pnf">
+      <label>연금 이름<input name="n" placeholder="예: 연금저축펀드, 회사 퇴직연금"></label>
+      <label>종류<select name="k"></select></label>
+      <label>현재 평가금액(원)<input name="v" class="num money" inputmode="numeric" placeholder="0"></label>
+      <label>가입일<input name="s" type="date"></label>
+      <button class="pri" type="submit">연금 추가</button>
+    </form>
+    <p class="small mute" style="margin:0">계좌마다 납입할 때 납입 기록을 더하고, 가끔 증권사·은행 앱에서 본 평가금액을 고치면 수익과 수익률이 계산됩니다. 국민연금은 평가금액 대신 예상 월 수령액만 적어 두어도 됩니다. ‘자산 기록’ 탭의 ‘연금 평가액 반영’을 누르면 평가금액이 연금 분류 항목에 들어갑니다.</p>
   </div>
 </section>
 
@@ -304,7 +327,7 @@ const fw=v=>Math.round(v).toLocaleString()+'원';
 const fwc=v=>Math.abs(v)>=100000?fm(v/10000)+'원':fw(v);
 const pc=v=>(v*100).toFixed(Math.abs(v)<.1?1:0)+'%';
 const arrow=(v,f)=>v>0?`<span class="up">▲ ${f(v)}</span>`:v<0?`<span class="dn">▼ ${f(-v)}</span>`:'<span class="mute">변동 없음</span>';
-const blank=()=>({months:{},budget:{...DEF_B},th:{...DEF_TH},loans:[]});
+const blank=()=>({months:{},budget:{...DEF_B},th:{...DEF_TH},loans:[],pensions:[]});
 
 const dirty=new Set();let base='-1';try{base=localStorage.getItem('an_base')||'-1'}catch(e){}
 const REL={'-1':'전월','-3':'3개월 전','-6':'6개월 전','-12':'1년 전',ytd:'연초'};
@@ -329,9 +352,9 @@ const hdr=()=>{const h={Accept:'application/vnd.github+json'};if(tok)h.Authoriza
 async function getFile(){const r=await fetch(API+'?ref=main&t='+Date.now(),{headers:hdr(),cache:'no-store'});if(r.status===404)return null;if(!r.ok){const e=new Error('GET '+r.status);e.status=r.status;throw e}const j=await r.json();return{sha:j.sha,doc:JSON.parse(dec.decode(fromB64(j.content.replace(/\s/g,''))))}}
 async function putFile(doc,msg){const body={message:msg,content:toB64(enc.encode(JSON.stringify(doc))),branch:'main'};if(sha)body.sha=sha;
   const r=await fetch(API,{method:'PUT',headers:{...hdr(),'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok){const e=new Error('PUT '+r.status);e.status=r.status;throw e}sha=(await r.json()).content.sha}
-async function writeAll(msg){const doc={v:1,salt:toB64(salt),...await seal({months:S.months,budget:S.budget,th:S.th,loans:S.loans,tok:tok||undefined})};
+async function writeAll(msg){const doc={v:1,salt:toB64(salt),...await seal({months:S.months,budget:S.budget,th:S.th,loans:S.loans,pensions:S.pensions,tok:tok||undefined})};
   try{await putFile(doc,msg)}catch(e){if(e.status!==409&&e.status!==422)throw e;const r=await getFile();sha=r?r.sha:null;await putFile(doc,msg)}}
-function norm(x){const n=blank();Object.assign(n.budget,x.budget||{});Object.assign(n.th,x.th||{});n.loans=(x.loans||[]).map(l=>({...l,pay:(l.pay||[]).map(p=>({...p}))}));
+function norm(x){const n=blank();Object.assign(n.budget,x.budget||{});Object.assign(n.th,x.th||{});n.loans=(x.loans||[]).map(l=>({...l,pay:(l.pay||[]).map(p=>({...p}))}));n.pensions=(x.pensions||[]).map(l=>({...l,pay:(l.pay||[]).map(p=>({...p}))}));
   for(const [ym,m] of Object.entries(x.months||{}))if(/^\d{4}-\d{2}$/.test(ym))n.months[ym]={snap:(m.snap||[]).map(r=>({...r})),tx:(m.tx||[]).map(r=>({...r})),note:{sum:'',warn:'',todo:'',...(m.note||{})},closed:m.closed||null};return n}
 async function loadTok(){tok='';try{const t=localStorage.getItem('an_tok');if(t)tok=(await unseal(JSON.parse(t))).t||''}catch(e){tok=''}}
 async function saveTok(t){tok=t;try{localStorage.setItem('an_tok',JSON.stringify(await seal({t})))}catch(e){}}
@@ -353,7 +376,7 @@ async function boot(){
   gateMode(false);
 }
 $('#gf').addEventListener('submit',async e=>{
-  e.preventDefault();const id=$('#g-id').value.trim(),pw=$('#g-pw').value,btn=$('#g-btn');if(!id||!pw)return;
+  e.preventDefault();if(mode==='gh')return;const id=$('#g-id').value.trim(),pw=$('#g-pw').value,btn=$('#g-btn');if(!id||!pw)return;
   btn.disabled=true;
   try{
     if(setup){
@@ -404,12 +427,12 @@ $('#tokf').addEventListener('submit',async e=>{e.preventDefault();const t=$('#to
 /* ---------- 화면 ---------- */
 function months(){const set=new Set([THIS,cur]);for(const k of Object.keys(S.months)){const m=S.months[k];if(m.snap.length||m.tx.length||m.note.sum||m.note.warn||m.note.todo)set.add(k)}return [...set].sort()}
 function render(){
-  if(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&document.activeElement.closest('#assets,#notes,#bud-ed,#ths,#ln-list')&&document.activeElement.id!=='ymp-y'){pendingRender=true;return}
+  if(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&document.activeElement.closest('#assets,#notes,#bud-ed,#ths,#ln-list,#pn-list')&&document.activeElement.id!=='ymp-y'){pendingRender=true;return}
   pendingRender=false;
   $('#banner').hidden=!(mode==='gh'&&!tok);
   $('#msel').innerHTML=months().map(m=>`<option value="${m}"${m===cur?' selected':''}>${ymL(m)}${peek(m)?.closed?' · 마감':''}</option>`).join('');
   for(const id of ['#h-month','#a-month','#l-month','#n-month'])$(id).textContent=ymL(cur);
-  rBase();rDash();rCmp();rAssets();rLoans();rLedger();rNotes();rBar();
+  rBase();rDash();rCmp();rAssets();rLoans();rPens();rLedger();rNotes();rBar();
 }
 function bYm(){if(base==='ytd')return Object.keys(S.months).filter(m=>m.slice(0,4)===cur.slice(0,4)&&m<cur&&tot(m).has).sort()[0]||null;if(base[0]==='-')return addM(cur,+base);return /^\d{4}-\d{2}$/.test(base)&&base<cur?base:null}
 function bLab(){const m=bYm();return m?(REL[base]?REL[base]+'('+(+m.slice(5))+'월)':ymL(m)):(REL[base]||'기준 월')}
@@ -445,6 +468,9 @@ function rDash(){
   const b=S.budget,cats=ECATS.filter(c=>(b[c]||0)>0||f.by[c]);
   $('#bud').innerHTML=cats.length?cats.map(c=>{const s=f.by[c]||0,B=b[c]||0,r=B?s/B:1;return `<div class="row"><span>${c}</span><div class="bar"><i class="${r>1?'o':r>=.9?'n':''}" style="width:${Math.min(100,r*100).toFixed(1)}%"></i></div><span class="num r">${fw(s)} / ${B?fw(B):'예산 없음'}${B?` · ${Math.round(r*100)}%`:''}</span></div>`}).join(''):'<p class="mute">가계부 탭 아래에서 분류별 월 예산을 정하면 여기에 사용률이 보입니다.</p>';
   $('#dln').innerHTML=S.loans.length?S.loans.map(l=>{const P=num(l.p),pd=lPaid(l),r=P?pd/P:0;return `<div class="row"><span>${esc(l.n)}</span><div class="bar"><i class="d" style="width:${Math.min(100,r*100).toFixed(1)}%"></i></div><span class="num r">남은 ${fwc(Math.max(P-pd,0))} · 상환 ${pc(r)}</span></div>`}).join(''):'<p class="mute">대출 현황 탭에서 대출을 등록하면 상환 진행이 보입니다.</p>';
+  const PS=S.pensions,mx=Math.max(1,...PS.map(p=>num(p.v)));
+  $('#dpn-s').textContent=PS.length?`합계 ${fwc(PS.reduce((a,p)=>a+num(p.v),0))} · 올해 세액공제 대상 납입 ${fwc(taxBase(cur.slice(0,4)).cap)} / 900만원`:'';
+  $('#dpn').innerHTML=PS.length?PS.map(p=>{const v=num(p.v),pd=pPaid(p),g=v-pd;return `<div class="row"><span>${esc(p.n)}</span><div class="bar"><i style="width:${(v/mx*100).toFixed(1)}%"></i></div><span class="num r">${v?fwc(v):'평가액 없음'}${v&&pd?` · <span class="${g>=0?'up':'dn'}">${g>=0?'+':''}${pc(g/pd)}</span>`:''}</span></div>`}).join(''):'<p class="mute">연금 현황 탭에서 연금저축·IRP·퇴직연금 등을 등록하면 여기에 보입니다.</p>';
   drawNW();drawFL();
 }
 function alerts(){
@@ -505,7 +531,7 @@ function rYmp(){
 function rAssets(){rYmp();
   const bm=bYm(),rows=peek(cur)?.snap||[],pm=(bm&&peek(bm)?.snap)||[],lk=!!peek(cur)?.closed,ds=lk?' disabled':'';
   $('#a-dh').textContent=bLab()+' 대비';const pp=peek(addM(cur,-1))?.snap||[];
-  $('#a-copy').hidden=lk||!(rows.length===0&&pp.length>0);$('#a-add').hidden=lk;$('#a-ln').hidden=lk||!S.loans.length;
+  $('#a-copy').hidden=lk||!(rows.length===0&&pp.length>0);$('#a-add').hidden=lk;$('#a-ln').hidden=lk||!S.loans.length;$('#a-pn').hidden=lk||!S.pensions.some(p=>num(p.v));
   $('#a-body').innerHTML=rows.length?rows.map(r=>`<tr data-id="${esc(r.id)}"><td><input data-f="n"${ds} value="${esc(r.n)}" aria-label="항목 이름"></td><td><select data-f="c"${ds} aria-label="분류">${ACATS.map(c=>`<option${c===r.c?' selected':''}>${c}</option>`).join('')}</select></td><td><input data-f="a"${ds} class="num" style="text-align:right" inputmode="numeric" value="${num(r.a).toLocaleString()}" aria-label="금액 만원"></td><td class="num r dl">${delta(r,pm)}</td><td><button data-act="del-acct"${ds} aria-label="삭제">삭제</button></td></tr>`).join(''):`<tr><td colspan="5" class="mute" style="padding:18px 8px">이번 달 기록이 없습니다. ${pp.length?'‘지난달 기록 불러오기’로 시작해 금액만 고치세요.':'‘계좌·항목 추가’로 시작하세요.'}</td></tr>`;
   rTot();
 }
@@ -538,6 +564,40 @@ function rLoans(){
       <table class="stack"><thead><tr><th>상환일</th><th class="r">원금 상환</th><th class="r">이자</th><th class="r">상환 후 남은 금액</th><th>메모</th><th></th></tr></thead><tbody>${rows.length?rows.map(x=>`<tr data-pid="${esc(x.id)}"><td class="num">${esc(x.d)}</td><td class="num r">${fw(num(x.a))}</td><td class="num r">${num(x.i)?fw(num(x.i)):'–'}</td><td class="num r">${fw(Math.max(x.run,0))}</td><td>${esc(x.m)}</td><td><button data-act="pay-del"${peek(x.d.slice(0,7))?.closed?' disabled':''}>삭제</button></td></tr>`).join(''):'<tr><td colspan="6" class="mute" style="padding:14px 8px">아직 상환 기록이 없습니다.</td></tr>'}</tbody></table>
     </div>`}).join(''):'<p class="mute" style="margin:0">등록된 대출이 없습니다. 아래에서 대출을 추가하세요.</p>';
 }
+const PK=['연금저축','IRP','퇴직연금(DC)','퇴직연금(DB)','국민연금','개인연금보험','기타'];
+const pPaid=(p,y)=>(p.pay||[]).filter(x=>!y||x.d.slice(0,4)===y).reduce((a,x)=>a+num(x.a),0);
+function taxBase(y){let ps=0,ir=0;for(const p of S.pensions){if(p.k==='연금저축')ps+=pPaid(p,y);else if(p.k==='IRP')ir+=pPaid(p,y)}return{ps,ir,cap:Math.min(Math.min(ps,6e6)+ir,9e6)}}
+function rPens(){
+  const P=S.pensions,yr=cur.slice(0,4),tv=P.reduce((a,p)=>a+num(p.v),0),tp=P.reduce((a,p)=>a+pPaid(p),0),ty=P.reduce((a,p)=>a+pPaid(p,yr),0),gb=P.filter(p=>num(p.v)&&pPaid(p)),gv=gb.reduce((a,p)=>a+num(p.v)-pPaid(p),0),gp=gb.reduce((a,p)=>a+pPaid(p),0);
+  $('#pn-sum').innerHTML=[['평가금액 합계',fwc(tv)],['누적 납입',fwc(tp)],['평가 손익',gp?`${gv>=0?'+':'-'}${fwc(Math.abs(gv))} (${gv>=0?'+':''}${pc(gv/gp)})`:'–'],[`${yr}년 납입`,fwc(ty)]].map(([k,v])=>`<div><span class="small mute">${k}</span><b class="num">${v}</b></div>`).join('');
+  const t=taxBase(yr),r=t.cap/9e6;
+  $('#pn-tax').innerHTML=`<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;align-items:baseline"><b>${yr}년 세액공제 대상 납입</b><span class="num">${fw(t.cap)} / 9,000,000원 · 남은 한도 ${fw(9e6-t.cap)}</span></div>
+    <div class="bar" style="margin:10px 0 8px"><i class="${r>=1?'':'d'}" style="width:${Math.min(100,r*100).toFixed(1)}%"></i></div>
+    <div class="small mute">연금저축 ${fw(t.ps)} (한도 600만원) · IRP ${fw(t.ir)} · 합산 한도 900만원. 예상 세액공제 약 ${fw(t.cap*.132)}~${fw(t.cap*.165)} (총급여 5,500만원 이하 16.5%, 초과 13.2%)</div>`;
+  const dd=cur===THIS?TODAY:cur+'-01';
+  $('#pn-list').innerHTML=P.length?P.map(p=>{
+    const v=num(p.v),pd=pPaid(p),g=v-pd;let run=0;
+    const rows=(p.pay||[]).slice().sort((a,b)=>a.d.localeCompare(b.d)).map(x=>{run+=num(x.a);return{...x,run}}).reverse();
+    return `<div class="box ln" data-pid="${esc(p.id)}">
+      <div class="phead">
+        <label>연금 이름<input data-pf="n" value="${esc(p.n)}"></label>
+        <label>종류<select data-pf="k">${PK.map(k=>`<option${k===p.k?' selected':''}>${k}</option>`).join('')}</select></label>
+        <label>현재 평가금액(원)<input data-pf="v" class="num money" inputmode="numeric" value="${v?v.toLocaleString():''}" placeholder="0"></label>
+        <label>평가 기준일<input data-pf="vd" type="date" value="${esc(p.vd||'')}"></label>
+        <label>예상 월 수령액(원)<input data-pf="e" class="num money" inputmode="numeric" value="${num(p.e)?num(p.e).toLocaleString():''}" placeholder="선택"></label>
+        <button data-act="pn-del">연금 삭제</button>
+      </div>
+      <div class="pst"><div><span class="small mute">누적 납입</span><b class="num">${fw(pd)}</b></div><div><span class="small mute">평가금액</span><b class="num">${v?fw(v):'–'}</b></div><div><span class="small mute">평가 손익</span><b class="num ${v&&pd?(g>=0?'up':'dn'):''}">${v&&pd?(g>=0?'+':'-')+fw(Math.abs(g)):'–'}</b></div><div><span class="small mute">수익률</span><b class="num ${v&&pd?(g>=0?'up':'dn'):''}">${v&&pd?(g>=0?'+':'')+pc(g/pd):'–'}</b></div></div>
+      <form class="add ppayf">
+        <label>납입일<input name="d" type="date" value="${dd}" required></label>
+        <label>납입액(원)<input name="a" class="num money" inputmode="numeric" placeholder="0"></label>
+        <label class="w">메모<input name="m" placeholder="예: 12월 정기 납입, 연말 추가 납입"></label>
+        <button class="pri" type="submit">납입 추가</button>
+      </form>
+      <table class="stack"><thead><tr><th>납입일</th><th class="r">납입액</th><th class="r">누적 납입</th><th>메모</th><th></th></tr></thead><tbody>${rows.length?rows.map(x=>`<tr data-xid="${esc(x.id)}"><td class="num">${esc(x.d)}</td><td class="num r">${fw(num(x.a))}</td><td class="num r">${fw(x.run)}</td><td>${esc(x.m)}</td><td><button data-act="ppay-del"${peek(x.d.slice(0,7))?.closed?' disabled':''}>삭제</button></td></tr>`).join(''):'<tr><td colspan="5" class="mute" style="padding:14px 8px">아직 납입 기록이 없습니다.</td></tr>'}</tbody></table>
+    </div>`}).join(''):'<p class="mute" style="margin:0">등록된 연금이 없습니다. 아래에서 연금저축·IRP·퇴직연금·국민연금 등을 추가하세요.</p>';
+  const ks=$('#pnf').elements.k;if(!ks.options.length)ks.innerHTML=PK.map(k=>`<option>${k}</option>`).join('');
+}
 function catOpts(){const t=$('#t-t').value;$('#t-c').innerHTML=(t==='in'?ICATS:ECATS).map(c=>`<option>${c}</option>`).join('')}
 function rLedger(){
   const lk=!!peek(cur)?.closed;$('#l-lock').hidden=!lk;$$('#txf input,#txf select,#txf button').forEach(e=>e.disabled=lk);
@@ -557,7 +617,7 @@ function rNotes(){
 }
 
 /* ---------- 이동 ---------- */
-const TABS=['dashboard','assets','loans','ledger','notes'];
+const TABS=['dashboard','assets','loans','pens','ledger','notes'];
 function route(){const h=location.hash.slice(1),t=TABS.includes(h)?h:'dashboard';TABS.forEach(x=>$('#'+x).hidden=x!==t);$$('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+t));if(t==='dashboard'){drawNW();drawFL()}}
 window.addEventListener('hashchange',route);
 function setCur(m){cur=m;try{localStorage.setItem('an_cur',m)}catch(e){}render()}
@@ -570,7 +630,7 @@ document.addEventListener('click',e=>{
   if(a==='undo'){if(undo){undo();undo=null}$('#toast').hidden=true;return}
   if(a==='logout'){if(dirty.size&&!confirm('저장하지 않은 변경이 있어요. 그래도 로그아웃할까요?'))return;dirty.clear();try{localStorage.removeItem('an_key')}catch(err){}location.hash='';location.reload();return}
   if(a==='tok-reset'){try{localStorage.removeItem('an_tok')}catch(err){}tok='';render();$('#tok-in').focus();return}
-  if(a==='backup'){navigator.clipboard.writeText(JSON.stringify({months:S.months,budget:S.budget,th:S.th,loans:S.loans})).then(()=>toast('전체 데이터를 복사했습니다. 메모장 등에 붙여 넣어 보관하세요.'),()=>toast('복사가 막혔습니다. 브라우저 권한을 확인해 주세요.'));return}
+  if(a==='backup'){navigator.clipboard.writeText(JSON.stringify({months:S.months,budget:S.budget,th:S.th,loans:S.loans,pensions:S.pensions})).then(()=>toast('전체 데이터를 복사했습니다. 메모장 등에 붙여 넣어 보관하세요.'),()=>toast('복사가 막혔습니다. 브라우저 권한을 확인해 주세요.'));return}
   if(a==='save'){if(guardS())saveAll();return}
   if(a==='close'){if(!guardS())return;const m=peek(cur),t=tot(cur),f=flow(cur),n=m?.note||{},hasN=!!(n.sum||n.warn||n.todo);
     $('#dlg-t').textContent=ymL(cur)+' 마감';
@@ -581,8 +641,12 @@ document.addEventListener('click',e=>{
   if(a==='reopen'){if(!guardS())return;M(cur).closed=null;put();render();toast('수정할 수 있게 열었습니다. 다 고친 뒤 저장하고 다시 월마감을 눌러 주세요.');return}
   if(a==='restore'){if(!guardS())return;let d;try{d=JSON.parse($('#rs').value)}catch(err){$('#rs-msg').textContent='형식이 올바르지 않습니다.';return}
     if(!d||typeof d.months!=='object'){$('#rs-msg').textContent='백업 내용이 아닙니다.';return}
-    const n=norm(d);Object.assign(S.months,n.months);if(d.budget)Object.assign(S.budget,d.budget);if(d.th)Object.assign(S.th,d.th);if(Array.isArray(d.loans))S.loans=n.loans;
+    const n=norm(d);Object.assign(S.months,n.months);if(d.budget)Object.assign(S.budget,d.budget);if(d.th)Object.assign(S.th,d.th);if(Array.isArray(d.loans))S.loans=n.loans;if(Array.isArray(d.pensions))S.pensions=n.pensions;
     put();$('#rs').value='';$('#rs-msg').textContent='복원했습니다.';render();return}
+  if(a==='pn-del'){if(!guardS())return;const id=b.closest('[data-pid]').dataset.pid,i=S.pensions.findIndex(x=>x.id===id);if(i<0)return;const [it]=S.pensions.splice(i,1);markS();render();
+    toast(`‘${it.n}’ 연금 삭제됨`,()=>{S.pensions.splice(i,0,it);markS();render()});return}
+  if(a==='ppay-del'){const p=S.pensions.find(x=>x.id===b.closest('[data-pid]').dataset.pid);if(!p)return;const xid=b.closest('tr').dataset.xid,i=p.pay.findIndex(x=>x.id===xid);if(i<0||!guard(p.pay[i].d.slice(0,7)))return;
+    const [it]=p.pay.splice(i,1);markS();render();toast(`${it.d} 납입 기록 삭제됨`,()=>{p.pay.splice(i,0,it);markS();render()});return}
   if(a==='ln-del'){if(!guardS())return;const id=b.closest('[data-lid]').dataset.lid,i=S.loans.findIndex(x=>x.id===id);if(i<0)return;const [it]=S.loans.splice(i,1);markS();render();
     toast(`‘${it.n}’ 대출 삭제됨`,()=>{S.loans.splice(i,0,it);markS();render()});return}
   if(a==='pay-del'){const l=S.loans.find(x=>x.id===b.closest('[data-lid]').dataset.lid);if(!l)return;const pid=b.closest('tr').dataset.pid,i=l.pay.findIndex(x=>x.id===pid);if(i<0||!guard(l.pay[i].d.slice(0,7)))return;
@@ -590,6 +654,7 @@ document.addEventListener('click',e=>{
   if(!guard())return;
   if(a==='add-acct'){M(cur).snap.push({id:uid(),n:'새 항목',c:'현금·예금',a:0});markM(cur);render();const ins=$$('#a-body input[data-f="n"]');ins.at(-1)?.select();return}
   if(a==='copy-prev'){const p=peek(addM(cur,-1));if(!p)return;M(cur).snap=p.snap.map(r=>({...r,id:uid()}));markM(cur);render();toast('지난달 기록을 불러왔습니다. 바뀐 금액만 고치세요.');return}
+  if(a==='pn-sync'){const sn=M(cur).snap;for(const p of S.pensions){const v=num(p.v);if(!v)continue;const a=Math.round(v/10000),r=sn.find(x=>x.c==='연금'&&x.n===p.n);if(r)r.a=a;else sn.push({id:uid(),n:p.n,c:'연금',a})}markM(cur);render();toast('연금 평가금액을 연금 분류 항목에 반영했습니다.');return}
   if(a==='ln-sync'){const end=cur+'-31',sn=M(cur).snap;for(const l of S.loans){const v=Math.round(Math.max(lRem(l,end),0)/10000),r=sn.find(x=>x.c==='부채'&&x.n===l.n);if(r)r.a=v;else sn.push({id:uid(),n:l.n,c:'부채',a:v})}markM(cur);render();toast(`${ymL(cur)} 말 기준 대출 남은 금액을 부채 항목에 반영했습니다.`);return}
   const id=b.closest('tr')?.dataset.id;
   if(a==='del-acct'||a==='del-tx'){const m=M(cur),k=a==='del-acct'?'snap':'tx',i=m[k].findIndex(x=>x.id===id);if(i<0)return;const [it]=m[k].splice(i,1),ym=cur;markM(cur);render();
@@ -602,7 +667,8 @@ document.addEventListener('change',e=>{
   if(t.id==='bsel'||t.id==='bsel2'){base=t.value;try{localStorage.setItem('an_base',base)}catch(e){}return render()}
   if(t.id==='t-t')return catOpts();
   if(t.id==='l-f')return rLedger();
-  if(t.closest('#txf,#lnf,.payf,#tokf,#gf'))return;
+  if(t.closest('#txf,#lnf,.payf,#pnf,.ppayf,#tokf,#gf'))return;
+  if(t.dataset.pf){if(!guardS())return render();const p=S.pensions.find(x=>x.id===t.closest('[data-pid]').dataset.pid);if(!p)return;const k=t.dataset.pf;p[k]=(k==='v'||k==='e')?num(t.value):t.value.trim();if(k==='v'&&!p.vd){p.vd=TODAY}markS();rDash();rLoansLater();return}
   if(t.dataset.lf){if(!guardS())return render();const l=S.loans.find(x=>x.id===t.closest('[data-lid]').dataset.lid);if(!l)return;const k=t.dataset.lf;l[k]=k==='p'?num(t.value):t.value.trim();if(k==='p')t.value=num(t.value).toLocaleString();markS();rDash();rLoansLater();return}
   if(!((t.dataset.b||t.dataset.th)?guardS():guard())){render();return}
   if(t.dataset.f){const r=M(cur).snap.find(x=>x.id===t.closest('tr').dataset.id);if(!r)return;r[t.dataset.f]=t.dataset.f==='a'?num(t.value):t.value;if(t.dataset.f==='a')t.value=num(t.value).toLocaleString();
@@ -616,6 +682,11 @@ document.addEventListener('focusout',()=>setTimeout(()=>{if(pendingRender&&!/INP
 document.addEventListener('input',e=>{if(e.target.classList.contains('money')){const v=num(e.target.value);e.target.value=v?v.toLocaleString():''}});
 document.addEventListener('submit',e=>{
   const f=e.target,E=f.elements;
+  if(f.id==='pnf'){e.preventDefault();if(!guardS())return;const n=E.n.value.trim();if(!n){E.n.focus();return}const v=num(E.v.value);
+    S.pensions.push({id:uid(),n,k:E.k.value,v,vd:v?TODAY:'',s:E.s.value,e:0,pay:[]});markS();f.reset();render();toast(`‘${n}’ 연금을 추가했습니다. ‘저장’을 눌러 주세요.`);return}
+  if(f.classList.contains('ppayf')){e.preventDefault();const p=S.pensions.find(x=>x.id===f.closest('[data-pid]').dataset.pid);if(!p)return;
+    const d=E.d.value,a=num(E.a.value);if(!d||!a){E.a.focus();return}if(!guard(d.slice(0,7)))return;
+    p.pay.push({id:uid(),d,a,m:E.m.value.trim()});markS();document.activeElement?.blur();render();toast(`${p.n} ${fw(a)} 납입을 기록했습니다. 누적 ${fw(pPaid(p))}`);return}
   if(f.id==='lnf'){e.preventDefault();if(!guardS())return;const n=E.n.value.trim(),p=num(E.p.value);if(!n||!p){(n?E.p:E.n).focus();return}
     S.loans.push({id:uid(),n,p,r:E.r.value.trim(),s:E.s.value,pay:[]});markS();f.reset();render();toast(`‘${n}’ 대출을 추가했습니다. ‘저장’을 눌러 주세요.`);return}
   if(f.classList.contains('payf')){e.preventDefault();const l=S.loans.find(x=>x.id===f.closest('[data-lid]').dataset.lid);if(!l)return;
