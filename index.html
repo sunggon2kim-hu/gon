@@ -33,15 +33,121 @@ table{width:100%;border-collapse:collapse}th{text-align:start;font-size:13px;col
 .gbox{max-width:400px;width:100%;display:grid;gap:14px}.gbox h1{font-size:28px;font-weight:800}.gbox label{display:grid;gap:6px;font-weight:600}.gbox .chk{display:flex;gap:8px;align-items:center;font-weight:400}
 .gbox .hint{font-weight:400}#g-msg.err{color:var(--up)}
 .gwrap{width:100%;max-width:980px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
-.gart{position:relative;border-radius:22px;overflow:hidden;aspect-ratio:4/5;background:#eef6f6}.gart::after{content:"";position:absolute;inset:auto 0 0 0;height:38%;background:linear-gradient(#0000,#000a)}.gart img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;object-position:50% 30%}
+.gart{position:relative;border-radius:22px;overflow:hidden;aspect-ratio:4/5;background:#eef6f6}.gart::after{content:"";position:absolute;inset:auto 0 0 0;height:38%;background:linear-gradient(#0000,#000a)}.gart svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .gart p{position:absolute;z-index:1;left:24px;right:24px;bottom:22px;margin:0;color:#fff;font-size:clamp(19px,2.4vw,26px);font-weight:800;line-height:1.3;text-shadow:0 1px 12px #0005}
 .gart p span{display:block;font-size:14px;font-weight:500;margin-top:6px;opacity:.92}
 @media(max-width:760px){.gate{place-items:start center}.gwrap{grid-template-columns:minmax(0,1fr);gap:20px}.gart{aspect-ratio:6/5}.gart p{bottom:14px;left:16px;right:16px;font-size:16px;word-break:keep-all}.gart p span{display:none}}
 </style>
 <div class="gate" id="gate">
  <div class="gwrap">
-  <div class="gart" role="img" aria-label="곤패밀리 가족사진">
-<img src="family.jpg" alt="" width="800" height="772" decoding="async">
+  <div class="gart" aria-hidden="true">
+<svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="fsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef6f6"/><stop offset="1" stop-color="#f6f1dc"/></linearGradient>
+        <path id="hh" d="M0 14 C-15 3 -17 -10 -8 -13 C-3 -15 0 -11 0 -7 C0 -11 3 -15 8 -13 C17 -10 15 3 0 14Z"/>
+      </defs>
+      <rect width="400" height="500" fill="url(#fsky)"/>
+      <!-- 왼쪽 나무 -->
+      <g>
+        <ellipse cx="40" cy="40" rx="110" ry="90" fill="#5f8c3c"/>
+        <ellipse cx="150" cy="10" rx="90" ry="60" fill="#6f9c45"/>
+        <ellipse cx="10" cy="170" rx="70" ry="110" fill="#4f7b33"/>
+        <ellipse cx="90" cy="95" rx="70" ry="45" fill="#7eab4e"/>
+        <g fill="#d8be52"><ellipse cx="60" cy="30" rx="12" ry="6" transform="rotate(-25 60 30)"/><ellipse cx="120" cy="55" rx="11" ry="5" transform="rotate(20 120 55)"/><ellipse cx="25" cy="110" rx="12" ry="6" transform="rotate(35 25 110)"/><ellipse cx="170" cy="25" rx="10" ry="5" transform="rotate(-10 170 25)"/><ellipse cx="95" cy="120" rx="10" ry="5" transform="rotate(-30 95 120)"/><ellipse cx="35" cy="215" rx="11" ry="5" transform="rotate(15 35 215)"/></g>
+        <g fill="#a9c96a" opacity=".8"><ellipse cx="140" cy="80" rx="10" ry="5" transform="rotate(30 140 80)"/><ellipse cx="15" cy="60" rx="10" ry="5"/><ellipse cx="60" cy="160" rx="9" ry="4" transform="rotate(-20 60 160)"/></g>
+      </g>
+      <!-- 오른쪽 야자잎 -->
+      <g fill="#6f9e3f">
+        <path d="M400 30 Q320 20 250 70 Q330 45 400 60Z"/>
+        <path d="M400 70 Q330 90 285 150 Q345 105 400 100Z" fill="#7fae4a"/>
+        <path d="M400 10 Q360 -10 300 0 Q360 10 400 30Z" fill="#86b553"/>
+        <path d="M400 110 Q360 150 350 215 Q375 160 400 140Z" fill="#5c8a33"/>
+      </g>
+      <g stroke="#4d7a2c" stroke-width="2" fill="none" opacity=".6"><path d="M400 45 Q330 40 262 68"/><path d="M400 85 Q340 110 292 148"/><path d="M400 125 Q370 160 355 210"/></g>
+      <!-- 뒤 덤불 -->
+      <ellipse cx="200" cy="470" rx="260" ry="60" fill="#8db65a"/>
+
+      <!-- 아빠 -->
+      <g>
+        <path d="M38 262 Q44 216 86 206 Q128 216 134 262 L138 500 L34 500Z" fill="#d6cfbb"/>
+        <path d="M70 206 Q86 222 102 206 L98 200 Q86 210 74 200Z" fill="#fff"/>
+        <line x1="62" y1="214" x2="118" y2="330" stroke="#262626" stroke-width="6" stroke-linecap="round"/>
+        <rect x="96" y="300" width="36" height="58" rx="9" fill="#2b2b2b"/>
+        <circle cx="56" cy="162" r="6" fill="#f0c9a8"/><circle cx="114" cy="162" r="6" fill="#f0c9a8"/>
+        <circle cx="85" cy="160" r="29" fill="#f3d3b6"/>
+        <path d="M56 152 Q57 120 86 118 Q114 120 115 150 Q86 140 56 152Z" fill="#e3e5e3"/>
+        <path d="M60 150 Q86 142 122 150 Q118 156 86 152 Q70 152 60 155Z" fill="#c9ccc9"/>
+        <g fill="none" stroke="#3a3a3a" stroke-width="2"><circle cx="75" cy="164" r="8"/><circle cx="96" cy="164" r="8"/><path d="M83 164 L88 164"/></g>
+        <circle cx="75" cy="165" r="2" fill="#2a2a2a"/><circle cx="96" cy="165" r="2" fill="#2a2a2a"/>
+        <path d="M76 178 Q86 186 96 178" fill="none" stroke="#9b5a48" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M120 222 Q136 230 132 250 L118 252 Z" fill="#d6cfbb"/>
+        <path d="M122 250 L140 252" stroke="#f3d3b6" stroke-width="11" stroke-linecap="round"/>
+      </g>
+      <!-- 첫째 -->
+      <g>
+        <path d="M144 184 Q144 156 172 156 Q200 156 200 184 L206 268 Q172 280 138 268Z" fill="#2b2220"/>
+        <path d="M134 280 Q140 244 172 238 Q204 244 210 280 L214 400 L130 400Z" fill="#f5e29c"/>
+        <g stroke="#e6cd7a" stroke-width="1.5"><line x1="172" y1="246" x2="172" y2="398"/></g>
+        <path d="M128 396 L216 396 L228 500 L116 500Z" fill="#f4e6d0"/>
+        <g fill="#eab3a0"><circle cx="140" cy="420" r="3"/><circle cx="170" cy="440" r="3"/><circle cx="200" cy="415" r="3"/><circle cx="155" cy="470" r="3"/><circle cx="205" cy="465" r="3"/><circle cx="185" cy="485" r="3"/></g>
+        <line x1="202" y1="250" x2="146" y2="352" stroke="#bfe2cd" stroke-width="7" stroke-linecap="round"/>
+        <path d="M128 350 Q146 338 162 352 L160 392 Q144 402 130 392Z" fill="#bfe2cd"/>
+        <circle cx="172" cy="196" r="23" fill="#f6d9c0"/>
+        <path d="M149 192 Q152 172 172 172 Q192 172 195 192 Q184 182 172 184 Q160 182 149 192Z" fill="#2b2220"/>
+        <ellipse cx="172" cy="174" rx="45" ry="10" fill="#e7c6ab"/>
+        <path d="M148 174 Q150 142 172 142 Q194 142 196 174Z" fill="#ebcdb5"/>
+        <path d="M149 166 Q172 160 195 166 L196 173 Q172 167 148 173Z" fill="#d998a6"/>
+        <g fill="none" stroke="#c99a8e" stroke-width="1.8"><circle cx="163" cy="200" r="6.5"/><circle cx="181" cy="200" r="6.5"/></g>
+        <circle cx="163" cy="201" r="1.8" fill="#2a2a2a"/><circle cx="181" cy="201" r="1.8" fill="#2a2a2a"/>
+        <path d="M165 211 Q172 215 179 211" fill="none" stroke="#a5594a" stroke-width="2" stroke-linecap="round"/>
+      </g>
+      <!-- 아빠·첫째 하트 -->
+      <use href="#hh" x="152" y="246" fill="#ff9db0" stroke="#f3d3b6" stroke-width="6" stroke-linejoin="round"/>
+      <!-- 둘째 -->
+      <g>
+        <path d="M224 186 Q224 158 252 158 Q280 158 280 186 L288 292 Q252 302 216 292Z" fill="#2b2220"/>
+        <path d="M214 282 Q220 246 252 240 Q284 246 290 282 L296 500 L208 500Z" fill="#2c3552"/>
+        <g fill="#f2e6c6"><circle cx="230" cy="350" r="2.2"/><circle cx="262" cy="380" r="2.2"/><circle cx="240" cy="420" r="2.2"/><circle cx="275" cy="440" r="2.2"/><circle cx="228" cy="470" r="2.2"/><circle cx="262" cy="480" r="2.2"/><circle cx="270" cy="345" r="2.2"/></g>
+        <path d="M214 282 Q220 246 252 240 Q284 246 290 282 L288 334 L270 304 L252 322 L234 304 L216 334Z" fill="#f5e29c"/>
+        <circle cx="252" cy="312" r="6" fill="#ecd283"/>
+        <line x1="230" y1="252" x2="284" y2="356" stroke="#e9a5b6" stroke-width="7" stroke-linecap="round"/>
+        <path d="M262 356 Q290 336 316 360 Q312 396 284 400 Q260 394 262 356Z" fill="#e9a5b6"/>
+        <g stroke="#d98ea0" stroke-width="1.2" fill="none"><path d="M270 362 Q288 350 306 366"/><path d="M268 376 Q288 364 310 380"/></g>
+        <circle cx="252" cy="198" r="23" fill="#f6d9c0"/>
+        <path d="M229 194 Q232 174 252 174 Q272 174 275 194 Q264 182 252 186 Q240 182 229 194Z" fill="#2b2220"/>
+        <ellipse cx="252" cy="176" rx="45" ry="10" fill="#e7c6ab"/>
+        <path d="M228 176 Q230 144 252 144 Q274 144 276 176Z" fill="#ebcdb5"/>
+        <path d="M229 168 Q252 162 275 168 L276 175 Q252 169 228 175Z" fill="#d998a6"/>
+        <circle cx="244" cy="202" r="2" fill="#2a2a2a"/><circle cx="260" cy="202" r="2" fill="#2a2a2a"/>
+        <path d="M244 211 Q252 217 260 211" fill="none" stroke="#a5594a" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="238" cy="209" r="4" fill="#f4a9a0" opacity=".45"/><circle cx="266" cy="209" r="4" fill="#f4a9a0" opacity=".45"/>
+        <path d="M282 262 L296 266" stroke="#f6d9c0" stroke-width="10" stroke-linecap="round"/>
+      </g>
+      <!-- 엄마 -->
+      <g>
+        <path d="M304 192 Q300 146 336 144 Q372 146 368 192 L370 214 Q336 222 302 214Z" fill="#8b4c36"/>
+        <path d="M296 286 Q302 246 336 238 Q370 246 380 286 L384 432 L292 432Z" fill="#f7eca9"/>
+        <path d="M322 240 L336 262 L350 240" fill="none" stroke="#e3d38a" stroke-width="2"/>
+        <line x1="366" y1="244" x2="372" y2="300" stroke="#222" stroke-width="5" stroke-linecap="round"/>
+        <path d="M292 428 L384 428 L388 500 L288 500Z" fill="#1f1f1f"/>
+        <circle cx="336" cy="184" r="25" fill="#f6d9c0"/>
+        <path d="M311 182 Q312 156 336 156 Q356 157 361 178 Q346 166 330 170 Q318 174 314 194Z" fill="#8b4c36"/>
+        <path d="M326 238 Q336 248 346 238" fill="none" stroke="#e9c46a" stroke-width="1.5"/>
+        <circle cx="328" cy="188" r="2" fill="#2a2a2a"/><circle cx="345" cy="188" r="2" fill="#2a2a2a"/>
+        <path d="M327 198 Q336 205 345 198" fill="none" stroke="#a5594a" stroke-width="2.2" stroke-linecap="round"/>
+        <circle cx="321" cy="196" r="4" fill="#f4a9a0" opacity=".45"/><circle cx="351" cy="196" r="4" fill="#f4a9a0" opacity=".45"/>
+        <path d="M300 262 Q298 250 310 248 L318 268 Z" fill="#f7eca9"/>
+        <path d="M314 266 L304 268" stroke="#f6d9c0" stroke-width="10" stroke-linecap="round"/>
+      </g>
+      <!-- 둘째·엄마 하트 -->
+      <use href="#hh" x="300" y="262" fill="#ff9db0" stroke="#f6d9c0" stroke-width="6" stroke-linejoin="round"/>
+      <!-- 다리 난간 -->
+      <g stroke="#3b2b20" stroke-linecap="round">
+        <path d="M-10 448 Q200 430 410 448" fill="none" stroke-width="9"/>
+        <path d="M-10 478 Q200 462 410 478" fill="none" stroke-width="5"/>
+        <g stroke-width="6"><line x1="40" y1="446" x2="40" y2="500"/><line x1="120" y1="440" x2="120" y2="500"/><line x1="200" y1="438" x2="200" y2="500"/><line x1="280" y1="440" x2="280" y2="500"/><line x1="360" y1="446" x2="360" y2="500"/></g>
+      </g>
+    </svg>
     <p>오늘의 한 줄 기록이<br>곤패밀리의 내일을 만듭니다<span>매달 한 번, 우리 가족 자산을 함께 결산해요</span></p>
   </div>
   <form class="gbox" id="gf" autocomplete="on">
