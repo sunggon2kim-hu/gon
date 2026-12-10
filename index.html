@@ -172,9 +172,20 @@ button:disabled{opacity:.45;cursor:default}
 .hd{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:12px}.hd .btns{display:flex;gap:8px;flex-wrap:wrap}
 #a-table td input,#a-table td select{min-width:6em}.tot{display:flex;flex-wrap:wrap;gap:8px 28px;padding:14px 0;font-size:17px}.tot b{font-size:20px}
 .up{color:var(--up)}.dn{color:var(--dn)}
+.ymp{background:var(--card);border-radius:16px;padding:14px 16px;margin-bottom:18px;display:grid;gap:12px}
+.ymp-top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}.ymp-top b{font-size:17px}.ymp-top label{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mute)}.ymp-top select{width:auto;font-weight:700;color:var(--ink)}
+.ymp-m{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px}.ymp-m button{padding:4px 0;min-height:52px;display:grid;place-items:center;align-content:center;gap:1px;font-weight:700;background:var(--bg)}
+.ymp-m button small{font-size:11px;font-weight:500;color:var(--mute);line-height:1}.ymp-m button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.ymp-m button.on small{color:var(--bg);opacity:.8}
+.ymp-lg{display:flex;gap:14px;font-size:12px;color:var(--mute)}
+@media(max-width:700px){.ymp-m{grid-template-columns:repeat(6,minmax(0,1fr))}}
 </style>
 <section id="assets" class="band" hidden>
   <div class="wrap">
+    <div class="ymp">
+      <div class="ymp-top"><b>① 작성할 연도·월을 먼저 고르세요</b><label>연도 <select id="ymp-y" aria-label="작성할 연도"></select></label></div>
+      <div class="ymp-m" id="ymp-m" role="group" aria-label="작성할 월"></div>
+      <div class="ymp-lg"><span>● 기록 있음</span><span>✓ 마감됨</span><span>빈칸: 아직 기록 없음</span></div>
+    </div>
     <div class="hd"><h2 style="margin:0"><span id="a-month"></span> 자산 기록</h2>
       <div class="btns"><label class="cmpl" style="margin:0">비교 기준 <select id="bsel2" aria-label="비교 기준 월" style="background:var(--bg);color:var(--ink);border-color:var(--line)"></select></label><button id="a-copy" data-act="copy-prev">지난달 기록 불러오기</button><button id="a-ln" data-act="ln-sync">대출 잔액 반영</button><button class="pri" id="a-add" data-act="add-acct">계좌·항목 추가</button></div></div>
     <table class="stack" id="a-table"><thead><tr><th>계좌·항목</th><th>분류</th><th class="r">금액(만원)</th><th class="r" id="a-dh">비교 기준 대비</th><th></th></tr></thead><tbody id="a-body"></tbody></table>
@@ -393,7 +404,7 @@ $('#tokf').addEventListener('submit',async e=>{e.preventDefault();const t=$('#to
 /* ---------- 화면 ---------- */
 function months(){const set=new Set([THIS,cur]);for(const k of Object.keys(S.months)){const m=S.months[k];if(m.snap.length||m.tx.length||m.note.sum||m.note.warn||m.note.todo)set.add(k)}return [...set].sort()}
 function render(){
-  if(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&document.activeElement.closest('#assets,#notes,#bud-ed,#ths,#ln-list')){pendingRender=true;return}
+  if(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&document.activeElement.closest('#assets,#notes,#bud-ed,#ths,#ln-list')&&document.activeElement.id!=='ymp-y'){pendingRender=true;return}
   pendingRender=false;
   $('#banner').hidden=!(mode==='gh'&&!tok);
   $('#msel').innerHTML=months().map(m=>`<option value="${m}"${m===cur?' selected':''}>${ymL(m)}${peek(m)?.closed?' · 마감':''}</option>`).join('');
@@ -484,7 +495,14 @@ function drawFL(){
 new ResizeObserver(()=>drawNW()).observe(nw);new ResizeObserver(()=>drawFL()).observe(fl);
 
 function delta(r,pm){const p=pm.filter(x=>x.n===r.n&&x.c===r.c);if(!p.length)return '<span class="mute">신규</span>';const d=num(r.a)-p.reduce((a,x)=>a+num(x.a),0);return arrow(d,fm)}
-function rAssets(){
+function rYmp(){
+  const cy=+cur.slice(0,4),ty=+THIS.slice(0,4),ys=Object.keys(S.months).map(m=>+m.slice(0,4));
+  const lo=Math.min(ty-10,cy,...ys),hi=Math.max(ty,cy);let o='';for(let y=hi;y>=lo;y--)o+=`<option value="${y}"${y===cy?' selected':''}>${y}년</option>`;$('#ymp-y').innerHTML=o;
+  let b='';for(let m=1;m<=12;m++){const ym=`${cy}-${pad(m)}`,x=peek(ym),has=x&&(x.snap.length||x.tx.length),fut=ym>THIS;
+    b+=`<button type="button" data-act="pick-m" data-ym="${ym}"${ym===cur?' class="on" aria-pressed="true"':''}${fut?' disabled title="아직 오지 않은 달"':''}>${m}월<small>${x?.closed?'✓ 마감':has?'● 기록':'&nbsp;'}</small></button>`}
+  $('#ymp-m').innerHTML=b;
+}
+function rAssets(){rYmp();
   const bm=bYm(),rows=peek(cur)?.snap||[],pm=(bm&&peek(bm)?.snap)||[],lk=!!peek(cur)?.closed,ds=lk?' disabled':'';
   $('#a-dh').textContent=bLab()+' 대비';const pp=peek(addM(cur,-1))?.snap||[];
   $('#a-copy').hidden=lk||!(rows.length===0&&pp.length>0);$('#a-add').hidden=lk;$('#a-ln').hidden=lk||!S.loans.length;
@@ -548,6 +566,7 @@ function toast(t,u){undo=u||null;$('#toast-t').textContent=t;$('#toast-u').hidde
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
   if(a==='prev')return setCur(addM(cur,-1));if(a==='next')return setCur(addM(cur,1));
+  if(a==='pick-m'){setCur(b.dataset.ym);toast(`${ymL(b.dataset.ym)} 자산을 입력하세요.`);return}
   if(a==='undo'){if(undo){undo();undo=null}$('#toast').hidden=true;return}
   if(a==='logout'){if(dirty.size&&!confirm('저장하지 않은 변경이 있어요. 그래도 로그아웃할까요?'))return;dirty.clear();try{localStorage.removeItem('an_key')}catch(err){}location.hash='';location.reload();return}
   if(a==='tok-reset'){try{localStorage.removeItem('an_tok')}catch(err){}tok='';render();$('#tok-in').focus();return}
@@ -579,6 +598,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',e=>{
   const t=e.target;
   if(t.id==='msel')return setCur(t.value);
+  if(t.id==='ymp-y'){let ym=t.value+'-'+cur.slice(5);if(ym>THIS)ym=THIS;return setCur(ym)}
   if(t.id==='bsel'||t.id==='bsel2'){base=t.value;try{localStorage.setItem('an_base',base)}catch(e){}return render()}
   if(t.id==='t-t')return catOpts();
   if(t.id==='l-f')return rLedger();
