@@ -75,7 +75,7 @@ table{width:100%;border-collapse:collapse}th{text-align:start;font-size:13px;col
       <label>비밀번호<input id="g-pw" name="password" type="password" autocomplete="current-password" required></label>
       <label id="g-pw2w" hidden>비밀번호 확인<input id="g-pw2" type="password" autocomplete="new-password"></label>
       <label id="g-tokw" hidden>GitHub 토큰<input id="g-tok" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
-        <span class="small mute hint"><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">토큰 만들기</a> → Repository access에서 이 저장소(my-assets)만 고르고 → Permissions의 Contents를 Read and write로 설정</span></label>
+        <span class="small mute hint"><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">토큰 만들기</a> → Repository access에서 이 저장소(gon)만 고르고 → Permissions의 Contents를 Read and write로 설정</span></label>
       <label class="chk"><input type="checkbox" id="g-rem"> 이 기기에서 로그인 유지</label>
       <button class="pri" id="g-btn">로그인</button>
     </div>
@@ -108,7 +108,7 @@ button:disabled{opacity:.45;cursor:default}
     <nav id="nav"><a href="#dashboard">대시보드</a><a href="#assets">자산 기록</a><a href="#loans">대출 현황</a><a href="#ledger">가계부</a><a href="#notes">월간 메모·설정</a></nav>
     <div class="mbar"><span id="mstate"></span><div class="mb"><button id="b-save" data-act="save">저장</button><button id="b-close" class="pri" data-act="close">월마감</button></div></div>
     <div id="banner" class="banner" hidden>
-      <div><b>이 기기에서 저장하려면 GitHub 토큰을 한 번 등록해 주세요.</b><br><span class="mute small">토큰은 비밀번호로 암호화해 이 브라우저에만 보관합니다. <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">토큰 만들기</a> → Repository access: my-assets만 → Contents: Read and write</span></div>
+      <div><b>이 기기에서 저장하려면 GitHub 토큰을 한 번 등록해 주세요.</b><br><span class="mute small">토큰은 비밀번호로 암호화해 이 브라우저에만 보관합니다. <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">토큰 만들기</a> → Repository access: gon만 → Contents: Read and write</span></div>
       <form id="tokf" style="display:flex;gap:8px;flex-wrap:wrap"><input id="tok-in" type="password" placeholder="github_pat_…" autocomplete="off" spellcheck="false" style="width:min(320px,100%)" aria-label="GitHub 토큰"><button class="pri">등록</button></form>
     </div>
   </div>
@@ -267,7 +267,7 @@ button:disabled{opacity:.45;cursor:default}
 
 <script>
 {
-const OWNER='sunggon2kim-hu',REPO='my-assets',FILE='data.enc';
+const OWNER='sunggon2kim-hu',REPO='gon',FILE='data.enc';
 const API=`https://api.github.com/repos/${OWNER}/${REPO}/contents/${FILE}`;
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
