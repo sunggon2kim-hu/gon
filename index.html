@@ -571,7 +571,7 @@ $('#tokf').addEventListener('submit',async e=>{e.preventDefault();const t=$('#to
 
 /* ---------- 화면 ---------- */
 function months(){const set=new Set([THIS,cur]);for(const k of Object.keys(S.months)){const m=S.months[k];if(m.snap.length||m.tx.length||m.note.sum||m.note.warn||m.note.todo)set.add(k)}return [...set].sort()}
-const SPC={in:['성과금·상여','이자·배당','자산 매각','상속·증여','환급·보험금','기타 수입'],out:['자동차','가전·가구','이사·인테리어','여행','경조사','의료','교육','세금','기타 지출']};
+const SPC={in:['성과금·상여','이자·배당','부동산','자산 매각','상속·증여','환급·보험금','기타 수입'],out:['부동산','자동차','가전·가구','이사·인테리어','여행','경조사','의료','교육','세금','기타 지출']};
 let spT='in',spEdit=null;const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 function spForm(){$$('[data-spt]').forEach(b=>b.classList.toggle('on',b.dataset.spt===spT));const c=$('#sp-c'),v=c.value;c.innerHTML=SPC[spT].map(x=>`<option${x===v?' selected':''}>${x}</option>`).join('');
   $('#sp-m').placeholder=spT==='in'?'예: 연말 성과금':'예: 쏘렌토 구입';$('#sp-ok').textContent=spEdit?'수정 완료':'추가';$('#sp-cx').hidden=!spEdit;$('#sp-ft').textContent=spEdit?'기록 수정':'새 기록 추가'}
