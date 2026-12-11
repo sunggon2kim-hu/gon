@@ -106,6 +106,8 @@ button:disabled{opacity:.45;cursor:default}
 .hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px}
 .slab{background:var(--yel);color:#101418;border-radius:18px;padding:24px;display:flex;flex-direction:column;gap:6px}
 .slab .big{font-size:clamp(34px,5vw,50px);font-weight:800;line-height:1.05}.slab .lab{font-weight:600}
+.pptb{margin-top:10px;justify-self:start;border:1.5px solid currentColor;background:rgb(255 255 255/.55);color:inherit;border-radius:10px;padding:7px 14px;font-weight:700;font-size:14px;cursor:pointer}.pptb:hover{background:#fff}.pptb:disabled{opacity:.6;cursor:wait}
+.knote{grid-column:1/-1;background:#fff8dc;border:1px solid #f2d675;color:#3a3000;border-radius:12px;padding:12px 14px;line-height:1.6}.knote .knb{display:inline-flex;gap:6px;margin-left:6px;flex-wrap:wrap}.knote button{padding:4px 10px}
 .cmpl{display:flex;gap:8px;align-items:center;font-size:14px;margin-top:6px}.cmpl select{width:auto;min-height:38px;padding:4px 8px;background:#fff8;color:#101418;border-color:#10141833}
 .kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:auto 0 0;padding-top:16px;border-top:1px solid #10141833}.kv dt{font-size:13px;opacity:.75}.kv dd{margin:0;font-weight:700}
 .box{border:1px solid var(--line);border-radius:18px;padding:18px}.ct{font-weight:700;margin-bottom:4px}
@@ -126,6 +128,7 @@ button:disabled{opacity:.45;cursor:default}
         <div id="h-nw" class="big num">–</div>
         <div id="h-chg" class="num" style="font-weight:700"></div>
         <label class="cmpl">비교 기준 <select id="bsel" aria-label="비교 기준 월"></select></label>
+        <button type="button" id="ppt-btn" class="pptb">현황 PPT 다운로드</button>
         <dl class="kv"><div><dt>연초 대비</dt><dd id="h-y" class="num"></dd></div><div><dt>부채</dt><dd id="h-d" class="num"></dd></div><div><dt>순자산 <span style="opacity:.7">(금융자산−부채)</span></dt><dd id="h-a" class="num"></dd></div><div><dt>부동산 <span style="opacity:.7">(별도)</span></dt><dd id="h-re" class="num"></dd></div></dl>
       </div>
       <div class="box"><div class="ct">금융자산 추이 <span class="mute small">최근 12개월, 부동산 제외, 단위 원</span></div><div class="fig"><svg id="nw" role="img" aria-label="금융자산 추이 그래프. 월별 점을 누르면 그달 자산이 보입니다"></svg><div id="nw-tip" class="nw-tip" hidden></div></div></div>
@@ -623,6 +626,84 @@ function rAlloc(t,bm,p){
   sm.innerHTML=L.map(x=>`<li>${x}</li>`).join('');
   $('#alloc').innerHTML=cats.some(c=>t.by[c]<0)?'<p class="small mute" style="margin:10px 0 0">마이너스 금액인 분류는 원형 그래프에서 빼고 목록에만 표시했습니다.</p>':'';
 }
+
+/* ===== PPT one-pager (built in the browser; data never leaves this device) ===== */
+/*PPT-BUILD-START*/
+function buildPpt(P,D){
+  const FONT='Malgun Gothic',INK='101418',MUTE='6B7280',LINE='E5E7EB',UP='CF3A24',DN='1F5FD1';
+  const tint=(h,k)=>{const n=parseInt(h,16),m=x=>Math.round(x+(255-x)*k).toString(16).padStart(2,'0');return m(n>>16)+m(n>>8&255)+m(n&255)};
+  const won=v=>D.fm(v)+'원',dif=v=>v===0?{t:'–',c:MUTE}:{t:(v>0?'▲ ':'▼ ')+D.fm(Math.abs(v)),c:v>0?UP:DN};
+  const p=new P();p.layout='LAYOUT_WIDE';p.title='곤패밀리 자산 현황 '+D.month;
+  const sl=p.addSlide();sl.background={color:'FFFFFF'};
+  // header
+  sl.addShape(p.ShapeType.rect,{x:0,y:0,w:13.333,h:0.08,fill:{color:'FFD84A'},line:{color:'FFD84A'}});
+  sl.addText('곤패밀리 자산 현황',{x:0.5,y:0.22,w:6,h:0.5,fontFace:FONT,fontSize:24,bold:true,color:INK,margin:0});
+  sl.addText(D.month+' 기준'+(D.base?'  ·  비교: '+D.base:'')+'  ·  작성 '+D.today,{x:6.5,y:0.3,w:6.33,h:0.4,fontFace:FONT,fontSize:11,color:MUTE,align:'right',margin:0});
+  // KPI tiles
+  const K=D.kpi,tw=(12.333-5*0.15)/6;
+  K.forEach((k,i)=>{const x=0.5+i*(tw+0.15),hi=i===0;
+    sl.addShape(p.ShapeType.roundRect,{x,y:0.95,w:tw,h:1.05,rectRadius:0.08,fill:{color:hi?'FFD84A':'F5F6F8'},line:{color:hi?'FFD84A':'F5F6F8'}});
+    sl.addText(k.l,{x:x+0.15,y:1.03,w:tw-0.3,h:0.3,fontFace:FONT,fontSize:10,color:hi?'3A3000':MUTE,margin:0});
+    sl.addText(k.v,{x:x+0.15,y:1.32,w:tw-0.3,h:0.42,fontFace:FONT,fontSize:k.v.length>11?15:18,bold:true,color:INK,margin:0,fit:'shrink'});
+    if(k.s)sl.addText(k.s,{x:x+0.15,y:1.7,w:tw-0.3,h:0.24,fontFace:FONT,fontSize:9,color:k.sc||MUTE,margin:0})});
+  // section titles
+  const ttl=(t,x,y,w)=>sl.addText(t,{x,y,w,h:0.3,fontFace:FONT,fontSize:12,bold:true,color:INK,margin:0});
+  // donut
+  ttl('자산 구성 (금융자산)',0.5,2.2,4.3);
+  const pos=D.cats.filter(c=>c.v>0);
+  if(pos.length)sl.addChart(p.ChartType.doughnut,[{name:'금융자산',labels:pos.map(c=>c.c+'  '+D.fm(c.v)),values:pos.map(c=>c.v)}],{x:0.4,y:2.5,w:4.5,h:2.8,holeSize:52,chartColors:pos.map(c=>c.col),
+    showLegend:true,legendPos:'r',legendFontFace:FONT,legendFontSize:9,legendColor:INK,showPercent:true,showValue:false,showLabel:false,dataLabelColor:'FFFFFF',dataLabelFontSize:9,dataLabelFontBold:true,dataBorder:{pt:1,color:'FFFFFF'}});
+  // table
+  ttl('기준 월과 비교',5.1,2.2,7.7);
+  const H={fill:{color:'F3F4F6'},bold:true,color:MUTE,fontSize:9};
+  const rows=[[{text:'분류',options:H},{text:D.base||'기준 월',options:{...H,align:'right'}},{text:D.month,options:{...H,align:'right'}},{text:'증감',options:{...H,align:'right'}},{text:'비중',options:{...H,align:'right'}}]];
+  const line=(name,b,v,o={})=>{const d=dif(v-b),f=o.fill?{fill:{color:o.fill}}:{};
+    rows.push([{text:o.col?[{text:'■ ',options:{color:o.col}},{text:name}]:name,options:{bold:!!o.bold,...f}},{text:D.base?won(b):'–',options:{align:'right',...f,bold:!!o.bold}},{text:won(v),options:{align:'right',bold:true,...f}},
+      {text:D.base?d.t:'–',options:{align:'right',color:D.base?d.c:MUTE,...f,bold:!!o.bold}},{text:o.share||'',options:{align:'right',color:MUTE,...f}}])};
+  for(const c of D.cats)line(c.c,c.b,c.v,{col:c.col,fill:tint(c.col,0.9),share:D.fa>0&&c.v>0?D.pc(c.v/D.fa):c.v?'':'기록 없음'});
+  line('금융자산 합계',D.tb.fa,D.t.fa,{bold:true,fill:'ECEDEF',share:'100%'});
+  line('부채',D.tb.d,D.t.d,{col:'EC4647',fill:tint('EC4647',0.9)});
+  line('순자산 (금융자산−부채)',D.tb.fn,D.t.fn,{bold:true,fill:'E2E4E8'});
+  line('부동산 (별도 관리)',D.tb.re,D.t.re,{col:'008A17',fill:tint('008A17',0.9)});
+  sl.addTable(rows,{x:5.1,y:2.52,w:7.73,colW:[2.35,1.45,1.45,1.48,1.0],rowH:0.245,fontFace:FONT,fontSize:9.5,color:INK,valign:'middle',margin:[0,0.07,0,0.07],border:{type:'solid',pt:0.5,color:LINE}});
+  // trend
+  ttl('금융자산 추이 (최근 12개월, 단위 억원)',0.5,5.45,4.3);
+  if(D.trend.length>1)sl.addChart(p.ChartType.line,[{name:'금융자산',labels:D.trend.map(x=>x[0]),values:D.trend.map(x=>Math.round(x[1]/100)/100)}],{x:0.4,y:5.72,w:4.5,h:1.55,chartColors:['101418'],lineSize:2,lineDataSymbol:'circle',lineDataSymbolSize:5,
+    showLegend:false,catAxisLabelFontSize:8,valAxisLabelFontSize:8,catAxisLabelFontFace:FONT,valAxisLabelFontFace:FONT,valAxisLabelFormatCode:'0.0',valGridLine:{color:LINE,size:0.5},catAxisLineShow:false,valAxisLineShow:false});
+  else sl.addText('두 달 이상 기록하면 추이가 표시됩니다.',{x:0.5,y:6.1,w:4.3,h:0.4,fontFace:FONT,fontSize:10,color:MUTE});
+  // loans
+  ttl('대출 현황',5.1,5.45,3.4);
+  const LN=D.loans.length?D.loans.flatMap(l=>[{text:l.n,options:{bold:true,fontSize:10,color:INK,breakLine:true}},{text:'남은 '+l.rem+' · 상환 '+l.rate+(l.left?' · '+l.left:''),options:{fontSize:9,color:MUTE,breakLine:true,paraSpaceAfter:5}}]):[{text:'등록된 대출이 없습니다.',options:{fontSize:10,color:MUTE}}];
+  sl.addShape(p.ShapeType.roundRect,{x:5.1,y:5.75,w:3.4,h:1.5,rectRadius:0.06,fill:{color:'F5F6F8'},line:{color:'F5F6F8'}});
+  sl.addText(LN,{x:5.22,y:5.8,w:3.16,h:1.4,fontFace:FONT,valign:'top',margin:2,fit:'shrink'});
+  // summary
+  ttl('현황 요약',8.75,5.45,4.1);
+  sl.addShape(p.ShapeType.roundRect,{x:8.75,y:5.75,w:4.08,h:1.5,rectRadius:0.06,fill:{color:'FFF8DC'},line:{color:'FFF8DC'}});
+  sl.addText(D.summary.slice(0,5).map(t=>({text:t,options:{bullet:{indent:10},breakLine:true,paraSpaceAfter:2}})),{x:8.85,y:5.8,w:3.9,h:1.42,fontFace:FONT,fontSize:8.5,color:INK,valign:'top',margin:2,fit:'shrink'});
+  sl.addText('곤패밀리 자산 노트에서 자동 생성 · 금액 단위 원(만 단위 반올림) · 부동산은 금융자산에서 제외',{x:0.5,y:7.28,w:12.33,h:0.18,fontFace:FONT,fontSize:7.5,color:'9CA3AF',margin:0});
+  return p}
+/*PPT-BUILD-END*/
+function pptData(){
+  const t=tot(cur),bm=bYm(),b=bm?tot(bm):null,tb=b&&b.has?b:{fa:0,d:0,fn:0,re:0,by:{}},HEX={'--c1':'257DE0','--c2':'F47230','--c3':'00B894','--c4':'F2A600','--c5':'EE7FAC','--c6':'6A4CE2'};
+  const cats=ACATS.filter(c=>c!=='부채'&&c!=='부동산').map(c=>({c,col:HEX[CCOL[c]]||'8A94A6',v:t.by[c]||0,b:tb.by[c]||0}));
+  const trend=[];for(let k=11;k>=0;k--){const m=addM(cur,-k),x=tot(m);if(x.has)trend.push([(+m.slice(5))+'월',x.fa])}
+  const loans=S.loans.map(l=>{const P=num(l.p),rem=lRem(l),left=l.e?mDiff(TODAY.slice(0,7),l.e.slice(0,7)):null;return{n:l.n,rem:fw(rem),rate:P?pc((P-rem)/P):'–',left:left==null?'':left>0?'만기까지 '+left+'개월':'만기 지남'}});
+  const km=KP(cur).length?cur:kPrev(cur),kids=km?S.kids.who.reduce((x,_,k)=>x+kTot(km,k),0):0,chg=b&&b.has?t.fa-b.fa:null;
+  const arw=v=>v>0?'▲ ':v<0?'▼ ':'';
+  const kpi=[{l:'금융자산 (부동산 제외)',v:fm(t.fa)+'원',s:chg==null?'':((+bm.slice(5))+'월 대비 '+arw(chg)+(chg?fm(Math.abs(chg))+'원':'변동 없음')),sc:chg>0?'CF3A24':chg<0?'1F5FD1':null},
+    {l:'부채',v:fm(t.d)+'원',s:t.fa?'금융자산의 '+pc(t.d/t.fa):''},{l:'순자산 (금융자산−부채)',v:fm(t.fn)+'원'},
+    {l:'부동산 (별도)',v:fm(t.re)+'원'},{l:'주식 비중 (국내+해외)',v:t.fa?pc(((t.by['국내주식']||0)+(t.by['해외주식']||0))/t.fa):'–',s:'점검 기준 '+S.th.stock+'%'},
+    {l:'하윤·리윤 자산 (별도)',v:kids?fm(kids)+'원':'0원',s:km&&km!==cur?ymL(km)+' 기록':''}];
+  const summary=[...document.querySelectorAll('#asum li')].map(li=>li.textContent.replace(/\s+/g,' ').trim()).filter(Boolean);
+  return{month:ymL(cur),base:b&&b.has?ymL(bm):'',today:TODAY,kpi,cats,t,tb,fa:t.fa,trend,loans,summary,fm,pc}}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-kgo]');if(g){const m=$('#msel');if([...m.options].some(o=>o.value===g.dataset.kgo)){m.value=g.dataset.kgo;m.dispatchEvent(new Event('change',{bubbles:true}))}return}if(e.target.closest('[data-kcp]'))$('#k-copy').click()});
+let pptLib=null;
+function loadPpt(){return pptLib||(pptLib=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/pptxgenjs@4.0.1/dist/pptxgen.bundle.js';
+  sc.integrity='sha256-T7nqxc/vshPi2HQ8K3FRAl8xv7P4NMc8EgYpFtqg8/g=';sc.crossOrigin='anonymous';sc.onload=()=>ok(window.PptxGenJS);sc.onerror=()=>{pptLib=null;no(new Error('load'))};document.head.appendChild(sc)}))}
+$('#ppt-btn').addEventListener('click',async e=>{const btn=e.currentTarget;if(!tot(cur).has){toast(ymL(cur)+' 자산 기록이 없어 PPT를 만들 수 없어요.');return}
+  btn.disabled=true;const old=btn.textContent;btn.textContent='PPT 만드는 중…';
+  try{const P=await loadPpt();await buildPpt(P,pptData()).writeFile({fileName:'곤패밀리_자산현황_'+cur+'.pptx'});toast('PPT를 내려받았어요.')}
+  catch(err){toast('PPT를 만들지 못했어요. 인터넷 연결을 확인한 뒤 다시 눌러 주세요.')}finally{btn.disabled=false;btn.textContent=old}});
 function pieHover(c){const pie=$('#pie');if(!pie)return;pie.classList.toggle('hv',!!c);$$('#pie path').forEach(x=>x.classList.toggle('on',x.dataset.c===c));$$('#aleg li').forEach(x=>x.classList.toggle('on',x.dataset.c===c));
   const t=tot(cur),k=$('#pie-k'),v=$('#pie-v');if(!k)return;if(c&&t.by[c]!=null){k.textContent=c+' · '+(t.by[c]>0?pc(t.by[c]/t.fa):'');v.textContent=fm(t.by[c])}else{k.textContent='금융자산';v.textContent=fm(t.fa)}}
 document.addEventListener('pointerover',e=>{const x=e.target.closest?.('#pie path,#aleg li');if(x)pieHover(x.dataset.c)});
@@ -732,6 +813,7 @@ function rKids(){
     <table class="stack"><thead><tr><th>계좌·항목</th><th>분류</th><th class="r">금액 <span class="small mute">(원 → 만원)</span></th><th class="r">증감</th><th></th></tr></thead><tbody>${rows.length?rows.map(r=>{const p=pl.find(x=>x.k===k&&x.n===r.n),d=num(r.a)-(p?num(p.a):0);
       return `<tr data-kid="${esc(r.id)}"><td><input data-kf="n" value="${esc(r.n)}" aria-label="계좌 이름"></td><td><select data-kf="c" aria-label="분류">${[...new Set([...KCATS,r.c])].map(c=>`<option${c===r.c?' selected':''}>${esc(c)}</option>`).join('')}</select></td><td><input data-kf="w" class="num" style="text-align:right" inputmode="numeric" value="${won(r).toLocaleString()}" aria-label="금액 원 단위"><div class="small mute num r wm">= ${fm(num(r.a))}원</div></td><td class="num r">${!pm?'':!p?'<span class="small mute">신규</span>':arrowOr(d)}</td><td><button data-act="kid-del" aria-label="삭제">삭제</button></td></tr>`}).join(''):`<tr><td colspan="5" class="mute" style="padding:14px 8px">${ymL(cur)} 기록이 없습니다.${pm?' ‘지난 기록 불러오기’로 시작해 금액만 고치세요.':' ‘+ 계좌’로 시작하세요.'}</td></tr>`}</tbody></table>
     <div style="margin-top:10px"><button data-act="kid-add" data-k="${k}">+ ${esc(n)} 계좌</button></div></div>`}).join('');
+  if(!L.length&&pm){const all=W.reduce((x,_,k)=>x+kTot(pm,k),0);$('#k-list').insertAdjacentHTML('afterbegin',`<div class="knote"><b>${ymL(cur)}에는 아직 기록이 없어요.</b> 가장 최근 기록은 <b>${ymL(pm)}</b>(합계 ${fm(all)}원)입니다. <span class="knb"><button type="button" data-kgo="${pm}">${ymL(pm)} 기록 보기</button> <button type="button" class="pri" data-kcp="1">이번 달로 불러오기</button></span></div>`)}
   kSum();
 }
 function rPens(){
