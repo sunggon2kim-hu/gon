@@ -368,15 +368,29 @@ const hdr=()=>{const h={Accept:'application/vnd.github+json'};if(tok)h.Authoriza
 async function getFile(){const r=await fetch(API+'?ref=main&t='+Date.now(),{headers:hdr(),cache:'no-store'});if(r.status===404)return null;if(!r.ok){const e=new Error('GET '+r.status);e.status=r.status;throw e}const j=await r.json();return{sha:j.sha,doc:JSON.parse(dec.decode(fromB64(j.content.replace(/\s/g,''))))}}
 async function putFile(doc,msg){const body={message:msg,content:toB64(enc.encode(JSON.stringify(doc))),branch:'main'};if(sha)body.sha=sha;
   const r=await fetch(API,{method:'PUT',headers:{...hdr(),'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok){const e=new Error('PUT '+r.status);e.status=r.status;throw e}sha=(await r.json()).content.sha}
-async function writeAll(msg){const doc={v:1,salt:toB64(salt),...await seal({months:S.months,budget:S.budget,th:S.th,loans:S.loans,pensions:S.pensions,kids:S.kids,estate:S.estate,tok:tok||undefined})};
-  try{await putFile(doc,msg)}catch(e){if(e.status!==409&&e.status!==422)throw e;const r=await getFile();sha=r?r.sha:null;await putFile(doc,msg)}}
+/* 3-way merge: base = what this tab last loaded or saved. Only sections this tab changed since then
+   are written over what is on GitHub now, so an older tab can no longer erase newer work. */
+const SECS=['budget','th','loans','pensions','kids','estate'];let syncBase=null;
+function snapBase(s){const b={months:{}};for(const k of SECS)b[k]=JSON.stringify(s[k]);for(const [ym,m] of Object.entries(s.months))b.months[ym]=JSON.stringify(m);return b}
+function mergeS(L,R,b){const o={months:{}},chg=[];
+  for(const k of SECS){const mine=JSON.stringify(L[k])!==b[k];o[k]=mine?L[k]:R[k];if(!mine&&JSON.stringify(R[k])!==b[k])chg.push(k)}
+  for(const ym of new Set([...Object.keys(L.months),...Object.keys(R.months)])){const lm=L.months[ym],rm=R.months[ym],mine=lm&&JSON.stringify(lm)!==b.months[ym];
+    o.months[ym]=mine||!rm?lm:rm;if(!mine&&rm&&JSON.stringify(rm)!==b.months[ym])chg.push(ym)}
+  return{S:o,chg}}
+async function pullMerge(){const r=await getFile();if(!r)return;if(r.sha===sha||!syncBase){sha=r.sha;return}const x=await unseal(r.doc),R=norm(x);if(!tok&&x.tok)await saveTok(x.tok);
+  const m=mergeS(S,R,syncBase);S=m.S;sha=r.sha;syncBase=snapBase(R);if(m.chg.length){pendingRender=true;toast('다른 기기에서 저장한 내용과 합쳐서 저장했어요.')}}
+async function writeAll(msg){
+  for(let i=0;i<3;i++){if(syncBase)await pullMerge();
+    const doc={v:1,salt:toB64(salt),...await seal({months:S.months,budget:S.budget,th:S.th,loans:S.loans,pensions:S.pensions,kids:S.kids,estate:S.estate,tok:tok||undefined})};
+    try{await putFile(doc,msg);syncBase=snapBase(S);if(pendingRender&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||''))render();return}catch(e){if(e.status!==409&&e.status!==422)throw e;if(!syncBase){const r=await getFile();sha=r?r.sha:null}}}
+  const e=new Error('PUT conflict');e.status=409;throw e}
 function norm(x){const n=blank();if(Array.isArray(x.estate))n.estate=x.estate.map(e=>({...e,hist:(e.hist||[]).map(h=>({...h}))}));Object.assign(n.budget,x.budget||{});Object.assign(n.th,x.th||{});n.loans=(x.loans||[]).map(l=>({...l,pay:(l.pay||[]).map(p=>({...p}))}));n.pensions=(x.pensions||[]).map(l=>({...l,pay:(l.pay||[]).map(p=>({...p}))}));if(x.kids){if(Array.isArray(x.kids.who)&&x.kids.who.length)n.kids.who=[...x.kids.who];for(const [ym,L] of Object.entries(x.kids.m||{}))if(/^\d{4}-\d{2}$/.test(ym)&&Array.isArray(L))n.kids.m[ym]=L.map(r=>({...r}))}
   for(const [ym,m] of Object.entries(x.months||{}))if(/^\d{4}-\d{2}$/.test(ym))n.months[ym]={snap:(m.snap||[]).map(r=>({...r,c:CMAP[r.c]||r.c})),tx:(m.tx||[]).map(r=>({...r})),note:{sum:'',warn:'',todo:'',...(m.note||{})},closed:m.closed||null};return n}
 async function loadTok(){tok='';try{const t=localStorage.getItem('an_tok');if(t)tok=(await unseal(JSON.parse(t))).t||''}catch(e){tok=''}}
 async function saveTok(t){tok=t;try{localStorage.setItem('an_tok',JSON.stringify(await seal({t})))}catch(e){}}
 async function keepTab(){try{sessionStorage.setItem('an_skey',toB64(new Uint8Array(await crypto.subtle.exportKey('raw',key))))}catch(e){}}
 async function remember(){try{localStorage.setItem('an_key',toB64(new Uint8Array(await crypto.subtle.exportKey('raw',key))))}catch(e){}}
-async function enter(doc){const x=await unseal(doc);S=norm(x);const hasA=ym=>(S.months[ym]?.snap||[]).some(r=>num(r.a));if(!hasA(cur)){const last=Object.keys(S.months).filter(hasA).sort().pop();if(last){cur=last;try{localStorage.setItem("an_cur",cur)}catch(e){}}}await loadTok();if(!tok&&x.tok)await saveTok(x.tok);mode='gh';$('#gate').hidden=true;render();route()}
+async function enter(doc){const x=await unseal(doc);S=norm(x);syncBase=snapBase(S);const hasA=ym=>(S.months[ym]?.snap||[]).some(r=>num(r.a));if(!hasA(cur)){const last=Object.keys(S.months).filter(hasA).sort().pop();if(last){cur=last;try{localStorage.setItem("an_cur",cur)}catch(e){}}}await loadTok();if(!tok&&x.tok)await saveTok(x.tok);mode='gh';$('#gate').hidden=true;render();route()}
 
 let setup=false;
 const gMsg=(t,err)=>{const m=$('#g-msg');m.textContent=t||'';m.className=err?'small err':'small'};
@@ -422,7 +436,7 @@ async function flush(){
 let lastSync=Date.now();
 async function syncRemote(){
   if(mode!=='gh'||dirty.size||saving||Date.now()-lastSync<20000)return;lastSync=Date.now();
-  try{const r=await getFile();if(r&&r.sha!==sha){const x=await unseal(r.doc),n=norm(x);if(!tok&&x.tok)await saveTok(x.tok);if(dirty.size||saving)return;S=n;sha=r.sha;render();toast('다른 기기에서 바뀐 내용을 불러왔어요.')}}catch(e){}
+  try{const r=await getFile();if(r&&r.sha!==sha){const x=await unseal(r.doc),n=norm(x);if(!tok&&x.tok)await saveTok(x.tok);if(dirty.size||saving)return;S=n;sha=r.sha;syncBase=snapBase(S);render();toast('다른 기기에서 바뀐 내용을 불러왔어요.')}}catch(e){}
 }
 window.addEventListener('focus',syncRemote);document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncRemote()});
 
