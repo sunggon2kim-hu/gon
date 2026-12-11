@@ -458,6 +458,12 @@ th.r,.xt th{white-space:nowrap}
 .xadd{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))!important}
 .cfl p span:first-child{white-space:normal}
 .spyt{min-width:420px}
+#dln .row>span.lnm{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;white-space:normal;overflow:visible}
+.lbdg{font-style:normal;display:inline-flex;align-items:baseline;gap:5px;padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:700;color:#fff;background:linear-gradient(135deg,#ff7a1a,#ff3d6e);box-shadow:0 3px 10px rgb(255 80 60/.35)}
+.lbdg b{font-size:14px;font-weight:900}.lbdg small{font-size:11.5px;font-weight:600;opacity:.9}
+.lbdg.soon{background:linear-gradient(135deg,#ff2d55,#c4001d);animation:lbp 1.8s ease-in-out infinite}
+.lbdg.done{background:linear-gradient(135deg,#00b894,#008a6a);box-shadow:0 3px 10px rgb(0 160 120/.3)}
+@keyframes lbp{50%{box-shadow:0 3px 16px rgb(255 30 70/.6)}}@media(prefers-reduced-motion:reduce){.lbdg.soon{animation:none}}
 .est{grid-template-columns:300px minmax(0,1fr);column-gap:18px}.est>*{grid-column:2}.est>.eph{grid-column:1;grid-row:1/span 6;align-self:start;position:relative;border-radius:12px;overflow:hidden;aspect-ratio:855/448;background:var(--card);box-shadow:0 6px 18px rgb(0 0 0/.12)}
 .eph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%}.eph span{position:absolute;left:0;right:0;bottom:0;padding:18px 10px 8px;font-size:13px;font-weight:700;color:#fff;background:linear-gradient(transparent,rgb(0 0 0/.55))}
 .est.noph{grid-template-columns:minmax(0,1fr)}.est.noph>.eph{display:none}.est.noph>*{grid-column:1}
@@ -705,7 +711,9 @@ function rDash(){
   const th=S.th;$('#th-note').textContent=`자동 점검 기준: 저축률 ${th.save}% · 비상금 ${th.emer}개월치 생활비 · 금융자산 중 주식 ${th.stock}% · 부채비율 ${th.debt}% (월간 메모·설정 탭에서 변경)`;
   const b=S.budget,cats=ECATS.filter(c=>(b[c]||0)>0||f.by[c]);
   $('#bud').innerHTML=cats.length?cats.map(c=>{const s=f.by[c]||0,B=b[c]||0,r=B?s/B:1;return `<div class="row"><span>${c}</span><div class="bar"><i class="${r>1?'o':r>=.9?'n':''}" style="width:${Math.min(100,r*100).toFixed(1)}%"></i></div><span class="num r">${fw(s)} / ${B?fw(B):'예산 없음'}${B?` · ${Math.round(r*100)}%`:''}</span></div>`}).join(''):'<p class="mute">가계부 탭 아래에서 분류별 월 예산을 정하면 여기에 사용률이 보입니다.</p>';
-  $('#dln').innerHTML=S.loans.length?S.loans.map(l=>{const P=num(l.p),pd=lPaid(l),r=P?pd/P:0;return `<div class="row"><span>${esc(l.n)}</span><div class="bar"><i class="d" style="width:${Math.min(100,r*100).toFixed(1)}%"></i></div><span class="num r">남은 ${fwc(Math.max(P-pd,0))} · 상환 ${pc(r)}</span></div>`}).join(''):'<p class="mute">대출 현황 탭에서 대출을 등록하면 상환 진행이 보입니다.</p>';
+  $('#dln').innerHTML=S.loans.length?S.loans.map(l=>{const P=num(l.p),pd=lPaid(l),r=P?pd/P:0,rem=Math.max(P-pd,0),mp=num(l.mp),n=rem<=0?0:mp?Math.ceil(rem/mp-0.01):null,lp=(l.pay||[]).map(x=>x.d.slice(0,7)).sort().pop()||THIS,ed=n?addM(lp,n):null;
+    const bd=n===0?`<em class="lbdg done">상환 완료</em>`:n?`<em class="lbdg${n<=6?' soon':''}">완료까지 <b>${n}개월</b><small>${ymL(ed)}</small></em>`:'';
+    return `<div class="row"><span class="lnm">${esc(l.n)}${bd}</span><div class="bar"><i class="d" style="width:${Math.min(100,r*100).toFixed(1)}%"></i></div><span class="num r">남은 ${fwc(Math.max(P-pd,0))} · 상환 ${pc(r)}</span></div>`}).join(''):'<p class="mute">대출 현황 탭에서 대출을 등록하면 상환 진행이 보입니다.</p>';
   const PS=S.pensions,mx=Math.max(1,...PS.map(p=>num(p.v))),pbm=bYm(),pc0=(peek(cur)?.snap||[]).filter(r=>r.c==='연금'),pb0=((pbm&&peek(pbm)?.snap)||[]).filter(r=>r.c==='연금');
   const pnames=[...new Set([...pc0,...pb0].map(r=>r.n))],psum=(L,n)=>L.filter(r=>r.n===n).reduce((x,r)=>x+num(r.a),0);
   const prow=(k,x,y,bold)=>{const d=y-x;return `<tr${bold?' style="font-weight:700"':''}><td>${k}</td><td class="num r">${pbm?fm(x):'–'}</td><td class="num r">${fm(y)}</td><td class="num r">${!pbm?'–':d===0?'<span class="mute">–</span>':`<span class="${d>0?'up':'dn'}">${d>0?'+':'-'}${fm(Math.abs(d))}</span>`}</td><td class="num r">${!pbm?'–':x?(d>=0?'+':'')+pc(d/Math.abs(x)):'신규'}</td></tr>`};
