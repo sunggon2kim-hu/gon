@@ -153,7 +153,10 @@ button:disabled{opacity:.45;cursor:default}
 
 <style>
 .hd{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:12px}.hd .btns{display:flex;gap:8px;flex-wrap:wrap}
-#a-table td input,#a-table td select{min-width:6em}.tot{display:flex;flex-wrap:wrap;gap:8px 28px;padding:14px 0;font-size:17px}.tot b{font-size:20px}
+#a-table td input,#a-table td select{min-width:6em}
+#a-table tr.grp td{background:var(--card);border-bottom:0;padding-top:10px;padding-bottom:10px}#a-table tr.grp b{font-size:16px}#a-table tr.grp button{min-height:36px;padding:0 12px;font-size:14px}
+#a-table tr.item td:first-child{padding-left:22px;position:relative}#a-table tr.item td:first-child::after{content:"└";position:absolute;left:6px;top:50%;transform:translateY(-55%);color:var(--mute)}
+@media(max-width:600px){#a-table tr.grp{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;border-radius:10px;margin-top:10px;background:var(--card);padding:8px}#a-table tr.grp td{padding:0 6px;background:none}#a-table tr.grp td::before{display:none}#a-table tr.item td:first-child::after{display:none}#a-table tr.item td:first-child{padding-left:0;padding-inline-start:6.5em}}.tot{display:flex;flex-wrap:wrap;gap:8px 28px;padding:14px 0;font-size:17px}.tot b{font-size:20px}
 .up{color:var(--up)}.dn{color:var(--dn)}
 .ymp{background:var(--card);border-radius:16px;padding:14px 16px;margin-bottom:18px;display:grid;gap:12px}
 .ymp-top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}.ymp-top b{font-size:17px}.ymp-top label{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mute)}.ymp-top select{width:auto;font-weight:700;color:var(--ink)}
@@ -171,7 +174,7 @@ button:disabled{opacity:.45;cursor:default}
     </div>
     <div class="hd"><h2 style="margin:0"><span id="a-month"></span> 자산 기록</h2>
       <div class="btns"><label class="cmpl" style="margin:0">비교 기준 <select id="bsel2" aria-label="비교 기준 월" style="background:var(--bg);color:var(--ink);border-color:var(--line)"></select></label><button id="a-copy" data-act="copy-prev">지난달 기록 불러오기</button><button id="a-ln" data-act="ln-sync">대출 잔액 반영</button><button id="a-pn" data-act="pn-sync">연금 평가액 반영</button><button class="pri" id="a-add" data-act="add-acct">계좌·항목 추가</button></div></div>
-    <table class="stack" id="a-table"><thead><tr><th>계좌·항목</th><th>분류</th><th class="r">금액(만원)</th><th class="r" id="a-dh">비교 기준 대비</th><th></th></tr></thead><tbody id="a-body"></tbody></table>
+    <table class="stack" id="a-table"><thead><tr><th>분류 / 계좌·항목</th><th>분류 변경</th><th class="r">금액(만원)</th><th class="r" id="a-dh">비교 기준 대비</th><th></th></tr></thead><tbody id="a-body"></tbody></table>
     <div class="tot" id="a-tot"></div>
     <p class="small mute">매달 말일 기준 잔액을 만원 단위로 적어 주세요. 부채는 양수로 적으면 순자산에서 빠집니다. ‘대출 잔액 반영’을 누르면 대출 현황의 남은 금액이 같은 이름의 부채 항목에 들어갑니다. 증감은 위에서 고른 비교 기준 월의 같은 이름·분류 항목과 비교합니다.</p>
   </div>
@@ -523,9 +526,13 @@ function rAssets(){rYmp();
   const bm=bYm(),rows=peek(cur)?.snap||[],pm=(bm&&peek(bm)?.snap)||[],lk=!!peek(cur)?.closed,ds=lk?' disabled':'';
   $('#a-dh').textContent=bLab()+' 대비';const pp=peek(addM(cur,-1))?.snap||[];
   $('#a-copy').hidden=lk||!(rows.length===0&&pp.length>0);$('#a-add').hidden=lk;$('#a-ln').hidden=lk||!S.loans.length;$('#a-pn').hidden=lk||!S.pensions.some(p=>num(p.v));
-  $('#a-body').innerHTML=rows.length?rows.map(r=>`<tr data-id="${esc(r.id)}"><td><input data-f="n"${ds} value="${esc(r.n)}" aria-label="항목 이름"></td><td><select data-f="c"${ds} aria-label="분류">${ACATS.map(c=>`<option${c===r.c?' selected':''}>${c}</option>`).join('')}</select></td><td><input data-f="a"${ds} class="num" style="text-align:right" inputmode="numeric" value="${num(r.a).toLocaleString()}" aria-label="금액 만원"></td><td class="num r dl">${delta(r,pm)}</td><td><button data-act="del-acct"${ds} aria-label="삭제">삭제</button></td></tr>`).join(''):`<tr><td colspan="5" class="mute" style="padding:18px 8px">이번 달 기록이 없습니다. ${pp.length?'‘지난달 기록 불러오기’로 시작해 금액만 고치세요.':'‘계좌·항목 추가’로 시작하세요.'}</td></tr>`;
+  const tr=r=>`<tr class="item" data-id="${esc(r.id)}"><td><input data-f="n"${ds} value="${esc(r.n)}" aria-label="계좌·항목 이름"></td><td><select data-f="c"${ds} aria-label="분류">${ACATS.map(c=>`<option${c===r.c?' selected':''}>${c}</option>`).join('')}</select></td><td><input data-f="a"${ds} class="num" style="text-align:right" inputmode="numeric" value="${num(r.a).toLocaleString()}" aria-label="금액 만원"></td><td class="num r dl">${delta(r,pm)}</td><td><button data-act="del-acct"${ds} aria-label="삭제">삭제</button></td></tr>`;
+  const cats=[...ACATS,...new Set(rows.map(r=>r.c).filter(c=>!ACATS.includes(c)))].filter(c=>rows.some(r=>r.c===c));
+  $('#a-body').innerHTML=rows.length?cats.map(c=>{const it=rows.filter(r=>r.c===c);return `<tr class="grp" data-g="${esc(c)}"><td colspan="2"><b>${esc(c)}</b> <span class="small mute">계좌 ${it.length}개</span></td><td class="num r"><b class="gs"></b></td><td class="num r gd"></td><td>${lk?'':`<button data-act="add-in" data-c="${esc(c)}" aria-label="${esc(c)}에 계좌 추가">+ 계좌</button>`}</td></tr>`+it.map(tr).join('')}).join(''):`<tr><td colspan="5" class="mute" style="padding:18px 8px">이번 달 기록이 없습니다. ${pp.length?'‘지난달 기록 불러오기’로 시작해 금액만 고치세요.':'‘계좌·항목 추가’로 시작하세요.'}</td></tr>`;
+  rGrp();
   rTot();
 }
+function rGrp(){const t=tot(cur),bm=bYm(),b=bm?tot(bm):null;for(const g of $$('#a-body tr.grp')){const c=g.dataset.g,v=t.by[c]||0;g.querySelector('.gs').textContent=fm(v);g.querySelector('.gd').innerHTML=b&&b.has?arrow(v-(b.by[c]||0),fm):''}}
 function rTot(){const t=tot(cur);$('#a-tot').innerHTML=`<span>총자산 <b class="num">${fm(t.a)}</b></span><span>부채 <b class="num">${fm(t.d)}</b></span><span>순자산 <b class="num">${fm(t.n)}</b></span>`}
 function rLoans(){
   const L=S.loans,tp=L.reduce((a,l)=>a+num(l.p),0),pd=L.reduce((a,l)=>a+lPaid(l),0);
@@ -643,6 +650,7 @@ document.addEventListener('click',e=>{
   if(a==='pay-del'){const l=S.loans.find(x=>x.id===b.closest('[data-lid]').dataset.lid);if(!l)return;const pid=b.closest('tr').dataset.pid,i=l.pay.findIndex(x=>x.id===pid);if(i<0||!guard(l.pay[i].d.slice(0,7)))return;
     const [it]=l.pay.splice(i,1);markS();render();toast(`${it.d} 상환 기록 삭제됨`,()=>{l.pay.splice(i,0,it);markS();render()});return}
   if(!guard())return;
+  if(a==='add-in'){const c=b.dataset.c;M(cur).snap.push({id:uid(),n:'새 계좌',c,a:0});markM(cur);render();const ins=$$('#a-body tr.item').filter(x=>x.querySelector('select').value===c);ins.at(-1)?.querySelector('input[data-f="n"]').select();return}
   if(a==='add-acct'){M(cur).snap.push({id:uid(),n:'새 항목',c:'현금·예금',a:0});markM(cur);render();const ins=$$('#a-body input[data-f="n"]');ins.at(-1)?.select();return}
   if(a==='copy-prev'){const p=peek(addM(cur,-1));if(!p)return;M(cur).snap=p.snap.map(r=>({...r,id:uid()}));markM(cur);render();toast('지난달 기록을 불러왔습니다. 바뀐 금액만 고치세요.');return}
   if(a==='pn-sync'){const sn=M(cur).snap;for(const p of S.pensions){const v=num(p.v);if(!v)continue;const a=Math.round(v/10000),r=sn.find(x=>x.c==='연금'&&x.n===p.n);if(r)r.a=a;else sn.push({id:uid(),n:p.n,c:'연금',a})}markM(cur);render();toast('연금 평가금액을 연금 분류 항목에 반영했습니다.');return}
@@ -663,7 +671,7 @@ document.addEventListener('change',e=>{
   if(t.dataset.lf){if(!guardS())return render();const l=S.loans.find(x=>x.id===t.closest('[data-lid]').dataset.lid);if(!l)return;const k=t.dataset.lf;l[k]=k==='p'?num(t.value):t.value.trim();if(k==='p')t.value=num(t.value).toLocaleString();markS();rDash();rLoansLater();return}
   if(!((t.dataset.b||t.dataset.th)?guardS():guard())){render();return}
   if(t.dataset.f){const r=M(cur).snap.find(x=>x.id===t.closest('tr').dataset.id);if(!r)return;r[t.dataset.f]=t.dataset.f==='a'?num(t.value):t.value;if(t.dataset.f==='a')t.value=num(t.value).toLocaleString();
-    t.closest('tr').querySelector('.dl').innerHTML=delta(r,(bYm()&&peek(bYm())?.snap)||[]);markM(cur);rTot();rDash();rCmp();return}
+    t.closest('tr').querySelector('.dl').innerHTML=delta(r,(bYm()&&peek(bYm())?.snap)||[]);markM(cur);rTot();rGrp();if(t.dataset.f==='c')rLoansLater();rDash();rCmp();return}
   if(t.dataset.b){S.budget[t.dataset.b]=num(t.value);t.value=num(t.value)?num(t.value).toLocaleString():'';markS();rDash();return}
   if(t.dataset.th){S.th[t.dataset.th]=num(t.value)||DEF_TH[t.dataset.th];markS();rDash();return}
   if(t.dataset.n){M(cur).note[t.dataset.n]=t.value.trim();markM(cur);return}
