@@ -134,7 +134,7 @@ button:disabled{opacity:.45;cursor:default}
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:8px"><h2 style="margin:0">기준 월과 자산 비교</h2><span class="small mute" id="cmp-l"></span></div>
       <table class="stack"><thead><tr><th>분류</th><th class="r" id="cmp-h1">기준 월</th><th class="r" id="cmp-h2">이번 달</th><th class="r">증감</th><th class="r">증감률</th></tr></thead><tbody id="cmp"></tbody></table>
     </div>
-    <div class="box"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:8px"><h2 style="margin:0">부동산 · 별도 관리</h2><span class="small mute" id="dre-s"></span></div><div id="dre"></div></div>
+    <div class="box"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:8px"><h2 style="margin:0">부동산 · 별도 관리</h2><span class="small mute" id="dre-s"></span></div><div id="est"></div><div id="dre"></div></div>
     <div class="box">
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline"><h2 style="margin:0">이번 달 현금흐름</h2><div class="legend"><span><i style="background:var(--slate)"></i>수입</span><span><i style="background:var(--ink)"></i>지출</span></div></div>
       <div class="stats" id="stats" style="margin-top:12px"></div>
@@ -154,7 +154,11 @@ button:disabled{opacity:.45;cursor:default}
 
 <style>
 .hd{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:12px}.hd .btns{display:flex;gap:8px;flex-wrap:wrap}
-#a-table td input,#a-table td select{min-width:6em}#a-table .wm{margin-top:3px}
+#a-table td input,#a-table td select{min-width:6em}
+.est{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:16px;display:grid;gap:12px}
+.est .ef{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr)) auto;gap:8px;align-items:end}.est .ef label{font-size:13px;color:var(--mute);display:grid;gap:4px}
+.est .er{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.est .er>div{background:var(--card);border-radius:12px;padding:10px 12px}.est .er b{display:block;font-size:19px}
+@media(max-width:800px){.est .ef{grid-template-columns:repeat(2,minmax(0,1fr))}.est .ef label:first-child{grid-column:1/-1}.est .er{grid-template-columns:1fr}}#a-table .wm{margin-top:3px}
 h1 .ttl{all:unset;cursor:pointer;font:inherit;color:inherit;border-radius:8px}h1 .ttl:hover{opacity:.75}h1 .ttl:focus-visible{outline:3px solid var(--accent,#2b6cb0);outline-offset:3px}
 #a-table tr.grp td{background:var(--card);border-bottom:0;padding-top:10px;padding-bottom:10px}#a-table tr.grp b{font-size:16px}#a-table tr.grp.empty{opacity:.6}#a-table tr.grp button{min-height:36px;padding:0 12px;font-size:14px}
 #a-table tr.item td:first-child{padding-left:22px;position:relative}#a-table tr.item td:first-child::after{content:"└";position:absolute;left:6px;top:50%;transform:translateY(-55%);color:var(--mute)}
@@ -328,7 +332,7 @@ const fw=v=>Math.round(v).toLocaleString()+'원';
 const fwc=v=>Math.abs(v)>=100000?fm(v/10000)+'원':fw(v);
 const pc=v=>(v*100).toFixed(Math.abs(v)<.1?1:0)+'%';
 const arrow=(v,f)=>v>0?`<span class="up">▲ ${f(v)}</span>`:v<0?`<span class="dn">▼ ${f(-v)}</span>`:'<span class="mute">변동 없음</span>';
-const blank=()=>({months:{},budget:{...DEF_B},th:{...DEF_TH},loans:[],pensions:[],kids:{who:['김하윤','김리윤'],m:{}}});
+const blank=()=>({months:{},budget:{...DEF_B},th:{...DEF_TH},loans:[],pensions:[],kids:{who:['김하윤','김리윤'],m:{}},estate:[{id:'moa',n:'교대역 모아엘가 45평',buy:0,px:0,pd:'',hist:[]}]});
 
 const dirty=new Set();let base='-1';try{base=localStorage.getItem('an_base')||'-1'}catch(e){}
 const REL={'-1':'전월','-3':'3개월 전','-6':'6개월 전','-12':'1년 전',ytd:'연초'};
@@ -353,9 +357,9 @@ const hdr=()=>{const h={Accept:'application/vnd.github+json'};if(tok)h.Authoriza
 async function getFile(){const r=await fetch(API+'?ref=main&t='+Date.now(),{headers:hdr(),cache:'no-store'});if(r.status===404)return null;if(!r.ok){const e=new Error('GET '+r.status);e.status=r.status;throw e}const j=await r.json();return{sha:j.sha,doc:JSON.parse(dec.decode(fromB64(j.content.replace(/\s/g,''))))}}
 async function putFile(doc,msg){const body={message:msg,content:toB64(enc.encode(JSON.stringify(doc))),branch:'main'};if(sha)body.sha=sha;
   const r=await fetch(API,{method:'PUT',headers:{...hdr(),'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok){const e=new Error('PUT '+r.status);e.status=r.status;throw e}sha=(await r.json()).content.sha}
-async function writeAll(msg){const doc={v:1,salt:toB64(salt),...await seal({months:S.months,budget:S.budget,th:S.th,loans:S.loans,pensions:S.pensions,kids:S.kids,tok:tok||undefined})};
+async function writeAll(msg){const doc={v:1,salt:toB64(salt),...await seal({months:S.months,budget:S.budget,th:S.th,loans:S.loans,pensions:S.pensions,kids:S.kids,estate:S.estate,tok:tok||undefined})};
   try{await putFile(doc,msg)}catch(e){if(e.status!==409&&e.status!==422)throw e;const r=await getFile();sha=r?r.sha:null;await putFile(doc,msg)}}
-function norm(x){const n=blank();Object.assign(n.budget,x.budget||{});Object.assign(n.th,x.th||{});n.loans=(x.loans||[]).map(l=>({...l,pay:(l.pay||[]).map(p=>({...p}))}));n.pensions=(x.pensions||[]).map(l=>({...l,pay:(l.pay||[]).map(p=>({...p}))}));if(x.kids){if(Array.isArray(x.kids.who)&&x.kids.who.length)n.kids.who=[...x.kids.who];for(const [ym,L] of Object.entries(x.kids.m||{}))if(/^\d{4}-\d{2}$/.test(ym)&&Array.isArray(L))n.kids.m[ym]=L.map(r=>({...r}))}
+function norm(x){const n=blank();if(Array.isArray(x.estate))n.estate=x.estate.map(e=>({...e,hist:(e.hist||[]).map(h=>({...h}))}));Object.assign(n.budget,x.budget||{});Object.assign(n.th,x.th||{});n.loans=(x.loans||[]).map(l=>({...l,pay:(l.pay||[]).map(p=>({...p}))}));n.pensions=(x.pensions||[]).map(l=>({...l,pay:(l.pay||[]).map(p=>({...p}))}));if(x.kids){if(Array.isArray(x.kids.who)&&x.kids.who.length)n.kids.who=[...x.kids.who];for(const [ym,L] of Object.entries(x.kids.m||{}))if(/^\d{4}-\d{2}$/.test(ym)&&Array.isArray(L))n.kids.m[ym]=L.map(r=>({...r}))}
   for(const [ym,m] of Object.entries(x.months||{}))if(/^\d{4}-\d{2}$/.test(ym))n.months[ym]={snap:(m.snap||[]).map(r=>({...r,c:CMAP[r.c]||r.c})),tx:(m.tx||[]).map(r=>({...r})),note:{sum:'',warn:'',todo:'',...(m.note||{})},closed:m.closed||null};return n}
 async function loadTok(){tok='';try{const t=localStorage.getItem('an_tok');if(t)tok=(await unseal(JSON.parse(t))).t||''}catch(e){tok=''}}
 async function saveTok(t){tok=t;try{localStorage.setItem('an_tok',JSON.stringify(await seal({t})))}catch(e){}}
@@ -429,7 +433,7 @@ $('#tokf').addEventListener('submit',async e=>{e.preventDefault();const t=$('#to
 /* ---------- 화면 ---------- */
 function months(){const set=new Set([THIS,cur]);for(const k of Object.keys(S.months)){const m=S.months[k];if(m.snap.length||m.tx.length||m.note.sum||m.note.warn||m.note.todo)set.add(k)}return [...set].sort()}
 function render(){
-  if(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&document.activeElement.closest('#assets,#notes,#bud-ed,#ths,#ln-list,#pn-list,#kids')&&document.activeElement.id!=='ymp-y'){pendingRender=true;return}
+  if(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&document.activeElement.closest('#assets,#notes,#bud-ed,#ths,#ln-list,#pn-list,#kids,#est')&&document.activeElement.id!=='ymp-y'){pendingRender=true;return}
   pendingRender=false;
   $('#banner').hidden=!(mode==='gh'&&!tok);
   $('#msel').innerHTML=months().map(m=>`<option value="${m}"${m===cur?' selected':''}>${ymL(m)}${peek(m)?.closed?' · 마감':''}</option>`).join('');
@@ -473,7 +477,7 @@ function rDash(){
   $('#alloc').innerHTML=t.has?ACATS.filter(c=>c!=='부채'&&c!=='부동산'&&t.by[c]).map(c=>`<div class="row"><span>${c}</span><div class="bar"><i style="width:${(t.by[c]/fin*100).toFixed(1)}%"></i></div><span class="num r">${fm(t.by[c])} · ${pc(t.by[c]/fin)}</span></div>`).join('')+(t.d?`<div class="row"><span>부채</span><div class="bar"><i class="d" style="width:${Math.min(100,t.d/fin*100).toFixed(1)}%"></i></div><span class="num r">${fm(t.d)} · 금융자산의 ${pc(t.d/fin)}</span></div>`:'')+(t.re?`<p class="small mute" style="margin:10px 0 0">부동산 ${fm(t.re)}원은 금융자산 비율에서 빼고 아래 ‘부동산 · 별도 관리’에서 봅니다.</p>`:''):'<p class="mute">이번 달 자산 기록이 없습니다.</p>';
   {const bm2=bYm(),rc=(peek(cur)?.snap||[]).filter(r=>r.c==='부동산'),rb=((bm2&&peek(bm2)?.snap)||[]).filter(r=>r.c==='부동산'),nm=[...new Set([...rc,...rb].map(r=>r.n))],sm=(L,n)=>L.filter(r=>r.n===n).reduce((x,r)=>x+num(r.a),0);
    const rw=(k,x,y,bold)=>{const d=y-x;return `<tr${bold?' style="font-weight:700"':''}><td>${k}</td><td class="num r">${bm2?fm(x):'–'}</td><td class="num r">${fm(y)}</td><td class="num r">${!bm2?'–':d===0?'<span class="mute">–</span>':`<span class="${d>0?'up':'dn'}">${d>0?'+':'-'}${fm(Math.abs(d))}</span>`}</td></tr>`};
-   $('#dre-s').textContent=nm.length&&bm2?`${ymL(bm2)} → ${ymL(cur)}`:'';
+   rEst();$('#dre-s').textContent=nm.length&&bm2?`${ymL(bm2)} → ${ymL(cur)}`:'';
    $('#dre').innerHTML=nm.length?`<table class="stack"><thead><tr><th>부동산</th><th class="r">${bm2?ymL(bm2):'기준 월'}</th><th class="r">${ymL(cur)}</th><th class="r">증감</th></tr></thead><tbody>${nm.map(n=>rw(esc(n),sm(rb,n),sm(rc,n))).join('')}${nm.length>1?rw('부동산 합계',rb.reduce((x,r)=>x+num(r.a),0),rc.reduce((x,r)=>x+num(r.a),0),1):''}</tbody></table>`:'<p class="mute">자산 기록에 부동산 분류 항목을 적으면 여기에서 따로 보여 줍니다. 금융자산 합계에는 들어가지 않습니다.</p>'}
   $('#alerts').innerHTML=alerts().map(([k,v])=>`<li><span class="tag ${k}">${k}</span><span>${v}</span></li>`).join('');
   const th=S.th;$('#th-note').textContent=`자동 점검 기준: 저축률 ${th.save}% · 비상금 ${th.emer}개월치 생활비 · 금융자산 중 주식 ${th.stock}% · 부채비율 ${th.debt}% (월간 메모·설정 탭에서 변경)`;
@@ -591,6 +595,21 @@ function taxBase(y){let ps=0,ir=0;for(const p of S.pensions){if(p.k==='연금저
 const KCATS=['예금·적금','청약','주식','펀드','보험','현금','기타'];
 const KM=ym=>(S.kids.m[ym]||=[]),KP=ym=>S.kids.m[ym]||[],kPrev=ym=>Object.keys(S.kids.m).filter(m=>m<ym&&KP(m).length).sort().pop()||null;
 const kTot=(ym,k)=>KP(ym).filter(r=>r.k===k).reduce((x,r)=>x+num(r.a),0);
+const wonM=v=>{v=Math.round(num(v));const a=Math.abs(v),sg=v<0?'-':'';if(a<10000)return sg+a.toLocaleString()+'원';return sg+fm(a/10000)+'원'};
+function estRes(e){const buy=num(e.px)&&num(e.buy)?num(e.px)-num(e.buy):null,H=(e.hist||[]).slice().sort((a,b)=>a.ym.localeCompare(b.ym)),last=H.at(-1),prev=H.at(-2);
+  const ch=(d,b)=>d===0?'<span class="mute">변동 없음</span>':`<span class="${d>0?'up':'dn'}">${d>0?'▲':'▼'} ${wonM(Math.abs(d))}</span>${b?` <span class="small">(${d>0?'+':''}${pc(d/b)})</span>`:''}`;
+  return `<div class="er"><div><span class="small mute">매매금액 대비 (현재 실거래가 − 매매금액)</span><b class="num">${buy==null?'–':ch(buy,num(e.buy))}</b></div>
+  <div><span class="small mute">반영된 실거래가${last?' · '+ymL(last.ym):''}</span><b class="num">${last?wonM(last.a):'아직 반영 안 함'}</b></div>
+  <div><span class="small mute">직전 반영 대비${prev?' ('+ymL(prev.ym)+')':''}</span><b class="num">${last&&prev?ch(last.a-prev.a,prev.a):'–'}</b></div></div>
+  ${H.length?`<div class="small mute">반영 기록: ${H.slice(-6).reverse().map(h=>`${ymL(h.ym)} ${wonM(h.a)}${h.d?' ('+esc(h.d)+' 거래)':''}`).join(' · ')}</div>`:''}`}
+function rEst(){$('#est').innerHTML=S.estate.map(e=>`<div class="est" data-eid="${esc(e.id)}"><div class="ef">
+  <label>부동산<input data-ef="n" value="${esc(e.n)}"></label>
+  <label>매매금액(원)<input data-ef="buy" class="num money" inputmode="numeric" placeholder="산 금액" value="${num(e.buy)?num(e.buy).toLocaleString():''}"></label>
+  <label>실거래가(원)<input data-ef="px" class="num money" inputmode="numeric" placeholder="45평 최근 실거래" value="${num(e.px)?num(e.px).toLocaleString():''}"></label>
+  <label>실거래 날짜<input data-ef="pd" type="date" value="${esc(e.pd||'')}"></label>
+  <button class="pri" data-act="est-apply" type="button">실거래가 반영</button></div>
+  <div class="eres">${estRes(e)}</div>
+  <div class="small mute">‘실거래가 반영’을 누르면 ${ymL(cur)} 자산 기록의 부동산 금액이 이 실거래가로 바뀌고, 매매금액·직전 실거래가와의 증감이 계산됩니다. 국토교통부 실거래가 공개시스템이나 호갱노노에서 45평 거래를 확인해 적으세요.</div></div>`).join('')}
 function kSum(){
   const pm=kPrev(cur),W=S.kids.who,chg=(v,p)=>pm?(v-p===0?'<span class="mute">변동 없음</span>':arrow(v-p,fm)):'';
   const all=W.reduce((x,_,k)=>x+kTot(cur,k),0),allp=pm?W.reduce((x,_,k)=>x+kTot(pm,k),0):0;
@@ -673,7 +692,7 @@ document.addEventListener('click',e=>{
   if(a==='logout'){if(dirty.size&&!confirm('저장하지 않은 변경이 있어요. 그래도 로그아웃할까요?'))return;dirty.clear();try{localStorage.removeItem('an_key');sessionStorage.removeItem('an_skey')}catch(err){}location.hash='';location.reload();return}
   if(a==='reload'){if(dirty.size&&!confirm('저장하지 않은 변경이 있어요. 저장하지 않고 새로고침할까요?'))return;dirty.clear();location.reload();return}
   if(a==='tok-reset'){try{localStorage.removeItem('an_tok')}catch(err){}tok='';render();$('#tok-in').focus();return}
-  if(a==='backup'){navigator.clipboard.writeText(JSON.stringify({months:S.months,budget:S.budget,th:S.th,loans:S.loans,pensions:S.pensions,kids:S.kids})).then(()=>toast('전체 데이터를 복사했습니다. 메모장 등에 붙여 넣어 보관하세요.'),()=>toast('복사가 막혔습니다. 브라우저 권한을 확인해 주세요.'));return}
+  if(a==='backup'){navigator.clipboard.writeText(JSON.stringify({months:S.months,budget:S.budget,th:S.th,loans:S.loans,pensions:S.pensions,kids:S.kids,estate:S.estate})).then(()=>toast('전체 데이터를 복사했습니다. 메모장 등에 붙여 넣어 보관하세요.'),()=>toast('복사가 막혔습니다. 브라우저 권한을 확인해 주세요.'));return}
   if(a==='save'){if(guardS())saveAll();return}
   if(a==='close'){if(!guardS())return;const m=peek(cur),t=tot(cur),f=flow(cur),n=m?.note||{},hasN=!!(n.sum||n.warn||n.todo);
     $('#dlg-t').textContent=ymL(cur)+' 마감';
@@ -684,7 +703,7 @@ document.addEventListener('click',e=>{
   if(a==='reopen'){if(!guardS())return;M(cur).closed=null;put();render();toast('수정할 수 있게 열었습니다. 다 고친 뒤 저장하고 다시 월마감을 눌러 주세요.');return}
   if(a==='restore'){if(!guardS())return;let d;try{d=JSON.parse($('#rs').value)}catch(err){$('#rs-msg').textContent='형식이 올바르지 않습니다.';return}
     if(!d||typeof d.months!=='object'){$('#rs-msg').textContent='백업 내용이 아닙니다.';return}
-    const n=norm(d);Object.assign(S.months,n.months);if(d.budget)Object.assign(S.budget,d.budget);if(d.th)Object.assign(S.th,d.th);if(Array.isArray(d.loans))S.loans=n.loans;if(Array.isArray(d.pensions))S.pensions=n.pensions;if(d.kids)S.kids=n.kids;
+    const n=norm(d);Object.assign(S.months,n.months);if(d.budget)Object.assign(S.budget,d.budget);if(d.th)Object.assign(S.th,d.th);if(Array.isArray(d.loans))S.loans=n.loans;if(Array.isArray(d.pensions))S.pensions=n.pensions;if(d.kids)S.kids=n.kids;if(Array.isArray(d.estate))S.estate=n.estate;
     put();$('#rs').value='';$('#rs-msg').textContent='복원했습니다.';render();return}
   if(a==='pn-del'){if(!guardS())return;const id=b.closest('[data-pid]').dataset.pid,i=S.pensions.findIndex(x=>x.id===id);if(i<0)return;const [it]=S.pensions.splice(i,1);markS();render();
     toast(`‘${it.n}’ 연금 삭제됨`,()=>{S.pensions.splice(i,0,it);markS();render()});return}
@@ -694,6 +713,9 @@ document.addEventListener('click',e=>{
     toast(`‘${it.n}’ 대출 삭제됨`,()=>{S.loans.splice(i,0,it);markS();render()});return}
   if(a==='pay-del'){const l=S.loans.find(x=>x.id===b.closest('[data-lid]').dataset.lid);if(!l)return;const pid=b.closest('tr').dataset.pid,i=l.pay.findIndex(x=>x.id===pid);if(i<0||!guard(l.pay[i].d.slice(0,7)))return;
     const [it]=l.pay.splice(i,1);markS();render();toast(`${it.d} 상환 기록 삭제됨`,()=>{l.pay.splice(i,0,it);markS();render()});return}
+  if(a==='est-apply'){if(!guard())return;const e=S.estate.find(x=>x.id===b.closest('[data-eid]').dataset.eid);if(!e)return;const px=Math.round(num(e.px));if(!px){toast('실거래가를 먼저 입력해 주세요.');b.closest('.est').querySelector('[data-ef="px"]').focus();return}
+    e.hist=(e.hist||[]).filter(h=>h.ym!==cur);e.hist.push({ym:cur,a:px,d:e.pd||''});const key=(e.n.match(/모아엘가/)||[])[0];if(key)M(cur).snap=M(cur).snap.filter(x=>!(x.c==='부동산'&&x.n!==e.n&&x.n.includes(key)));const sn=M(cur).snap,r=sn.find(x=>x.c==='부동산'&&x.n===e.n);if(r){r.a=Math.round(px/10000);r.w=px}else sn.push({id:uid(),n:e.n,c:'부동산',w:px,a:Math.round(px/10000)});
+    markM(cur);document.activeElement?.blur();render();toast(`${ymL(cur)} 부동산에 실거래가 ${wonM(px)}을 반영했습니다. ‘저장’을 눌러 주세요.`);return}
   if(a==='kid-add'){if(!guardS())return;const k=+b.dataset.k;KM(cur).push({id:uid(),k,n:'새 계좌',c:'예금·적금',w:0,a:0});markS();rKids();const ins=$$(`#k-list .kc:nth-child(${k+1}) input[data-kf="n"]`);ins.at(-1)?.select();return}
   if(a==='kid-del'){if(!guardS())return;const id=b.closest('[data-kid]').dataset.kid,L=KM(cur),i=L.findIndex(x=>x.id===id);if(i<0)return;const [it]=L.splice(i,1),ym=cur;markS();rKids();toast(`‘${it.n}’ 삭제됨`,()=>{KM(ym).splice(i,0,it);markS();render()});return}
   if(a==='kid-copy'){if(!guardS())return;const pm=kPrev(cur);if(!pm||KP(cur).length)return;S.kids.m[cur]=KP(pm).map(r=>({...r,id:uid()}));markS();rKids();toast(`${ymL(pm)} 기록을 불러왔습니다. 바뀐 금액만 고치세요.`);return}
@@ -715,6 +737,8 @@ document.addEventListener('change',e=>{
   if(t.id==='t-t')return catOpts();
   if(t.id==='l-f')return rLedger();
   if(t.closest('#txf,#lnf,.payf,#pnf,.ppayf,#tokf,#gf'))return;
+  if(t.dataset.ef){if(!guardS())return render();const e=S.estate.find(x=>x.id===t.closest('[data-eid]').dataset.eid);if(!e)return;const k=t.dataset.ef;
+    if(k==='buy'||k==='px'){e[k]=Math.round(num(t.value));t.value=e[k]?e[k].toLocaleString():''}else e[k]=t.value.trim();markS();const er=t.closest('.est').querySelector('.eres');if(er)er.innerHTML=estRes(e);return}
   if(t.dataset.kf){if(!guardS())return render();const r=KM(cur).find(x=>x.id===t.closest('[data-kid]').dataset.kid);if(!r)return;const f=t.dataset.kf;
     if(f==='w'){const w=Math.round(num(t.value));r.w=w;r.a=Math.round(w/10000);t.value=w.toLocaleString();const wm=t.parentNode.querySelector('.wm');if(wm)wm.textContent='= '+fm(r.a)+'원'}else r[f]=t.value.trim();markS();kSum();return}
   if(t.dataset.pf){if(!guardS())return render();const p=S.pensions.find(x=>x.id===t.closest('[data-pid]').dataset.pid);if(!p)return;const k=t.dataset.pf;p[k]=(k==='v'||k==='e')?num(t.value):t.value.trim();if(k==='v'&&!p.vd){p.vd=TODAY}markS();rDash();rLoansLater();return}
