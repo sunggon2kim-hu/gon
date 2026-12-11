@@ -128,7 +128,7 @@ button:disabled{opacity:.45;cursor:default}
         <label class="cmpl">비교 기준 <select id="bsel" aria-label="비교 기준 월"></select></label>
         <dl class="kv"><div><dt>연초 대비</dt><dd id="h-y" class="num"></dd></div><div><dt>부채</dt><dd id="h-d" class="num"></dd></div><div><dt>순자산 <span style="opacity:.7">(금융자산−부채)</span></dt><dd id="h-a" class="num"></dd></div><div><dt>부동산 <span style="opacity:.7">(별도)</span></dt><dd id="h-re" class="num"></dd></div></dl>
       </div>
-      <div class="box"><div class="ct">금융자산 추이 <span class="mute small">최근 12개월, 부동산 제외, 단위 원</span></div><div class="fig"><svg id="nw" role="img" aria-label="금융자산 추이 그래프"></svg></div></div>
+      <div class="box"><div class="ct">금융자산 추이 <span class="mute small">최근 12개월, 부동산 제외, 단위 원</span></div><div class="fig"><svg id="nw" role="img" aria-label="금융자산 추이 그래프. 월별 점을 누르면 그달 자산이 보입니다"></svg><div id="nw-tip" class="nw-tip" hidden></div></div></div>
     </div>
     <div class="box">
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:8px"><h2 style="margin:0">기준 월과 자산 비교</h2><span class="small mute" id="cmp-l"></span></div>
@@ -141,7 +141,7 @@ button:disabled{opacity:.45;cursor:default}
       <div class="fig" style="min-height:200px"><svg id="fl" role="img" aria-label="최근 6개월 수입과 지출"></svg></div>
     </div>
     <div class="box"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:10px"><h2 style="margin:0">자산 구성</h2><span class="small mute" id="alloc-s"></span></div>
-      <div class="agrid"><div class="apie"><svg id="pie" viewBox="0 0 220 220" role="img" aria-label="금융자산 구성 원형 그래프"></svg><ul class="aleg" id="aleg"></ul></div><div class="asum"><h3 style="margin:0 0 8px;font-size:16px">현황 요약</h3><ul id="asum"></ul></div></div>
+      <div class="agrid"><div class="apie"><svg id="pie" viewBox="0 0 340 250" role="img" aria-label="금융자산 구성 원형 그래프"></svg><ul class="aleg" id="aleg"></ul></div><div class="asum"><h3 style="margin:0 0 8px;font-size:16px">현황 요약</h3><ul id="asum"></ul></div></div>
       <div id="alloc"></div></div>
     <div class="box"><h2>이번 달 주의할 점</h2><ul class="al" id="alerts"></ul><p class="small mute" id="th-note" style="margin:10px 0 0"></p></div>
     <div class="two">
@@ -155,9 +155,9 @@ button:disabled{opacity:.45;cursor:default}
 <style>
 .hd{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:12px}.hd .btns{display:flex;gap:8px;flex-wrap:wrap}
 #a-table td input,#a-table td select{min-width:6em}
-.agrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:start}
-.apie{display:grid;grid-template-columns:200px minmax(0,1fr);gap:18px;align-items:center}#pie{width:200px;height:200px;display:block}
-#pie path{cursor:pointer;transition:opacity .15s}#pie.hv path:not(.on){opacity:.35}
+.agrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:start}
+.apie{display:grid;grid-template-columns:minmax(240px,420px) minmax(230px,1fr);gap:20px;align-items:center}.aleg li{font-size:15px}@media(max-width:1100px){.agrid{grid-template-columns:1fr}}.aleg li.z{opacity:.5}#pie{width:100%;max-width:400px;height:auto;display:block;overflow:visible}#pie .sides{transition:opacity .15s}#pie.hv .sides{opacity:.55}#pie path[data-c]{transition:transform .18s,opacity .15s}#pie path.on{transform:translateY(-8px)}
+#pie path{cursor:pointer;transition:opacity .15s}#pie.hv path[data-c]:not(.on){opacity:.35}
 .aleg{list-style:none;margin:0;padding:0;display:grid;gap:2px}.aleg li{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:8px;align-items:center;padding:5px 6px;border-radius:8px;cursor:default}.aleg li.on{background:var(--card)}
 .aleg i{width:12px;height:12px;border-radius:3px;display:block}.aleg .v{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}.aleg .v small{color:var(--mute);margin-left:6px}
 .asum{background:var(--card);border-radius:14px;padding:14px 16px}.asum ul{margin:0;padding-left:18px;display:grid;gap:7px;line-height:1.55}.asum b{font-variant-numeric:tabular-nums}
@@ -169,6 +169,18 @@ button:disabled{opacity:.45;cursor:default}
 @media(max-width:800px){.est .ef{grid-template-columns:repeat(2,minmax(0,1fr))}.est .ef label:first-child{grid-column:1/-1}.est .er{grid-template-columns:1fr}}#a-table .wm{margin-top:3px}
 h1 .ttl{all:unset;cursor:pointer;font:inherit;color:inherit;border-radius:8px}h1 .ttl:hover{opacity:.75}h1 .ttl:focus-visible{outline:3px solid var(--accent,#2b6cb0);outline-offset:3px}
 #a-table tr.grp td{background:var(--card);border-bottom:0;padding-top:10px;padding-bottom:10px}#a-table tr.grp b{font-size:16px}
+#cmp tr.cat td{background:color-mix(in srgb,var(--gc) 7%,var(--bg))}#cmp tr.cat td:first-child{box-shadow:inset 5px 0 var(--gc);padding-left:16px}
+.nw-tip{position:absolute;z-index:5;width:230px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgb(0 0 0/.16);padding:10px 12px;font-size:13px}
+.nw-tip .nt-h{display:flex;justify-content:space-between;align-items:center}.nw-tip .nt-x{border:0;background:none;font-size:20px;line-height:1;color:var(--mute);cursor:pointer;padding:0 2px}
+.nw-tip .nt-big{font-size:18px;font-weight:800;margin:2px 0}.nw-tip ul{list-style:none;margin:8px 0 0;padding:8px 0 0;border-top:1px solid var(--line)}
+.nw-tip li{display:flex;align-items:center;gap:6px;padding:2px 0}.nw-tip li .num{margin-left:auto}.nw-tip li.nt-s{border-top:1px dashed var(--line);margin-top:3px;padding-top:4px}
+.nw-tip .cdot{display:inline-block;width:9px;height:9px;border-radius:3px}.nw-tip .nt-go{margin-top:8px;width:100%;padding:6px}
+#nw .nw-hit{cursor:pointer;outline:none}#nw .nw-hit:focus-visible{fill:color-mix(in srgb,currentColor 8%,transparent)}
+#cmp .cdot{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--gc);margin-right:8px}
+#cmp tr.sum td{font-weight:700;background:color-mix(in srgb,var(--ink) 5%,var(--bg));border-top:2px solid color-mix(in srgb,var(--ink) 25%,transparent)}
+#cmp tr.sum td:first-child{padding-left:16px}#cmp tr.net td{background:color-mix(in srgb,var(--ink) 9%,var(--bg));font-size:1.05em}
+#cmp tr:not(.sum):not(.sep) td:first-child{font-weight:600}
+@media(max-width:600px){#cmp tr.cat,#cmp tr.sum{padding-left:12px}#cmp tr.cat{box-shadow:inset 5px 0 var(--gc);background:color-mix(in srgb,var(--gc) 7%,var(--bg))}#cmp tr.sum{background:color-mix(in srgb,var(--ink) 6%,var(--bg))}#cmp tr.cat td,#cmp tr.sum td{background:none;border-top:0}#cmp tr.cat td:first-child{box-shadow:none;padding-left:6.5em}}
 #a-table tr.grp td{background:color-mix(in srgb,var(--gc,var(--slate)) 12%,var(--bg))}#a-table tr.grp td:first-child{box-shadow:inset 6px 0 var(--gc,var(--slate));padding-left:16px}
 #a-table tr.grp .gdot{display:inline-block;width:11px;height:11px;border-radius:3px;background:var(--gc,var(--slate));margin-right:7px;vertical-align:0}
 #a-table tr.item td:first-child{box-shadow:inset 3px 0 color-mix(in srgb,var(--gc,var(--slate)) 55%,transparent)}#a-table tr.grp.empty{opacity:.6}#a-table tr.grp button{min-height:36px;padding:0 12px;font-size:14px}
@@ -479,7 +491,7 @@ function rCmp(){
   const bm=bYm(),t=tot(cur),b=bm?tot(bm):{has:false};
   $('#cmp-l').textContent=bm?`${ymL(bm)} → ${ymL(cur)}`:'';$('#cmp-h1').textContent=bm?ymL(bm):'기준 월';$('#cmp-h2').textContent=ymL(cur);
   if(!t.has||!b.has){$('#cmp').innerHTML=`<tr><td colspan="5" class="mute" style="padding:16px 8px">${!t.has?'이번 달 자산 기록이 없습니다.':'선택한 기준 월('+(bm?ymL(bm):'없음')+')에 자산 기록이 없습니다. 다른 달을 골라 주세요.'}</td></tr>`;return}
-  const row=(k,x,y,bold)=>{const d=y-x;return `<tr${bold?' style="font-weight:700"':''}><td>${k}</td><td class="num r">${fm(x)}</td><td class="num r">${fm(y)}</td><td class="num r">${d===0?'<span class="mute">–</span>':`<span class="${d>0?'up':'dn'}">${d>0?'+':'-'}${fm(Math.abs(d))}</span>`}</td><td class="num r">${x?(d>=0?'+':'')+pc(d/Math.abs(x)):'신규'}</td></tr>`};
+  const row=(k,x,y,bold)=>{const d=y-x,cv=CCOL[k],cls=bold?(k==='순자산'?'sum net':'sum'):cv?'cat':'';return `<tr class="${cls}"${cv?` style="--gc:var(${cv})"`:''}><td>${cv?'<span class="cdot" aria-hidden="true"></span>':''}${k}</td><td class="num r">${fm(x)}</td><td class="num r">${fm(y)}</td><td class="num r">${d===0?'<span class="mute">–</span>':`<span class="${d>0?'up':'dn'}">${d>0?'+':'-'}${fm(Math.abs(d))}</span>`}</td><td class="num r">${x?`<span class="${d>0?'up':d<0?'dn':'mute'}">${d>0?'▲ ':d<0?'▼ ':''}${(d>=0?'+':'')+pc(d/Math.abs(x))}</span>`:'신규'}</td></tr>`};
   const cats=ACATS.filter(c=>c!=='부채'&&c!=='부동산'&&(t.by[c]||b.by[c]));
   $('#cmp').innerHTML=cats.map(c=>row(c,b.by[c]||0,t.by[c]||0)).join('')+row('금융자산 합계',b.fa,t.fa,1)+row('부채',b.d,t.d)+row('순자산',b.fn,t.fn,1)
     +`<tr class="sep"><td colspan="5" class="small mute" style="padding:14px 8px 4px">별도 관리</td></tr>`+row('부동산',b.re,t.re);
@@ -552,8 +564,28 @@ function drawNW(){
     if(!nar||(ms.length-1-i)%2===0)o+=`<text x="${X(i)}" y="${H-6}" text-anchor="${i===0?'start':last?'end':'middle'}" font-size="12" fill="currentColor" opacity=".65">${+x[0].slice(5)}월</text>`});
   const bi=ms.findIndex(x=>x[0]===bYm());if(bi>=0&&bi<ms.length-1){const bx=X(bi),by=Y(ms[bi][1]);o+=`<line x1="${bx}" x2="${bx}" y1="${P.t}" y2="${H-P.b}" stroke="currentColor" stroke-dasharray="3 4" opacity=".45"/><circle cx="${bx}" cy="${by}" r="7" fill="none" stroke="currentColor" stroke-width="2"/><text x="${bx+(bi<ms.length/2?8:-8)}" y="${P.t+4}" text-anchor="${bi<ms.length/2?'start':'end'}" font-size="12" fill="currentColor" opacity=".75">비교 기준</text>`}
   const lx=X(ms.length-1),ly=Y(ms.at(-1)[1]);o+=`<text x="${lx-8}" y="${ly-12}" text-anchor="end" font-size="13" font-weight="700" fill="currentColor">${esc(fm(ms.at(-1)[1]))}</text>`;
-  nw.innerHTML=o;
+  o+='<g id="nw-sel"></g>';
+  ms.forEach((x,i)=>{const x0=i?(X(i-1)+X(i))/2:0,x1=i<ms.length-1?(X(i)+X(i+1))/2:W;o+=`<rect class="nw-hit" data-i="${i}" x="${x0}" y="0" width="${x1-x0}" height="${H}" fill="transparent" tabindex="0" role="button" aria-label="${ymL(x[0])} 금융자산 ${fm(x[1])}원"/>`});
+  nw.innerHTML=o;nw._d={ms,X,Y,P,H,W};const tip=$('#nw-tip');if(tip&&!tip.hidden&&nw._pin!=null){const k=ms.findIndex(x=>x[0]===nw._pin);k>=0?nwShow(k,true):nwHide(true)}
 }
+function nwShow(i,pin){const d=nw._d;if(!d)return;const [ym,fa]=d.ms[i],t=tot(ym),prev=d.ms[i-1],x=d.X(i),y=d.Y(fa);
+  $('#nw-sel').innerHTML=`<line x1="${x}" x2="${x}" y1="${d.P.t}" y2="${d.H-d.P.b}" stroke="currentColor" opacity=".35"/><circle cx="${x}" cy="${y}" r="7" fill="#ffd84a" stroke="currentColor" stroke-width="2.5"/>`;
+  const dif=prev?fa-prev[1]:null,cats=ACATS.filter(c=>c!=='부채'&&c!=='부동산'&&t.by[c]);
+  const tip=$('#nw-tip');tip.innerHTML=`<div class="nt-h"><b>${ymL(ym)}</b>${pin?'<button type="button" class="nt-x" data-act="nw-close" aria-label="닫기">×</button>':''}</div>
+   <div class="nt-big">${fm(fa)}원</div>${dif!=null?`<div class="small ${dif>0?'up':dif<0?'dn':'mute'}">${ymL(prev[0]).replace(/^\d+년 /,'')} 대비 ${dif>0?'▲ ':dif<0?'▼ ':''}${dif?fm(Math.abs(dif))+'원':'변동 없음'}</div>`:''}
+   <ul class="nt-l">${cats.map(c=>`<li><span class="cdot" style="background:var(${CCOL[c]||'--slate'})"></span>${esc(c)}<span class="num">${fm(t.by[c])}</span></li>`).join('')}
+   <li class="nt-s"><span class="cdot" style="background:var(--c8)"></span>부채<span class="num">${fm(t.d)}</span></li><li class="nt-s"><b>순자산</b><b class="num">${fm(t.fn)}</b></li></ul>
+   ${ym!==cur?`<button type="button" class="btn nt-go" data-act="nw-go" data-ym="${ym}">이 달 기록 보기</button>`:''}`;
+  tip.hidden=false;nw._pin=pin?ym:null;const fw=nw.clientWidth,tw=tip.offsetWidth,th=tip.offsetHeight;let lx=x+14;if(lx+tw>fw)lx=x-14-tw;if(lx<0)lx=Math.max(0,Math.min(fw-tw,x-tw/2));
+  tip.style.left=lx+'px';tip.style.top=Math.max(0,Math.min(nw.clientHeight-th,y-th/2))+'px'}
+function nwHide(force){if(nw._pin!=null&&!force)return;nw._pin=null;$('#nw-tip').hidden=true;const g=$('#nw-sel');if(g)g.innerHTML=''}
+nw.addEventListener('click',e=>{const r=e.target.closest('.nw-hit');if(!r)return;const i=+r.dataset.i,ym=nw._d.ms[i][0];if(nw._pin===ym)return nwHide(true);nwShow(i,true)});
+nw.addEventListener('keydown',e=>{const r=e.target.closest('.nw-hit');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();nwShow(+r.dataset.i,true)}if(e.key==='Escape')nwHide(true)});
+nw.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse'||nw._pin!=null)return;const r=e.target.closest('.nw-hit');if(r)nwShow(+r.dataset.i,false)});
+nw.addEventListener('pointerleave',()=>nwHide(false));
+document.addEventListener('click',e=>{if(nw._pin!=null&&!e.target.closest('#nw,#nw-tip'))nwHide(true)});
+$('#nw-tip').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;e.stopPropagation();if(b.dataset.act==='nw-close')return nwHide(true);
+  if(b.dataset.act==='nw-go'){const m=$('#msel');nwHide(true);if([...m.options].some(o=>o.value===b.dataset.ym)){m.value=b.dataset.ym;m.dispatchEvent(new Event('change',{bubbles:true}))}}});
 const CCOL={'해외주식':'--c1','국내주식':'--c2','연금':'--c3','현금(CMA)':'--c4','가상화폐':'--c5','기타자산':'--c6','부동산':'--c7','부채':'--c8'};
 function rAlloc(t,bm,p){
   const pie=$('#pie'),leg=$('#aleg'),sm=$('#asum');
@@ -561,13 +593,21 @@ function rAlloc(t,bm,p){
   const cats=ACATS.filter(c=>c!=='부채'&&c!=='부동산'&&t.by[c]),fa=t.fa,pos=cats.filter(c=>t.by[c]>0),ps=pos.reduce((x,c)=>x+t.by[c],0)||1;
   $('#alloc-s').textContent=`${ymL(cur)} · 금융자산 기준 (부동산·부채 제외)`;
   // donut
-  const C=110,R=100,r=62,pt=(a,rad)=>[C+rad*Math.sin(a),C-rad*Math.cos(a)];let a0=0,o='';
-  for(const c of pos){const f=t.by[c]/ps,a1=a0+f*2*Math.PI,lg=a1-a0>Math.PI?1:0;
-    const d=f>=.9999?`M${C} ${C-R}A${R} ${R} 0 1 1 ${C-.01} ${C-R}L${C-.01} ${C-r}A${r} ${r} 0 1 0 ${C} ${C-r}Z`:(()=>{const [x0,y0]=pt(a0,R),[x1,y1]=pt(a1,R),[x2,y2]=pt(a1,r),[x3,y3]=pt(a0,r);return `M${x0} ${y0}A${R} ${R} 0 ${lg} 1 ${x1} ${y1}L${x2} ${y2}A${r} ${r} 0 ${lg} 0 ${x3} ${y3}Z`})();
-    o+=`<path data-c="${esc(c)}" d="${d}" fill="var(${CCOL[c]||'--slate'})" stroke="var(--bg)" stroke-width="2" stroke-linejoin="round"><title>${esc(c)} ${fm(t.by[c])}원 (${pc(t.by[c]/fa)})</title></path>`;a0=a1}
-  o+=`<text id="pie-k" x="110" y="102" text-anchor="middle" font-size="12" fill="var(--mute)">금융자산</text><text id="pie-v" x="110" y="124" text-anchor="middle" font-size="17" font-weight="800" fill="var(--ink)">${fm(fa)}</text>`;
+  // tilted 3D donut: ellipse top face + stacked darker layers for the side wall
+  const C=170,CY=108,R=158,r=82,K=.58,DEP=30,pt=(a,rad)=>[C+rad*Math.sin(a),CY-rad*K*Math.cos(a)];
+  const sl=[];let a0=0;for(const c of pos){const f=t.by[c]/ps,a1=a0+f*2*Math.PI,lg=a1-a0>Math.PI?1:0;
+    const d=f>=.9999?`M${C} ${CY-R*K}A${R} ${R*K} 0 1 1 ${C-.01} ${CY-R*K}L${C-.01} ${CY-r*K}A${r} ${r*K} 0 1 0 ${C} ${CY-r*K}Z`:(()=>{const [x0,y0]=pt(a0,R),[x1,y1]=pt(a1,R),[x2,y2]=pt(a1,r),[x3,y3]=pt(a0,r);return `M${x0} ${y0}A${R} ${R*K} 0 ${lg} 1 ${x1} ${y1}L${x2} ${y2}A${r} ${r*K} 0 ${lg} 0 ${x3} ${y3}Z`})();
+    sl.push({c,d,col:`var(${CCOL[c]||'--slate'})`,mid:(a0+a1)/2});a0=a1}
+  let o=`<defs><radialGradient id="pie-sh" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".22"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+   <linearGradient id="pie-gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+   <ellipse cx="${C}" cy="${CY+DEP+8}" rx="${R+6}" ry="${R*K+6}" fill="url(#pie-sh)"/><g class="sides">`;
+  for(let dy=DEP;dy>=1;dy--)o+=`<g transform="translate(0 ${dy})">${sl.map(x=>`<path class="sd" data-s="${esc(x.c)}" d="${x.d}" style="fill:color-mix(in srgb,${x.col} ${dy===DEP?55:68}%,#000)"/>`).join('')}</g>`;
+  o+='</g>'+sl.map(x=>`<path data-c="${esc(x.c)}" d="${x.d}" fill="${x.col}" stroke="var(--bg)" stroke-width="1.5" stroke-linejoin="round"><title>${esc(x.c)} ${fm(t.by[x.c])}원 (${pc(t.by[x.c]/fa)})</title></path>`).join('');
+  o+=`<ellipse cx="${C}" cy="${CY}" rx="${R}" ry="${R*K}" fill="url(#pie-gl)" pointer-events="none"/><ellipse cx="${C}" cy="${CY}" rx="${r}" ry="${r*K}" fill="none" stroke="color-mix(in srgb,var(--ink) 18%,transparent)" pointer-events="none"/>`;
+  for(const x of sl){const f=t.by[x.c]/ps;if(f<.06)continue;const [lx,ly]=pt(x.mid,(R+r)/2);o+=`<text x="${lx}" y="${ly+5}" text-anchor="middle" font-size="14" font-weight="800" fill="#fff" stroke="rgb(0 0 0/.35)" stroke-width="3" paint-order="stroke" pointer-events="none">${pc(f)}</text>`}
+  o+=`<rect x="${C-58}" y="${CY-22}" width="116" height="46" rx="12" fill="var(--bg)" opacity=".92" pointer-events="none"/><text id="pie-k" x="${C}" y="${CY-4}" text-anchor="middle" font-size="12" fill="var(--mute)" pointer-events="none">금융자산</text><text id="pie-v" x="${C}" y="${CY+16}" text-anchor="middle" font-size="18" font-weight="800" fill="var(--ink)" pointer-events="none">${fm(fa)}</text>`;
   pie.innerHTML=o;
-  leg.innerHTML=cats.map(c=>`<li data-c="${esc(c)}"><i style="background:var(${CCOL[c]||'--slate'})"></i><span>${esc(c)}</span><span class="v">${fm(t.by[c])}<small>${t.by[c]>0?pc(t.by[c]/fa):'마이너스'}</small></span></li>`).join('');
+  leg.innerHTML=ACATS.filter(c=>c!=='부채'&&c!=='부동산').map(c=>{const v=t.by[c]||0;return `<li data-c="${esc(c)}"${v?'':' class="z"'}><i style="background:var(${CCOL[c]||'--slate'})"></i><span>${esc(c)}</span><span class="v">${v?fm(v)+'원':'0원'}<small>${v>0?pc(v/fa):v<0?'마이너스':'기록 없음'}</small></span></li>`}).join('');
   // summary
   const ro=w=>{const ch=w.charCodeAt(w.length-1)-0xAC00;if(ch<0||ch>11171)return w+'(으)로';const j=ch%28;return w+(j===0||j===8?'로':'으로')};
   const b=bm&&p.has?p:null,L=[],st=(t.by['국내주식']||0)+(t.by['해외주식']||0),top=pos.slice().sort((x,y)=>t.by[y]-t.by[x])[0];
