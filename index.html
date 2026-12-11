@@ -296,7 +296,7 @@ const OWNER='sunggon2kim-hu',REPO='gon',FILE='data.enc';
 const API=`https://api.github.com/repos/${OWNER}/${REPO}/contents/${FILE}`;
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ACATS=['현금·예금','국내주식','해외주식','연금','부동산','기타자산','부채'];
+const ACATS=['현금·예금','국내주식','해외주식','가상화폐','연금','부동산','기타자산','부채'];
 const ECATS=['식비','주거·관리비','교통·차량','통신','교육','보험','금융비용','쇼핑','여가·여행','경조사·선물','의료·건강','기타'];
 const ICATS=['급여','상여','부수입','기타수입'];
 const DEF_B={};
