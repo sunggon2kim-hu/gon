@@ -140,10 +140,10 @@ button:disabled{opacity:.45;cursor:default}
       <div class="stats" id="stats" style="margin-top:12px"></div>
       <div class="fig" style="min-height:200px"><svg id="fl" role="img" aria-label="최근 6개월 수입과 지출"></svg></div>
     </div>
-    <div class="two">
-      <div class="box"><h2>자산 구성</h2><div id="alloc"></div></div>
-      <div class="box"><h2>이번 달 주의할 점</h2><ul class="al" id="alerts"></ul><p class="small mute" id="th-note" style="margin:10px 0 0"></p></div>
-    </div>
+    <div class="box"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:10px"><h2 style="margin:0">자산 구성</h2><span class="small mute" id="alloc-s"></span></div>
+      <div class="agrid"><div class="apie"><svg id="pie" viewBox="0 0 220 220" role="img" aria-label="금융자산 구성 원형 그래프"></svg><ul class="aleg" id="aleg"></ul></div><div class="asum"><h3 style="margin:0 0 8px;font-size:16px">현황 요약</h3><ul id="asum"></ul></div></div>
+      <div id="alloc"></div></div>
+    <div class="box"><h2>이번 달 주의할 점</h2><ul class="al" id="alerts"></ul><p class="small mute" id="th-note" style="margin:10px 0 0"></p></div>
     <div class="two">
       <div class="box"><h2>예산 대비 지출</h2><div id="bud"></div></div>
       <div class="box"><h2>대출 상환 현황</h2><div id="dln"></div></div>
@@ -155,6 +155,14 @@ button:disabled{opacity:.45;cursor:default}
 <style>
 .hd{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:12px}.hd .btns{display:flex;gap:8px;flex-wrap:wrap}
 #a-table td input,#a-table td select{min-width:6em}
+.agrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:start}
+.apie{display:grid;grid-template-columns:200px minmax(0,1fr);gap:18px;align-items:center}#pie{width:200px;height:200px;display:block}
+#pie path{cursor:pointer;transition:opacity .15s}#pie.hv path:not(.on){opacity:.35}
+.aleg{list-style:none;margin:0;padding:0;display:grid;gap:2px}.aleg li{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:8px;align-items:center;padding:5px 6px;border-radius:8px;cursor:default}.aleg li.on{background:var(--card)}
+.aleg i{width:12px;height:12px;border-radius:3px;display:block}.aleg .v{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}.aleg .v small{color:var(--mute);margin-left:6px}
+.asum{background:var(--card);border-radius:14px;padding:14px 16px}.asum ul{margin:0;padding-left:18px;display:grid;gap:7px;line-height:1.55}.asum b{font-variant-numeric:tabular-nums}
+@media(max-width:900px){.agrid{grid-template-columns:1fr}}@media(max-width:520px){.apie{grid-template-columns:1fr;justify-items:center}.aleg{width:100%}}
+:root{--c1:light-dark(#257de0,#338ced);--c2:light-dark(#f47230,#e76624);--c3:light-dark(#00b894,#00a888);--c4:light-dark(#f2a600,#d28e05);--c5:light-dark(#ee7fac,#e24d8b);--c6:light-dark(#6a4ce2,#9887ef)}
 .est{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:16px;display:grid;gap:12px}
 .est .ef{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr)) auto;gap:8px;align-items:end}.est .ef label{font-size:13px;color:var(--mute);display:grid;gap:4px}
 .est .er{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.est .er>div{background:var(--card);border-radius:12px;padding:10px 12px}.est .er b{display:block;font-size:19px}
@@ -474,7 +482,7 @@ function rDash(){
   const f=flow(cur);
   $('#stats').innerHTML=[['수입',fwc(f.i)],['지출',fwc(f.o)],['남은 돈',fwc(f.sv)],['저축률',f.rate==null?'–':pc(f.rate)]].map(([k,v])=>`<div><span class="small mute">${k}</span><b class="num">${v}</b></div>`).join('');
   const fin=t.fa||1;
-  $('#alloc').innerHTML=t.has?ACATS.filter(c=>c!=='부채'&&c!=='부동산'&&t.by[c]).map(c=>`<div class="row"><span>${c}</span><div class="bar"><i style="width:${(t.by[c]/fin*100).toFixed(1)}%"></i></div><span class="num r">${fm(t.by[c])} · ${pc(t.by[c]/fin)}</span></div>`).join('')+(t.d?`<div class="row"><span>부채</span><div class="bar"><i class="d" style="width:${Math.min(100,t.d/fin*100).toFixed(1)}%"></i></div><span class="num r">${fm(t.d)} · 금융자산의 ${pc(t.d/fin)}</span></div>`:'')+(t.re?`<p class="small mute" style="margin:10px 0 0">부동산 ${fm(t.re)}원은 금융자산 비율에서 빼고 아래 ‘부동산 · 별도 관리’에서 봅니다.</p>`:''):'<p class="mute">이번 달 자산 기록이 없습니다.</p>';
+  rAlloc(t,bm,p);
   {const bm2=bYm(),rc=(peek(cur)?.snap||[]).filter(r=>r.c==='부동산'),rb=((bm2&&peek(bm2)?.snap)||[]).filter(r=>r.c==='부동산'),nm=[...new Set([...rc,...rb].map(r=>r.n))],sm=(L,n)=>L.filter(r=>r.n===n).reduce((x,r)=>x+num(r.a),0);
    const rw=(k,x,y,bold)=>{const d=y-x;return `<tr${bold?' style="font-weight:700"':''}><td>${k}</td><td class="num r">${bm2?fm(x):'–'}</td><td class="num r">${fm(y)}</td><td class="num r">${!bm2?'–':d===0?'<span class="mute">–</span>':`<span class="${d>0?'up':'dn'}">${d>0?'+':'-'}${fm(Math.abs(d))}</span>`}</td></tr>`};
    rEst();$('#dre-s').textContent=nm.length&&bm2?`${ymL(bm2)} → ${ymL(cur)}`:'';
@@ -529,6 +537,39 @@ function drawNW(){
   const lx=X(ms.length-1),ly=Y(ms.at(-1)[1]);o+=`<text x="${lx-8}" y="${ly-12}" text-anchor="end" font-size="13" font-weight="700" fill="currentColor">${esc(fm(ms.at(-1)[1]))}</text>`;
   nw.innerHTML=o;
 }
+const CCOL={'해외주식':'--c1','국내주식':'--c2','연금':'--c3','현금(CMA)':'--c4','가상화폐':'--c5','기타자산':'--c6'};
+function rAlloc(t,bm,p){
+  const pie=$('#pie'),leg=$('#aleg'),sm=$('#asum');
+  if(!t.has){pie.innerHTML='';leg.innerHTML='';sm.innerHTML='<li class="mute">이번 달 자산 기록이 없습니다.</li>';$('#alloc').innerHTML='';$('#alloc-s').textContent='';return}
+  const cats=ACATS.filter(c=>c!=='부채'&&c!=='부동산'&&t.by[c]),fa=t.fa,pos=cats.filter(c=>t.by[c]>0),ps=pos.reduce((x,c)=>x+t.by[c],0)||1;
+  $('#alloc-s').textContent=`${ymL(cur)} · 금융자산 기준 (부동산·부채 제외)`;
+  // donut
+  const C=110,R=100,r=62,pt=(a,rad)=>[C+rad*Math.sin(a),C-rad*Math.cos(a)];let a0=0,o='';
+  for(const c of pos){const f=t.by[c]/ps,a1=a0+f*2*Math.PI,lg=a1-a0>Math.PI?1:0;
+    const d=f>=.9999?`M${C} ${C-R}A${R} ${R} 0 1 1 ${C-.01} ${C-R}L${C-.01} ${C-r}A${r} ${r} 0 1 0 ${C} ${C-r}Z`:(()=>{const [x0,y0]=pt(a0,R),[x1,y1]=pt(a1,R),[x2,y2]=pt(a1,r),[x3,y3]=pt(a0,r);return `M${x0} ${y0}A${R} ${R} 0 ${lg} 1 ${x1} ${y1}L${x2} ${y2}A${r} ${r} 0 ${lg} 0 ${x3} ${y3}Z`})();
+    o+=`<path data-c="${esc(c)}" d="${d}" fill="var(${CCOL[c]||'--slate'})" stroke="var(--bg)" stroke-width="2" stroke-linejoin="round"><title>${esc(c)} ${fm(t.by[c])}원 (${pc(t.by[c]/fa)})</title></path>`;a0=a1}
+  o+=`<text id="pie-k" x="110" y="102" text-anchor="middle" font-size="12" fill="var(--mute)">금융자산</text><text id="pie-v" x="110" y="124" text-anchor="middle" font-size="17" font-weight="800" fill="var(--ink)">${fm(fa)}</text>`;
+  pie.innerHTML=o;
+  leg.innerHTML=cats.map(c=>`<li data-c="${esc(c)}"><i style="background:var(${CCOL[c]||'--slate'})"></i><span>${esc(c)}</span><span class="v">${fm(t.by[c])}<small>${t.by[c]>0?pc(t.by[c]/fa):'마이너스'}</small></span></li>`).join('');
+  // summary
+  const ro=w=>{const ch=w.charCodeAt(w.length-1)-0xAC00;if(ch<0||ch>11171)return w+'(으)로';const j=ch%28;return w+(j===0||j===8?'로':'으로')};
+  const b=bm&&p.has?p:null,L=[],st=(t.by['국내주식']||0)+(t.by['해외주식']||0),top=pos.slice().sort((x,y)=>t.by[y]-t.by[x])[0];
+  L.push(`금융자산은 <b>${fm(fa)}원</b>${b?`으로 ${esc(bLab())}보다 ${fa-b.fa===0?'변동이 없습니다':`<b class="${fa>b.fa?'up':'dn'}">${fm(Math.abs(fa-b.fa))}원 ${fa>b.fa?'늘었습니다':'줄었습니다'}</b>`}`:'입니다'}.`);
+  if(top)L.push(`가장 큰 비중은 <b>${esc(ro(top)).replace(/(으)?로$/,m=>'</b>'+m)} ${fm(t.by[top])}원, 금융자산의 <b>${pc(t.by[top]/fa)}</b>를 차지합니다.`);
+  if(st)L.push(`주식(국내+해외)은 ${fm(st)}원, 비중 <b>${pc(st/fa)}</b>로 점검 기준 ${S.th.stock}%보다 ${st/fa*100>S.th.stock?'<b>높습니다</b>. 시장이 흔들리면 금융자산 변동이 커질 수 있어요':'낮거나 같습니다'}.`);
+  if(t.by['연금'])L.push(`연금은 ${fm(t.by['연금'])}원(${pc(t.by['연금']/fa)})으로 노후 대비 자산입니다.`);
+  if(t.by['현금(CMA)']!=null&&t.by['현금(CMA)']!==0)L.push(`현금(CMA)은 ${fm(t.by['현금(CMA)'])}원${t.by['현금(CMA)']<0?'으로 <b>마이너스</b> 상태입니다':`(${pc(t.by['현금(CMA)']/fa)})입니다`}.`);
+  if(b){const ds=[...new Set([...cats,...ACATS.filter(c=>c!=='부채'&&c!=='부동산'&&b.by[c])])].map(c=>[c,(t.by[c]||0)-(b.by[c]||0)]).filter(x=>x[1]),up=ds.filter(x=>x[1]>0).sort((x,y)=>y[1]-x[1])[0],dn=ds.filter(x=>x[1]<0).sort((x,y)=>x[1]-y[1])[0];
+    if(up||dn)L.push([up?`가장 많이 늘어난 분류는 <b>${esc(up[0])}</b>(+${fm(up[1])}원)`:'',dn?`가장 많이 줄어든 분류는 <b>${esc(dn[0])}</b>(-${fm(-dn[1])}원)`:''].filter(Boolean).join(', ')+'입니다.')}
+  if(t.d)L.push(`부채 ${fm(t.d)}원(금융자산의 ${pc(t.d/fa)})을 빼면 순자산은 <b>${fm(t.fn)}원</b>입니다.`);
+  if(t.re)L.push(`부동산 ${fm(t.re)}원은 위 그래프에 넣지 않고 따로 관리합니다.`);
+  sm.innerHTML=L.map(x=>`<li>${x}</li>`).join('');
+  $('#alloc').innerHTML=cats.some(c=>t.by[c]<0)?'<p class="small mute" style="margin:10px 0 0">마이너스 금액인 분류는 원형 그래프에서 빼고 목록에만 표시했습니다.</p>':'';
+}
+function pieHover(c){const pie=$('#pie');if(!pie)return;pie.classList.toggle('hv',!!c);$$('#pie path').forEach(x=>x.classList.toggle('on',x.dataset.c===c));$$('#aleg li').forEach(x=>x.classList.toggle('on',x.dataset.c===c));
+  const t=tot(cur),k=$('#pie-k'),v=$('#pie-v');if(!k)return;if(c&&t.by[c]!=null){k.textContent=c+' · '+(t.by[c]>0?pc(t.by[c]/t.fa):'');v.textContent=fm(t.by[c])}else{k.textContent='금융자산';v.textContent=fm(t.fa)}}
+document.addEventListener('pointerover',e=>{const x=e.target.closest?.('#pie path,#aleg li');if(x)pieHover(x.dataset.c)});
+document.addEventListener('pointerout',e=>{const x=e.target.closest?.('#pie path,#aleg li');if(x&&!e.relatedTarget?.closest?.('#pie path,#aleg li'))pieHover(null)});
 function drawFL(){
   const W=fl.clientWidth,H=fl.clientHeight;if(!W)return;const ms=[];for(let k=5;k>=0;k--){const m=addM(cur,-k);ms.push([m,flow(m)])}
   const mx=Math.max(1,...ms.map(x=>Math.max(x[1].i,x[1].o))),P={l:4,r:4,t:22,b:24},cw=(W-P.l-P.r)/6,bw=Math.min(28,cw*.3),h=H-P.t-P.b;let o='';
