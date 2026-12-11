@@ -77,7 +77,7 @@ button:disabled{opacity:.45;cursor:default}
 </style>
 <header class="band top" style="padding-bottom:14px">
   <div class="wrap">
-    <h1>곤패밀리 자산 노트</h1>
+    <h1><button type="button" class="ttl" data-act="reload" title="눌러서 새로고침" aria-label="곤패밀리 자산 노트, 눌러서 새로고침">곤패밀리 자산 노트</button></h1>
     <div class="mon">
       <button data-act="prev" aria-label="이전 달">‹</button>
       <select id="msel" aria-label="월 선택"></select>
@@ -154,6 +154,7 @@ button:disabled{opacity:.45;cursor:default}
 <style>
 .hd{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:12px}.hd .btns{display:flex;gap:8px;flex-wrap:wrap}
 #a-table td input,#a-table td select{min-width:6em}
+h1 .ttl{all:unset;cursor:pointer;font:inherit;color:inherit;border-radius:8px}h1 .ttl:hover{opacity:.75}h1 .ttl:focus-visible{outline:3px solid var(--accent,#2b6cb0);outline-offset:3px}
 #a-table tr.grp td{background:var(--card);border-bottom:0;padding-top:10px;padding-bottom:10px}#a-table tr.grp b{font-size:16px}#a-table tr.grp button{min-height:36px;padding:0 12px;font-size:14px}
 #a-table tr.item td:first-child{padding-left:22px;position:relative}#a-table tr.item td:first-child::after{content:"└";position:absolute;left:6px;top:50%;transform:translateY(-55%);color:var(--mute)}
 @media(max-width:600px){#a-table tr.grp{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;border-radius:10px;margin-top:10px;background:var(--card);padding:8px}#a-table tr.grp td{padding:0 6px;background:none}#a-table tr.grp td::before{display:none}#a-table tr.item td:first-child::after{display:none}#a-table tr.item td:first-child{padding-left:0;padding-inline-start:6.5em}}.tot{display:flex;flex-wrap:wrap;gap:8px 28px;padding:14px 0;font-size:17px}.tot b{font-size:20px}
@@ -343,6 +344,7 @@ function norm(x){const n=blank();Object.assign(n.budget,x.budget||{});Object.ass
   for(const [ym,m] of Object.entries(x.months||{}))if(/^\d{4}-\d{2}$/.test(ym))n.months[ym]={snap:(m.snap||[]).map(r=>({...r})),tx:(m.tx||[]).map(r=>({...r})),note:{sum:'',warn:'',todo:'',...(m.note||{})},closed:m.closed||null};return n}
 async function loadTok(){tok='';try{const t=localStorage.getItem('an_tok');if(t)tok=(await unseal(JSON.parse(t))).t||''}catch(e){tok=''}}
 async function saveTok(t){tok=t;try{localStorage.setItem('an_tok',JSON.stringify(await seal({t})))}catch(e){}}
+async function keepTab(){try{sessionStorage.setItem('an_skey',toB64(new Uint8Array(await crypto.subtle.exportKey('raw',key))))}catch(e){}}
 async function remember(){try{localStorage.setItem('an_key',toB64(new Uint8Array(await crypto.subtle.exportKey('raw',key))))}catch(e){}}
 async function enter(doc){const x=await unseal(doc);S=norm(x);const hasA=ym=>(S.months[ym]?.snap||[]).some(r=>num(r.a));if(!hasA(cur)){const last=Object.keys(S.months).filter(hasA).sort().pop();if(last){cur=last;try{localStorage.setItem("an_cur",cur)}catch(e){}}}await loadTok();if(!tok&&x.tok)await saveTok(x.tok);mode='gh';$('#gate').hidden=true;render();route()}
 
@@ -356,8 +358,8 @@ async function boot(){
   try{remote=await getFile()}catch(e){$('#g-desc').textContent='저장소에 연결하지 못했어요. 인터넷 연결을 확인한 뒤 새로고침해 주세요.';return}
   if(!remote)return gateMode(true);
   salt=fromB64(remote.doc.salt);sha=remote.sha;
-  const rk=localStorage.getItem('an_key');
-  if(rk){try{key=await crypto.subtle.importKey('raw',fromB64(rk),'AES-GCM',true,['encrypt','decrypt']);await enter(remote.doc);return}catch(e){localStorage.removeItem('an_key');key=null}}
+  const rk=localStorage.getItem('an_key')||sessionStorage.getItem('an_skey');
+  if(rk){try{key=await crypto.subtle.importKey('raw',fromB64(rk),'AES-GCM',true,['encrypt','decrypt']);await enter(remote.doc);return}catch(e){localStorage.removeItem('an_key');sessionStorage.removeItem('an_skey');key=null}}
   gateMode(false);
 }
 $('#gf').addEventListener('submit',async e=>{
@@ -371,11 +373,11 @@ $('#gf').addEventListener('submit',async e=>{
       gMsg('암호화해서 저장소에 만드는 중…');
       salt=crypto.getRandomValues(new Uint8Array(16));key=await derive(id,pw,salt);tok=t;S=blank();
       try{await writeAll('곤패밀리 자산 노트 시작')}catch(err){key=null;tok='';return gMsg(err.status===401||err.status===403||err.status===404?'토큰이 올바르지 않거나 my-assets 저장소에 쓰기 권한이 없어요.':'저장소에 쓰지 못했어요. 잠시 뒤 다시 시도해 주세요.',1)}
-      await saveTok(t);if($('#g-rem').checked)await remember();mode='gh';$('#gate').hidden=true;render();route();toast('시작했어요. 자산 기록 탭에서 첫 기록을 적어 보세요.');return;
+      await saveTok(t);if($('#g-rem').checked)await remember();await keepTab();mode='gh';$('#gate').hidden=true;render();route();toast('시작했어요. 자산 기록 탭에서 첫 기록을 적어 보세요.');return;
     }
     gMsg('확인 중…');key=await derive(id,pw,salt);
     try{await enter(remote.doc)}catch(err){key=null;return gMsg('아이디 또는 비밀번호가 올바르지 않아요.',1)}
-    if($('#g-rem').checked)await remember();gMsg('');
+    if($('#g-rem').checked)await remember();await keepTab();gMsg('');
   }finally{btn.disabled=false}
 });
 
@@ -626,7 +628,8 @@ document.addEventListener('click',e=>{
   if(a==='prev')return setCur(addM(cur,-1));if(a==='next')return setCur(addM(cur,1));
   if(a==='pick-m'){setCur(b.dataset.ym);toast(`${ymL(b.dataset.ym)} 자산을 입력하세요.`);return}
   if(a==='undo'){if(undo){undo();undo=null}$('#toast').hidden=true;return}
-  if(a==='logout'){if(dirty.size&&!confirm('저장하지 않은 변경이 있어요. 그래도 로그아웃할까요?'))return;dirty.clear();try{localStorage.removeItem('an_key')}catch(err){}location.hash='';location.reload();return}
+  if(a==='logout'){if(dirty.size&&!confirm('저장하지 않은 변경이 있어요. 그래도 로그아웃할까요?'))return;dirty.clear();try{localStorage.removeItem('an_key');sessionStorage.removeItem('an_skey')}catch(err){}location.hash='';location.reload();return}
+  if(a==='reload'){if(dirty.size&&!confirm('저장하지 않은 변경이 있어요. 저장하지 않고 새로고침할까요?'))return;dirty.clear();location.reload();return}
   if(a==='tok-reset'){try{localStorage.removeItem('an_tok')}catch(err){}tok='';render();$('#tok-in').focus();return}
   if(a==='backup'){navigator.clipboard.writeText(JSON.stringify({months:S.months,budget:S.budget,th:S.th,loans:S.loans,pensions:S.pensions})).then(()=>toast('전체 데이터를 복사했습니다. 메모장 등에 붙여 넣어 보관하세요.'),()=>toast('복사가 막혔습니다. 브라우저 권한을 확인해 주세요.'));return}
   if(a==='save'){if(guardS())saveAll();return}
