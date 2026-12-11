@@ -114,7 +114,7 @@ button:disabled{opacity:.45;cursor:default}
 .slab .big{font-size:clamp(34px,5vw,50px);font-weight:800;line-height:1.05}.slab .lab{font-weight:600}
 .pptb{margin-top:10px;justify-self:start;border:1.5px solid currentColor;background:rgb(255 255 255/.55);color:inherit;border-radius:10px;padding:7px 14px;font-weight:700;font-size:14px;cursor:pointer}.pptb:hover{background:#fff}.pptb:disabled{opacity:.6;cursor:wait}
 .knote{grid-column:1/-1;background:#fff8dc;border:1px solid #f2d675;color:#3a3000;border-radius:12px;padding:12px 14px;line-height:1.6}.knote .knb{display:inline-flex;gap:6px;margin-left:6px;flex-wrap:wrap}.knote button{padding:4px 10px}
-.mfil{display:flex;flex-wrap:wrap;align-items:end;gap:8px 10px;margin-top:14px}.mfil label{display:grid;gap:4px;font-size:13px;font-weight:700;color:#3a3000;flex:1 1 150px}
+.mfil{display:flex;flex-wrap:wrap;align-items:end;gap:8px 10px;margin-top:14px}.mfil label{display:grid;gap:4px;font-size:13px;font-weight:700;color:#3a3000;flex:1 1 100%}
 .mfil select{background:rgb(255 255 255/.75);border-color:rgb(58 48 0/.25);font-weight:700;color:#101418}.mfil .arr{font-size:20px;font-weight:800;color:#3a3000;padding-bottom:9px}
 .mchips{display:grid;gap:8px;margin-top:14px}.mrow{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:8px;align-items:center}
 .ml{font-size:13px;font-weight:700;color:#3a3000}.mscroll{display:flex;gap:5px;overflow-x:auto;align-items:center;padding:2px 0;scrollbar-width:none;-webkit-mask:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent)}.mscroll::-webkit-scrollbar{display:none}
@@ -146,7 +146,7 @@ button:disabled{opacity:.45;cursor:default}
 .fxm input{text-align:right;width:100%;min-width:0}.fxm{table-layout:fixed;width:100%}.fxm th:nth-child(1){width:46%}.fxm th:nth-child(2){width:22%}.fxm .sub td{font-weight:800;border-top:2px solid var(--line)}.fxm .pp{font-size:12px;color:var(--mute);display:block}
 .lref{background:var(--card);border-radius:12px;padding:10px 12px}.lref>summary{cursor:pointer}.cfl{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:10px}
 .cfl>div{background:var(--bg);border-radius:10px;padding:8px 10px;font-size:13px}.cfl h5{margin:0 0 4px;font-size:14px;display:flex;justify-content:space-between}.cfl p{margin:0;display:flex;justify-content:space-between;gap:8px;padding:2px 0;color:var(--ink)}.cfl p span:first-child{color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tpt input,.tpt select{min-width:0;width:100%;padding:5px 7px;font-size:14px}.tpt td:nth-child(5) input{text-align:right}.tpt{min-width:640px}.tpt .kh td{background:var(--card);font-weight:800;font-size:13px}
+.tpt input,.tpt select{min-width:0;width:100%;padding:5px 7px;font-size:14px}.tpt td:nth-child(5) input{text-align:right}.tpt{min-width:760px;table-layout:fixed;width:100%}.tpt .kh td{background:var(--card);font-weight:800;font-size:13px}
 .xadd{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;align-items:end;background:var(--card);padding:12px;border-radius:12px}.xadd label{font-size:13px;color:var(--mute);display:grid;gap:4px}.xadd .w{grid-column:span 2}
 .xt td,.xt th{padding:7px 6px;font-size:14px}.xt button{padding:4px 10px;min-height:0}.xscroll{max-height:460px;overflow:auto}
 .cmon{display:grid;gap:8px;background:color-mix(in srgb,var(--c2) 6%,var(--bg));border:1px solid color-mix(in srgb,var(--c2) 30%,transparent);border-radius:12px;padding:12px}
@@ -302,7 +302,7 @@ h1 .ttl{all:unset;cursor:pointer;font:inherit;color:inherit;border-radius:8px}h1
     <div class="box" id="pn-tax"></div>
     <div id="pn-list" style="display:grid;gap:16px"></div>
     <form class="add pnf" id="pnf">
-      <label>연금 이름<input name="n" placeholder="예: 연금저축펀드, 회사 퇴직연금"></label>
+      <label>연금 이름<input name="n" placeholder="예: 연금저축펀드"></label>
       <label>종류<select name="k"></select></label>
       <label>현재 평가금액(원)<input name="v" class="num money" inputmode="numeric" placeholder="0"></label>
       <label>가입일<input name="s" type="date"></label>
@@ -341,7 +341,7 @@ h1 .ttl{all:unset;cursor:pointer;font:inherit;color:inherit;border-radius:8px}h1
       <div class="xh"><h3><i></i>② 카드값 <span class="small mute">카드사별로 매달 직접 입력</span></h3><b class="num" id="cd-tot"></b></div>
       <div class="cmon">
         <table class="xt cmt"><thead><tr><th>카드</th><th class="r">이번 달 카드값(원)</th><th class="r">전월</th><th></th></tr></thead><tbody id="cm-body"></tbody></table>
-        <form class="cadd" id="cmf"><input id="cm-n" placeholder="카드 이름 (예: 신한카드)" aria-label="새 카드 이름" required><button type="submit">+ 카드 등록</button></form>
+        <form class="cadd" id="cmf"><input id="cm-n" placeholder="새 카드 이름" aria-label="새 카드 이름" required><button type="submit">+ 카드 등록</button></form>
       </div>
       <details class="lref" id="cf-det"><summary><b>카드로 나가는 고정비</b> <span class="small mute">(참고 · 카드값에 이미 포함돼 따로 빼지 않아요)</span> <b class="num" id="cf-tot"></b></summary><div id="cf-list" class="cfl"></div></details>
       <details class="cdet" id="cd-det"><summary>건별 상세 내역 (선택) <span class="small mute" id="cd-dsum"></span></summary>
@@ -407,10 +407,10 @@ h1 .ttl{all:unset;cursor:pointer;font:inherit;color:inherit;border-radius:8px}h1
       <form class="xadd" id="spf"><label>날짜<input type="date" id="sp-d" required></label><label>분류<select id="sp-c"></select></label><label class="w">내용<input id="sp-m" placeholder="예: 연말 성과금" required></label><label>금액(원)<input id="sp-a" inputmode="numeric" class="money" placeholder="0" required></label><label class="w">메모 (선택)<input id="sp-n" placeholder="예: 세후 금액, 일부 연금저축 납입"></label><div class="spb"><button class="pri" type="submit" id="sp-ok">추가</button><button type="button" data-act="sp-cancel" id="sp-cx" hidden>취소</button></div></form>
     </div>
     <div class="box" style="display:grid;gap:12px">
-      <div class="xh" style="flex-wrap:wrap;gap:8px"><h3 style="margin:0">기록 목록</h3><div style="display:flex;gap:6px;margin-left:auto"><select id="sp-fy" aria-label="연도"></select><select id="sp-ft2" aria-label="구분"><option value="">수입·지출 모두</option><option value="in">특별수입만</option><option value="out">특별지출만</option></select></div></div>
+      <div class="xh" style="flex-wrap:wrap;gap:8px"><h3 style="margin:0">기록 목록</h3><div style="display:flex;gap:6px;margin-left:auto"><select id="sp-fy" aria-label="연도"></select><select id="sp-ft2" aria-label="구분" style="min-width:9.5em"><option value="">수입·지출 모두</option><option value="in">특별수입만</option><option value="out">특별지출만</option></select></div></div>
       <div id="sp-list"></div>
     </div>
-    <div class="box" style="display:grid;gap:10px"><h3 style="margin:0">연도별 합계</h3><table class="xt"><thead><tr><th>연도</th><th class="r">특별수입</th><th class="r">특별지출</th><th class="r">차이</th><th class="r">건수</th></tr></thead><tbody id="sp-yr"></tbody></table></div>
+    <div class="box" style="display:grid;gap:10px"><h3 style="margin:0">연도별 합계</h3><div class="xscroll"><table class="xt spyt"><thead><tr><th>연도</th><th class="r">특별수입</th><th class="r">특별지출</th><th class="r">차이</th><th class="r">건수</th></tr></thead><tbody id="sp-yr"></tbody></table></div></div>
   </div>
 </section>
 <section id="notes" class="band" hidden>
@@ -449,6 +449,26 @@ h1 .ttl{all:unset;cursor:pointer;font:inherit;color:inherit;border-radius:8px}h1
 body.hasbar{padding-bottom:64px}@media(max-width:600px){.sbar{flex-wrap:wrap;gap:6px 10px;padding-block:8px}.sbar button{padding:7px 12px}}
 .dlg{position:fixed;inset:0;background:#0008;display:grid;place-items:center;padding:16px;z-index:10}.dlg>div{background:var(--bg);border-radius:18px;padding:22px;max-width:440px;width:100%;display:grid;gap:12px}.dlg ul{margin:0;padding-left:18px}.dlg .w{color:var(--up)}.dlg .bt{display:flex;gap:8px;justify-content:flex-end}
 .toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 12px 10px 16px;border-radius:12px;display:flex;gap:12px;align-items:center;max-width:calc(100vw - 32px);z-index:9}.toast button{min-height:36px;background:transparent;color:var(--bg);border-color:#ffffff55}
+
+/* text fit */
+body{word-break:keep-all;overflow-wrap:break-word}
+input[type=date]{min-width:9.6em}
+th.r,.xt th{white-space:nowrap}
+#asum b,.svh .eq b,.spi .am,.cmt .pv{white-space:nowrap}
+.xadd{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))!important}
+.cfl p span:first-child{white-space:normal}
+.spyt{min-width:420px}
+.est{grid-template-columns:230px minmax(0,1fr);column-gap:16px}.est>*{grid-column:2}.est>.eph{grid-column:1;grid-row:1/span 6;position:relative;border-radius:12px;overflow:hidden;min-height:150px;background:var(--card)}
+.eph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 55%}.eph span{position:absolute;left:0;right:0;bottom:0;padding:18px 10px 8px;font-size:13px;font-weight:700;color:#fff;background:linear-gradient(transparent,rgb(0 0 0/.55))}
+.est.noph{grid-template-columns:minmax(0,1fr)}.est.noph>.eph{display:none}.est.noph>*{grid-column:1}
+@media(max-width:760px){.est{grid-template-columns:minmax(0,1fr)}.est>*,.est>.eph{grid-column:1}.est>.eph{grid-row:auto;height:160px}}
+#a-table select{min-width:8.2em}
+@media(max-width:600px){
+  #dln .row{grid-template-columns:minmax(0,1fr)!important}#dln .row>span:first-child{white-space:normal}#dln .row>span:last-child{grid-row:3;text-align:left;font-size:13px}
+  .cmt th:nth-child(3),.cmt td:nth-child(3){display:none}.cmt th:nth-child(1){width:40%}.cmt th:nth-child(2){width:44%}.cmt th:nth-child(4){width:16%}.cmt input{padding-left:6px;padding-right:6px}
+  .spi{grid-template-columns:52px minmax(0,1fr)}.spi .am{grid-column:2}.spi .ac{grid-column:2}
+}
+
 </style>
 <div class="sbar" id="sbar" hidden><span id="sb-st"></span><div class="sb-b"><button id="sb-save" data-act="save">임시저장</button><button id="sb-fin" class="fin" data-act="close">최종저장</button></div></div>
 <div class="dlg" id="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dlg-t"><div><h2 id="dlg-t" style="margin:0"></h2><ul id="dlg-s"></ul><p class="small mute" style="margin:0">최종저장하면 이 달의 자산 기록, 가계부, 메모가 저장되고 잠깁니다. 고칠 일이 생기면 ‘수정’을 눌러 다시 열고, 고친 뒤 다시 최종저장하세요.</p><div class="bt"><button data-act="close-no">취소</button><button class="pri" data-act="close-ok">최종저장하기</button></div></div></div>
@@ -951,7 +971,7 @@ function estRes(e){const buy=num(e.px)&&num(e.buy)?num(e.px)-num(e.buy):null,H=(
   <div><span class="small mute">반영된 실거래가${last?' · '+ymL(last.ym):''}</span><b class="num">${last?wonM(last.a):'아직 반영 안 함'}</b></div>
   <div><span class="small mute">직전 반영 대비${prev?' ('+ymL(prev.ym)+')':''}</span><b class="num">${last&&prev?ch(last.a-prev.a,prev.a):'–'}</b></div></div>
   ${H.length?`<div class="small mute">반영 기록: ${H.slice(-6).reverse().map(h=>`${ymL(h.ym)} ${wonM(h.a)}${h.d?' ('+esc(h.d)+' 거래)':''}`).join(' · ')}</div>`:''}`}
-function rEst(){$('#est').innerHTML=S.estate.map(e=>`<div class="est" data-eid="${esc(e.id)}"><div class="ef">
+function rEst(){$('#est').innerHTML=S.estate.map(e=>`<div class="est" data-eid="${esc(e.id)}"><div class="eph"><img src="estate-${esc(e.id)}.webp" alt="${esc(e.n)} 조감도" loading="lazy" onerror="this.closest('.est').classList.add('noph')"><span>${esc(e.n)}</span></div><div class="ef">
   <label>부동산<input data-ef="n" value="${esc(e.n)}"></label>
   <label>매매금액(원)<input data-ef="buy" class="num money" inputmode="numeric" placeholder="산 금액" value="${num(e.buy)?num(e.buy).toLocaleString():''}"></label>
   <label>실거래가(원)<input data-ef="px" class="num money" inputmode="numeric" placeholder="45평 최근 실거래" value="${num(e.px)?num(e.px).toLocaleString():''}"></label>
