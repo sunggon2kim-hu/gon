@@ -7,6 +7,7 @@
 <title>곤패밀리 자산 노트</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@800&display=swap&text=%EA%B3%A4%ED%8C%A8%EB%B0%80%EB%A6%AC%20%EC%9E%90%EC%82%B0%20%EB%85%B8%ED%8A%B8">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--ink:light-dark(#101418,#eef1f4);--mute:light-dark(#5b6672,#9aa5b1);--line:light-dark(#e3e7eb,#29313a);--card:light-dark(#f4f6f8,#171d24);--yel:#ffd84a;--slate:light-dark(#8193a6,#6f8399);--up:light-dark(#cf3a24,#ff806c);--dn:light-dark(#1f5fd1,#7aa8ff);--warn:light-dark(#a8540a,#f5b942)}
 *{box-sizing:border-box;min-width:0}
@@ -68,7 +69,10 @@ table{width:100%;border-collapse:collapse}th{text-align:start;font-size:13px;col
 
 <style>
 .top{border-bottom:1px solid var(--line)}.top .wrap{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
-.top h1{font-size:22px;font-weight:800}.mon{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.mon select{width:auto;font-weight:700}.mon button{padding:0 12px}
+.top h1{font-size:31px;font-weight:800;line-height:1.15;margin:0}
+.top h1 .ttl{font-family:'Nanum Myeongjo',Pretendard,serif;letter-spacing:-.5px}
+.top h1 .hl{background:linear-gradient(transparent 62%,#ffd84a 62%,#ffd84a 92%,transparent 92%);padding:0 2px}
+@media(max-width:600px){.top h1{font-size:24px}}.mon{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.mon select{width:auto;font-weight:700}.mon button{padding:0 12px}
 .chip{font-size:13px;padding:4px 10px;border-radius:99px;background:var(--card);color:var(--mute)}
 nav{display:flex;gap:4px;overflow-x:auto;margin-top:14px}nav a{flex:none;padding:10px 16px;border-radius:10px;color:var(--mute);text-decoration:none;font-weight:600}nav a.on{background:var(--ink);color:var(--bg)}
 .mbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:14px;padding:10px 14px;border:1px solid var(--line);border-radius:14px}.mbar .mb{display:flex;gap:8px}#mstate{font-weight:700}#mstate.lk{color:var(--mute)}#mstate .ck{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:13px;margin-right:6px}
@@ -77,7 +81,7 @@ button:disabled{opacity:.45;cursor:default}
 </style>
 <header class="band top" style="padding-bottom:14px">
   <div class="wrap">
-    <h1><button type="button" class="ttl" data-act="reload" title="눌러서 새로고침" aria-label="곤패밀리 자산 노트, 눌러서 새로고침">곤패밀리 자산 노트</button></h1>
+    <h1><button type="button" class="ttl" data-act="reload" title="눌러서 새로고침" aria-label="곤패밀리 자산 노트, 눌러서 새로고침"><span class="hl">곤패밀리</span> 자산 노트</button></h1>
     <div class="mon">
       <button data-act="prev" aria-label="이전 달">‹</button>
       <select id="msel" aria-label="월 선택"></select>
@@ -108,6 +112,12 @@ button:disabled{opacity:.45;cursor:default}
 .slab .big{font-size:clamp(34px,5vw,50px);font-weight:800;line-height:1.05}.slab .lab{font-weight:600}
 .pptb{margin-top:10px;justify-self:start;border:1.5px solid currentColor;background:rgb(255 255 255/.55);color:inherit;border-radius:10px;padding:7px 14px;font-weight:700;font-size:14px;cursor:pointer}.pptb:hover{background:#fff}.pptb:disabled{opacity:.6;cursor:wait}
 .knote{grid-column:1/-1;background:#fff8dc;border:1px solid #f2d675;color:#3a3000;border-radius:12px;padding:12px 14px;line-height:1.6}.knote .knb{display:inline-flex;gap:6px;margin-left:6px;flex-wrap:wrap}.knote button{padding:4px 10px}
+.mchips{display:grid;gap:8px;margin-top:14px}.mrow{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:8px;align-items:center}
+.ml{font-size:13px;font-weight:700;color:#3a3000}.mscroll{display:flex;gap:5px;overflow-x:auto;align-items:center;padding:2px 0;scrollbar-width:none;-webkit-mask:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent)}.mscroll::-webkit-scrollbar{display:none}
+.my{flex:none;font-size:11px;font-weight:700;color:#7a6400;margin:0 2px 0 4px}.my:first-child{margin-left:0}
+.mc{flex:none;border:1px solid rgb(58 48 0/.25);background:rgb(255 255 255/.6);color:#3a3000;border-radius:99px;padding:0 10px;height:30px;min-height:0;min-width:0;font-size:13px;font-weight:600;cursor:pointer;line-height:1}.mscroll .mc:first-of-type{margin-left:6px}
+.mc:hover:not(:disabled){background:#fff}.mc.on{background:#101418;border-color:#101418;color:#fff;font-weight:800}.mc:disabled{opacity:.35;cursor:not-allowed}
+.mrow:last-child .mc.on{background:#fff;color:#101418;border:2px solid #101418}
 .cmpl{display:flex;gap:8px;align-items:center;font-size:14px;margin-top:6px}.cmpl select{width:auto;min-height:38px;padding:4px 8px;background:#fff8;color:#101418;border-color:#10141833}
 .kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:auto 0 0;padding-top:16px;border-top:1px solid #10141833}.kv dt{font-size:13px;opacity:.75}.kv dd{margin:0;font-weight:700}
 .box{border:1px solid var(--line);border-radius:18px;padding:18px}.ct{font-weight:700;margin-bottom:4px}
@@ -127,7 +137,8 @@ button:disabled{opacity:.45;cursor:default}
         <div class="lab">금융자산 <span style="opacity:.7">(부동산 제외)</span> · <span id="h-month"></span></div>
         <div id="h-nw" class="big num">–</div>
         <div id="h-chg" class="num" style="font-weight:700"></div>
-        <label class="cmpl">비교 기준 <select id="bsel" aria-label="비교 기준 월"></select></label>
+        <div id="mchips" class="mchips"></div>
+        <label class="cmpl">빠른 선택 <select id="bsel" aria-label="기준 월 빠른 선택"></select></label>
         <button type="button" id="ppt-btn" class="pptb">현황 PPT 다운로드</button>
         <dl class="kv"><div><dt>연초 대비</dt><dd id="h-y" class="num"></dd></div><div><dt>부채</dt><dd id="h-d" class="num"></dd></div><div><dt>순자산 <span style="opacity:.7">(금융자산−부채)</span></dt><dd id="h-a" class="num"></dd></div><div><dt>부동산 <span style="opacity:.7">(별도)</span></dt><dd id="h-re" class="num"></dd></div></dl>
       </div>
@@ -489,7 +500,17 @@ function bYm(){let m=null;bFb=false;
 function bLab(){const m=bYm();if(m&&bFb)return '가장 오래된 기록('+ymL(m)+')';return m?(REL[base]?REL[base]+'('+(+m.slice(5))+'월)':ymL(m)):(REL[base]||'기준 월')}
 function rBase(){const past=Object.keys(S.months).filter(m=>m<cur&&tot(m).has).sort().reverse();
   const o=Object.entries(REL).map(([k,v])=>{const m=k==='ytd'?null:addM(cur,+k);return `<option value="${k}"${k===base?' selected':''}>${v}${m?' · '+ymL(m):''}</option>`}).join('')+(past.length?`<optgroup label="특정 월 선택">${past.map(m=>`<option value="${m}"${m===base?' selected':''}>${ymL(m)}</option>`).join('')}</optgroup>`:'');
-  $('#bsel').innerHTML=o;$('#bsel2').innerHTML=o;if(!REL[base]&&!past.includes(base)){$('#bsel').value='-1';$('#bsel2').value='-1'}}
+  $('#bsel').innerHTML=o;$('#bsel2').innerHTML=o;rChips();if(!REL[base]&&!past.includes(base)){$('#bsel').value='-1';$('#bsel2').value='-1'}}
+function rChips(){const box=$('#mchips');if(!box)return;const bm=bYm();
+  const all=[...new Set([...Object.keys(S.months).filter(m=>tot(m).has),cur])].sort();
+  const row=(lab,list,on,kind,dis)=>{let y='',h='';for(const m of list){if(m.slice(0,4)!==y){y=m.slice(0,4);h+=`<span class="my">${y}</span>`}
+    const d=dis&&dis(m);h+=`<button type="button" class="mc${m===on?' on':''}" data-${kind}="${m}"${d?' disabled':''} aria-pressed="${m===on}" aria-label="${lab} ${ymL(m)}">${+m.slice(5)}월</button>`}
+    return `<div class="mrow"><span class="ml">${lab}</span><div class="mscroll">${h}</div></div>`};
+  box.innerHTML=row('기준 월',all.filter(m=>m<cur||m===bm),bm,'mb',m=>m>=cur)+row('비교 월',all,cur,'mt');
+  box.querySelectorAll('.mscroll').forEach(sc=>{const a=sc.querySelector('.on');if(a)sc.scrollLeft=a.offsetLeft-sc.clientWidth+a.offsetWidth+40})}
+document.addEventListener('click',e=>{const b=e.target.closest('#mchips .mc');if(!b||b.disabled)return;
+  if(b.dataset.mb){base=b.dataset.mb;try{localStorage.setItem('an_base',base)}catch(err){}render();return}
+  if(b.dataset.mt){const m=b.dataset.mt;if(/^\d{4}-\d{2}$/.test(base)&&base>=m){const prev=Object.keys(S.months).filter(x=>x<m&&tot(x).has).sort().pop();base=prev||'-1';try{localStorage.setItem('an_base',base)}catch(err){}}setCur(m)}});
 function rCmp(){
   const bm=bYm(),t=tot(cur),b=bm?tot(bm):{has:false};
   $('#cmp-l').textContent=bm?`${ymL(bm)} → ${ymL(cur)}`:'';$('#cmp-h1').textContent=bm?ymL(bm):'기준 월';$('#cmp-h2').textContent=ymL(cur);
