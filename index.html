@@ -122,18 +122,19 @@ button:disabled{opacity:.45;cursor:default}
   <div class="wrap" style="display:grid;gap:24px">
     <div class="hero">
       <div class="slab">
-        <div class="lab">순자산 · <span id="h-month"></span></div>
+        <div class="lab">금융자산 <span style="opacity:.7">(부동산 제외)</span> · <span id="h-month"></span></div>
         <div id="h-nw" class="big num">–</div>
         <div id="h-chg" class="num" style="font-weight:700"></div>
         <label class="cmpl">비교 기준 <select id="bsel" aria-label="비교 기준 월"></select></label>
-        <dl class="kv"><div><dt>총자산</dt><dd id="h-a" class="num"></dd></div><div><dt>부채</dt><dd id="h-d" class="num"></dd></div><div><dt>연초 대비</dt><dd id="h-y" class="num"></dd></div></dl>
+        <dl class="kv"><div><dt>연초 대비</dt><dd id="h-y" class="num"></dd></div><div><dt>부동산</dt><dd id="h-re" class="num"></dd></div><div><dt>부채</dt><dd id="h-d" class="num"></dd></div><div><dt>전체 순자산</dt><dd id="h-a" class="num"></dd></div></dl>
       </div>
-      <div class="box"><div class="ct">순자산 추이 <span class="mute small">최근 12개월, 단위 원</span></div><div class="fig"><svg id="nw" role="img" aria-label="순자산 추이 그래프"></svg></div></div>
+      <div class="box"><div class="ct">금융자산 추이 <span class="mute small">최근 12개월, 부동산 제외, 단위 원</span></div><div class="fig"><svg id="nw" role="img" aria-label="금융자산 추이 그래프"></svg></div></div>
     </div>
     <div class="box">
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:8px"><h2 style="margin:0">기준 월과 자산 비교</h2><span class="small mute" id="cmp-l"></span></div>
       <table class="stack"><thead><tr><th>분류</th><th class="r" id="cmp-h1">기준 월</th><th class="r" id="cmp-h2">이번 달</th><th class="r">증감</th><th class="r">증감률</th></tr></thead><tbody id="cmp"></tbody></table>
     </div>
+    <div class="box"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:8px"><h2 style="margin:0">부동산 · 별도 관리</h2><span class="small mute" id="dre-s"></span></div><div id="dre"></div></div>
     <div class="box">
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline"><h2 style="margin:0">이번 달 현금흐름</h2><div class="legend"><span><i style="background:var(--slate)"></i>수입</span><span><i style="background:var(--ink)"></i>지출</span></div></div>
       <div class="stats" id="stats" style="margin-top:12px"></div>
@@ -321,7 +322,7 @@ let S=blank(),mode='loading',pendingRender=false,undo=null;
 let cur=THIS;try{const c=localStorage.getItem('an_cur');if(/^\d{4}-\d{2}$/.test(c||''))cur=c}catch(e){}
 const peek=ym=>S.months[ym];
 const M=ym=>S.months[ym]||(S.months[ym]={snap:[],tx:[],note:{sum:'',warn:'',todo:''}});
-const tot=ym=>{const s=peek(ym)?.snap||[];let a=0,d=0;const by={};for(const r of s){const v=num(r.a);by[r.c]=(by[r.c]||0)+v;if(r.c==='부채')d+=v;else a+=v}return{a,d,n:a-d,by,has:s.length>0}};
+const tot=ym=>{const s=peek(ym)?.snap||[];let a=0,d=0;const by={};for(const r of s){const v=num(r.a);by[r.c]=(by[r.c]||0)+v;if(r.c==='부채')d+=v;else a+=v}const re=by['부동산']||0;return{a,d,n:a-d,fa:a-re,re,by,has:s.length>0}};
 const flow=ym=>{const t=peek(ym)?.tx||[];let i=0,o=0;const by={};for(const x of t){const v=num(x.a);if(x.t==='in')i+=v;else{o+=v;by[x.c]=(by[x.c]||0)+v}}return{i,o,by,sv:i-o,rate:i?(i-o)/i:null,n:t.length}};
 const lPaid=(l,upTo)=>(l.pay||[]).filter(x=>!upTo||x.d<=upTo).reduce((a,x)=>a+num(x.a),0);
 const lRem=(l,upTo)=>num(l.p)-lPaid(l,upTo);
@@ -436,8 +437,9 @@ function rCmp(){
   $('#cmp-l').textContent=bm?`${ymL(bm)} → ${ymL(cur)}`:'';$('#cmp-h1').textContent=bm?ymL(bm):'기준 월';$('#cmp-h2').textContent=ymL(cur);
   if(!t.has||!b.has){$('#cmp').innerHTML=`<tr><td colspan="5" class="mute" style="padding:16px 8px">${!t.has?'이번 달 자산 기록이 없습니다.':'선택한 기준 월('+(bm?ymL(bm):'없음')+')에 자산 기록이 없습니다. 다른 달을 골라 주세요.'}</td></tr>`;return}
   const row=(k,x,y,bold)=>{const d=y-x;return `<tr${bold?' style="font-weight:700"':''}><td>${k}</td><td class="num r">${fm(x)}</td><td class="num r">${fm(y)}</td><td class="num r">${d===0?'<span class="mute">–</span>':`<span class="${d>0?'up':'dn'}">${d>0?'+':'-'}${fm(Math.abs(d))}</span>`}</td><td class="num r">${x?(d>=0?'+':'')+pc(d/Math.abs(x)):'신규'}</td></tr>`};
-  const cats=ACATS.filter(c=>c!=='부채'&&(t.by[c]||b.by[c]));
-  $('#cmp').innerHTML=cats.map(c=>row(c,b.by[c]||0,t.by[c]||0)).join('')+row('총자산',b.a,t.a,1)+row('부채',b.d,t.d)+row('순자산',b.n,t.n,1);
+  const cats=ACATS.filter(c=>c!=='부채'&&c!=='부동산'&&(t.by[c]||b.by[c]));
+  $('#cmp').innerHTML=cats.map(c=>row(c,b.by[c]||0,t.by[c]||0)).join('')+row('금융자산 합계',b.fa,t.fa,1)
+    +`<tr class="sep"><td colspan="5" class="small mute" style="padding:14px 8px 4px">별도 관리</td></tr>`+row('부동산',b.re,t.re)+row('부채',b.d,t.d)+row('전체 순자산',b.n,t.n,1);
 }
 function rBar(){
   const c=peek(cur)?.closed,ms=$('#mstate');ms.className=c?'lk':'';
@@ -447,14 +449,18 @@ function rBar(){
 }
 function rDash(){
   const t=tot(cur),bm=bYm(),p=bm?tot(bm):{has:false},y0=Object.keys(S.months).filter(m=>m.slice(0,4)===cur.slice(0,4)&&m<cur&&tot(m).has).sort()[0],y=y0?tot(y0):{has:false};
-  $('#h-month').textContent=ymL(cur)+(peek(cur)?.closed?' · 마감':'');$('#h-nw').textContent=t.has?fm(t.n)+'원':'기록 없음';
-  $('#h-chg').innerHTML=t.has&&p.has?`${bLab()} 대비 ${arrow(t.n-p.n,v=>fm(v)+'원')} <span style="opacity:.7">(${(t.n-p.n>=0?'+':'')+pc((t.n-p.n)/Math.abs(p.n||1))})</span>`.replace(/class="(up|dn)"/,''):`<span style="opacity:.7">${bLab()} 기록이 없어 비교할 수 없습니다</span>`;
-  $('#h-a').textContent=t.has?fm(t.a):'–';$('#h-d').textContent=t.has?fm(t.d):'–';
-  $('#h-y').textContent=t.has&&y.has?(t.n-y.n>=0?'+':'-')+fm(Math.abs(t.n-y.n)):'–';
+  $('#h-month').textContent=ymL(cur)+(peek(cur)?.closed?' · 마감':'');$('#h-nw').textContent=t.has?fm(t.fa)+'원':'기록 없음';
+  $('#h-chg').innerHTML=t.has&&p.has?`${bLab()} 대비 ${arrow(t.fa-p.fa,v=>fm(v)+'원')} <span style="opacity:.7">(${(t.fa-p.fa>=0?'+':'')+pc((t.fa-p.fa)/Math.abs(p.fa||1))})</span>`.replace(/class="(up|dn)"/,''):`<span style="opacity:.7">${bLab()} 기록이 없어 비교할 수 없습니다</span>`;
+  $('#h-a').textContent=t.has?fm(t.n):'–';$('#h-d').textContent=t.has?fm(t.d):'–';$('#h-re').textContent=t.has?fm(t.re):'–';
+  $('#h-y').textContent=t.has&&y.has?(t.fa-y.fa>=0?'+':'-')+fm(Math.abs(t.fa-y.fa)):'–';
   const f=flow(cur);
   $('#stats').innerHTML=[['수입',fwc(f.i)],['지출',fwc(f.o)],['남은 돈',fwc(f.sv)],['저축률',f.rate==null?'–':pc(f.rate)]].map(([k,v])=>`<div><span class="small mute">${k}</span><b class="num">${v}</b></div>`).join('');
-  const fin=t.a||1;
-  $('#alloc').innerHTML=t.has?ACATS.filter(c=>c!=='부채'&&t.by[c]).map(c=>`<div class="row"><span>${c}</span><div class="bar"><i style="width:${(t.by[c]/fin*100).toFixed(1)}%"></i></div><span class="num r">${fm(t.by[c])} · ${pc(t.by[c]/fin)}</span></div>`).join('')+(t.d?`<div class="row"><span>부채</span><div class="bar"><i class="d" style="width:${Math.min(100,t.d/fin*100).toFixed(1)}%"></i></div><span class="num r">${fm(t.d)} · 총자산의 ${pc(t.d/fin)}</span></div>`:''):'<p class="mute">이번 달 자산 기록이 없습니다.</p>';
+  const fin=t.fa||1;
+  $('#alloc').innerHTML=t.has?ACATS.filter(c=>c!=='부채'&&c!=='부동산'&&t.by[c]).map(c=>`<div class="row"><span>${c}</span><div class="bar"><i style="width:${(t.by[c]/fin*100).toFixed(1)}%"></i></div><span class="num r">${fm(t.by[c])} · ${pc(t.by[c]/fin)}</span></div>`).join('')+(t.d?`<div class="row"><span>부채</span><div class="bar"><i class="d" style="width:${Math.min(100,t.d/fin*100).toFixed(1)}%"></i></div><span class="num r">${fm(t.d)} · 금융자산의 ${pc(t.d/fin)}</span></div>`:'')+(t.re?`<p class="small mute" style="margin:10px 0 0">부동산 ${fm(t.re)}원은 금융자산 비율에서 빼고 아래 ‘부동산 · 별도 관리’에서 봅니다.</p>`:''):'<p class="mute">이번 달 자산 기록이 없습니다.</p>';
+  {const bm2=bYm(),rc=(peek(cur)?.snap||[]).filter(r=>r.c==='부동산'),rb=((bm2&&peek(bm2)?.snap)||[]).filter(r=>r.c==='부동산'),nm=[...new Set([...rc,...rb].map(r=>r.n))],sm=(L,n)=>L.filter(r=>r.n===n).reduce((x,r)=>x+num(r.a),0);
+   const rw=(k,x,y,bold)=>{const d=y-x;return `<tr${bold?' style="font-weight:700"':''}><td>${k}</td><td class="num r">${bm2?fm(x):'–'}</td><td class="num r">${fm(y)}</td><td class="num r">${!bm2?'–':d===0?'<span class="mute">–</span>':`<span class="${d>0?'up':'dn'}">${d>0?'+':'-'}${fm(Math.abs(d))}</span>`}</td></tr>`};
+   $('#dre-s').textContent=nm.length&&bm2?`${ymL(bm2)} → ${ymL(cur)}`:'';
+   $('#dre').innerHTML=nm.length?`<table class="stack"><thead><tr><th>부동산</th><th class="r">${bm2?ymL(bm2):'기준 월'}</th><th class="r">${ymL(cur)}</th><th class="r">증감</th></tr></thead><tbody>${nm.map(n=>rw(esc(n),sm(rb,n),sm(rc,n))).join('')}${nm.length>1?rw('부동산 합계',rb.reduce((x,r)=>x+num(r.a),0),rc.reduce((x,r)=>x+num(r.a),0),1):''}</tbody></table>`:'<p class="mute">자산 기록에 부동산 분류 항목을 적으면 여기에서 따로 보여 줍니다. 금융자산 합계에는 들어가지 않습니다.</p>'}
   $('#alerts').innerHTML=alerts().map(([k,v])=>`<li><span class="tag ${k}">${k}</span><span>${v}</span></li>`).join('');
   const th=S.th;$('#th-note').textContent=`자동 점검 기준: 저축률 ${th.save}% · 비상금 ${th.emer}개월치 생활비 · 금융자산 중 주식 ${th.stock}% · 부채비율 ${th.debt}% (월간 메모·설정 탭에서 변경)`;
   const b=S.budget,cats=ECATS.filter(c=>(b[c]||0)>0||f.by[c]);
@@ -473,8 +479,8 @@ function alerts(){
   const L=[],t=tot(cur),pm=addM(cur,-1),p=tot(pm),f=flow(cur),th=S.th;
   if(cur===THIS){const pv=peek(pm);if(pv&&(pv.snap.length||pv.tx.length)&&!pv.closed)L.push(['기록',`${ymL(pm)}이 아직 마감되지 않았습니다. 지난달로 이동해 기록을 확인하고 월마감을 눌러 주세요.`])}
   if(!t.has)L.push(['기록','이번 달 자산을 아직 적지 않았습니다. 자산 기록 탭에서 계좌·항목을 추가하거나 지난달 기록을 불러오세요.']);
-  if(t.has&&p.has&&t.n<p.n){let w='',wv=0;const cats=new Set([...Object.keys(t.by),...Object.keys(p.by)]);for(const c of cats){const d=c==='부채'?(t.by[c]||0)-(p.by[c]||0):(p.by[c]||0)-(t.by[c]||0);if(d>wv){wv=d;w=c}}
-    L.push(['경고',`순자산이 전월보다 ${fm(p.n-t.n)}원 줄었습니다.${w?` 가장 큰 원인은 ${esc(w)} (${w==='부채'?'증가':'감소'} ${fm(wv)}원)입니다.`:''}`])}
+  if(t.has&&p.has&&t.fa<p.fa){let w='',wv=0;const cats=new Set([...Object.keys(t.by),...Object.keys(p.by)].filter(c=>c!=='부채'&&c!=='부동산'));for(const c of cats){const d=(p.by[c]||0)-(t.by[c]||0);if(d>wv){wv=d;w=c}}
+    L.push(['경고',`금융자산이 전월보다 ${fm(p.fa-t.fa)}원 줄었습니다.${w?` 가장 큰 원인은 ${esc(w)} (감소 ${fm(wv)}원)입니다.`:''}`])}
   const bs=Object.values(S.budget).reduce((a,b)=>a+num(b),0);
   if(bs&&f.o>bs)L.push(['경고',`이번 달 지출 ${fwc(f.o)}이 예산 합계 ${fwc(bs)}을 넘었습니다.`]);
   const over=ECATS.filter(c=>S.budget[c]&&(f.by[c]||0)>S.budget[c]);if(over.length)L.push(['주의',`예산을 넘은 분류: ${over.map(c=>`${c} ${Math.round(f.by[c]/S.budget[c]*100)}%`).join(', ')}`]);
@@ -491,7 +497,7 @@ function alerts(){
 const nw=$('#nw'),fl=$('#fl');
 function drawNW(){
   const W=nw.clientWidth,H=nw.clientHeight;if(!W)return;const ms=[];
-  for(let k=11;k>=0;k--){const m=addM(cur,-k),t=tot(m);if(t.has)ms.push([m,t.n])}
+  for(let k=11;k>=0;k--){const m=addM(cur,-k),t=tot(m);if(t.has)ms.push([m,t.fa])}
   if(ms.length<2){nw.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="currentColor" opacity=".6" font-size="14">두 달 이상 기록하면 추이가 보입니다</text>`;return}
   const nar=W<520,P={l:nar?6:70,r:nar?6:14,t:30,b:26},v=ms.map(x=>x[1]);let lo=Math.min(...v),hi=Math.max(...v);const g=(hi-lo)*.2||Math.abs(hi)*.05||1;lo-=g;hi+=g;
   const X=i=>P.l+(W-P.l-P.r)*i/(ms.length-1),Y=x=>P.t+(H-P.t-P.b)*(1-(x-lo)/(hi-lo));
@@ -530,12 +536,12 @@ function rAssets(){rYmp();
   $('#a-copy').hidden=lk||!(rows.length===0&&pp.length>0);$('#a-add').hidden=lk;$('#a-ln').hidden=lk||!S.loans.length;$('#a-pn').hidden=lk||!S.pensions.some(p=>num(p.v));
   const tr=r=>`<tr class="item" data-id="${esc(r.id)}"><td><input data-f="n"${ds} value="${esc(r.n)}" aria-label="계좌·항목 이름"></td><td><select data-f="c"${ds} aria-label="분류">${ACATS.map(c=>`<option${c===r.c?' selected':''}>${c}</option>`).join('')}</select></td><td><input data-f="a"${ds} class="num" style="text-align:right" inputmode="numeric" value="${num(r.a).toLocaleString()}" aria-label="금액 만원"></td><td class="num r dl">${delta(r,pm)}</td><td><button data-act="del-acct"${ds} aria-label="삭제">삭제</button></td></tr>`;
   const cats=[...ACATS,...new Set(rows.map(r=>r.c).filter(c=>!ACATS.includes(c)))].filter(c=>rows.some(r=>r.c===c));
-  $('#a-body').innerHTML=rows.length?cats.map(c=>{const it=rows.filter(r=>r.c===c);return `<tr class="grp" data-g="${esc(c)}"><td colspan="2"><b>${esc(c)}</b> <span class="small mute">계좌 ${it.length}개</span></td><td class="num r"><b class="gs"></b></td><td class="num r gd"></td><td>${lk?'':`<button data-act="add-in" data-c="${esc(c)}" aria-label="${esc(c)}에 계좌 추가">+ 계좌</button>`}</td></tr>`+it.map(tr).join('')}).join(''):`<tr><td colspan="5" class="mute" style="padding:18px 8px">이번 달 기록이 없습니다. ${pp.length?'‘지난달 기록 불러오기’로 시작해 금액만 고치세요.':'‘계좌·항목 추가’로 시작하세요.'}</td></tr>`;
+  $('#a-body').innerHTML=rows.length?cats.map(c=>{const it=rows.filter(r=>r.c===c);return `<tr class="grp" data-g="${esc(c)}"><td colspan="2"><b>${esc(c)}</b> <span class="small mute">${c==='부동산'?'별도 관리 · 금융자산 제외 · ':''}계좌 ${it.length}개</span></td><td class="num r"><b class="gs"></b></td><td class="num r gd"></td><td>${lk?'':`<button data-act="add-in" data-c="${esc(c)}" aria-label="${esc(c)}에 계좌 추가">+ 계좌</button>`}</td></tr>`+it.map(tr).join('')}).join(''):`<tr><td colspan="5" class="mute" style="padding:18px 8px">이번 달 기록이 없습니다. ${pp.length?'‘지난달 기록 불러오기’로 시작해 금액만 고치세요.':'‘계좌·항목 추가’로 시작하세요.'}</td></tr>`;
   rGrp();
   rTot();
 }
 function rGrp(){const t=tot(cur),bm=bYm(),b=bm?tot(bm):null;for(const g of $$('#a-body tr.grp')){const c=g.dataset.g,v=t.by[c]||0;g.querySelector('.gs').textContent=fm(v);g.querySelector('.gd').innerHTML=b&&b.has?arrow(v-(b.by[c]||0),fm):''}}
-function rTot(){const t=tot(cur);$('#a-tot').innerHTML=`<span>총자산 <b class="num">${fm(t.a)}</b></span><span>부채 <b class="num">${fm(t.d)}</b></span><span>순자산 <b class="num">${fm(t.n)}</b></span>`}
+function rTot(){const t=tot(cur);$('#a-tot').innerHTML=`<span>금융자산 <b class="num">${fm(t.fa)}</b></span><span class="mute">부동산 <b class="num">${fm(t.re)}</b></span><span class="mute">부채 <b class="num">${fm(t.d)}</b></span><span class="mute">전체 순자산 <b class="num">${fm(t.n)}</b></span>`}
 function rLoans(){
   const L=S.loans,tp=L.reduce((a,l)=>a+num(l.p),0),pd=L.reduce((a,l)=>a+lPaid(l),0);
   let mp=0,mi=0;for(const l of L)for(const x of l.pay||[])if(x.d.slice(0,7)===cur){mp+=num(x.a);mi+=num(x.i)}
