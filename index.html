@@ -87,7 +87,7 @@ button:disabled{opacity:.45;cursor:default}
     </div>
   </div>
   <div class="wrap">
-    <nav id="nav"><a href="#dashboard">대시보드</a><a href="#assets">자산 기록</a><a href="#loans">대출 현황</a><a href="#pens">연금 현황</a><a href="#ledger">가계부</a><a href="#notes">월간 메모·설정</a></nav>
+    <nav id="nav"><a href="#dashboard">대시보드</a><a href="#assets">자산 기록</a><a href="#loans">대출 현황</a><a href="#pens">연금 현황</a><a href="#kids">하윤·리윤 자산</a><a href="#ledger">가계부</a><a href="#notes">월간 메모·설정</a></nav>
     <div class="mbar"><span id="mstate"></span><div class="mb"><button id="b-save" data-act="save">저장</button><button id="b-close" class="pri" data-act="close">월마감</button></div></div>
     <div id="banner" class="banner" hidden>
       <div style="flex:1 1 420px"><b>저장을 켜려면 딱 한 번만 GitHub 토큰을 등록해 주세요.</b> <span class="small mute">한 번 등록하면 휴대폰·다른 PC는 로그인만 하면 저장됩니다.</span>
@@ -228,6 +228,20 @@ h1 .ttl{all:unset;cursor:pointer;font:inherit;color:inherit;border-radius:8px}h1
   </div>
 </section>
 
+<style>
+.kcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:16px}
+.kc .khd{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 14px;margin-bottom:6px}.kc .khd h3{margin:0;font-size:20px}.kc .khd b{font-size:22px}
+.kc table td input,.kc table td select{min-width:5em;width:100%}.kc .wm{margin-top:3px}
+</style>
+<section id="kids" class="band" hidden>
+  <div class="wrap" style="display:grid;gap:18px">
+    <div class="hd" style="margin:0;flex-wrap:wrap;gap:10px"><h2 style="margin:0"><span id="k-month"></span> 하윤·리윤 자산</h2><div class="btns"><button data-act="kid-copy" id="k-copy">지난 기록 불러오기</button></div></div>
+    <div class="stats" id="k-sum" style="margin:0"></div>
+    <div class="kcards" id="k-list"></div>
+    <p class="small mute" style="margin:0">아이들 자산은 가족 금융자산·순자산 합계에 넣지 않고 이 탭에서만 따로 관리합니다. 금액은 원 단위로 입력하면 만원으로 저장됩니다. 위쪽 월 선택에서 달을 바꿔 매달 기록하세요.</p>
+  </div>
+</section>
+
 <section id="ledger" class="band" hidden>
   <div class="wrap" style="display:grid;gap:18px">
     <div class="hd" style="margin:0"><h2 style="margin:0"><span id="l-month"></span> 가계부</h2><div class="stats" id="l-sum" style="margin:0;flex:1;max-width:640px"></div></div>
@@ -314,7 +328,7 @@ const fw=v=>Math.round(v).toLocaleString()+'원';
 const fwc=v=>Math.abs(v)>=100000?fm(v/10000)+'원':fw(v);
 const pc=v=>(v*100).toFixed(Math.abs(v)<.1?1:0)+'%';
 const arrow=(v,f)=>v>0?`<span class="up">▲ ${f(v)}</span>`:v<0?`<span class="dn">▼ ${f(-v)}</span>`:'<span class="mute">변동 없음</span>';
-const blank=()=>({months:{},budget:{...DEF_B},th:{...DEF_TH},loans:[],pensions:[]});
+const blank=()=>({months:{},budget:{...DEF_B},th:{...DEF_TH},loans:[],pensions:[],kids:{who:['김하윤','김리윤'],m:{}}});
 
 const dirty=new Set();let base='-1';try{base=localStorage.getItem('an_base')||'-1'}catch(e){}
 const REL={'-1':'전월','-3':'3개월 전','-6':'6개월 전','-12':'1년 전',ytd:'연초'};
@@ -339,9 +353,9 @@ const hdr=()=>{const h={Accept:'application/vnd.github+json'};if(tok)h.Authoriza
 async function getFile(){const r=await fetch(API+'?ref=main&t='+Date.now(),{headers:hdr(),cache:'no-store'});if(r.status===404)return null;if(!r.ok){const e=new Error('GET '+r.status);e.status=r.status;throw e}const j=await r.json();return{sha:j.sha,doc:JSON.parse(dec.decode(fromB64(j.content.replace(/\s/g,''))))}}
 async function putFile(doc,msg){const body={message:msg,content:toB64(enc.encode(JSON.stringify(doc))),branch:'main'};if(sha)body.sha=sha;
   const r=await fetch(API,{method:'PUT',headers:{...hdr(),'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok){const e=new Error('PUT '+r.status);e.status=r.status;throw e}sha=(await r.json()).content.sha}
-async function writeAll(msg){const doc={v:1,salt:toB64(salt),...await seal({months:S.months,budget:S.budget,th:S.th,loans:S.loans,pensions:S.pensions,tok:tok||undefined})};
+async function writeAll(msg){const doc={v:1,salt:toB64(salt),...await seal({months:S.months,budget:S.budget,th:S.th,loans:S.loans,pensions:S.pensions,kids:S.kids,tok:tok||undefined})};
   try{await putFile(doc,msg)}catch(e){if(e.status!==409&&e.status!==422)throw e;const r=await getFile();sha=r?r.sha:null;await putFile(doc,msg)}}
-function norm(x){const n=blank();Object.assign(n.budget,x.budget||{});Object.assign(n.th,x.th||{});n.loans=(x.loans||[]).map(l=>({...l,pay:(l.pay||[]).map(p=>({...p}))}));n.pensions=(x.pensions||[]).map(l=>({...l,pay:(l.pay||[]).map(p=>({...p}))}));
+function norm(x){const n=blank();Object.assign(n.budget,x.budget||{});Object.assign(n.th,x.th||{});n.loans=(x.loans||[]).map(l=>({...l,pay:(l.pay||[]).map(p=>({...p}))}));n.pensions=(x.pensions||[]).map(l=>({...l,pay:(l.pay||[]).map(p=>({...p}))}));if(x.kids){if(Array.isArray(x.kids.who)&&x.kids.who.length)n.kids.who=[...x.kids.who];for(const [ym,L] of Object.entries(x.kids.m||{}))if(/^\d{4}-\d{2}$/.test(ym)&&Array.isArray(L))n.kids.m[ym]=L.map(r=>({...r}))}
   for(const [ym,m] of Object.entries(x.months||{}))if(/^\d{4}-\d{2}$/.test(ym))n.months[ym]={snap:(m.snap||[]).map(r=>({...r,c:CMAP[r.c]||r.c})),tx:(m.tx||[]).map(r=>({...r})),note:{sum:'',warn:'',todo:'',...(m.note||{})},closed:m.closed||null};return n}
 async function loadTok(){tok='';try{const t=localStorage.getItem('an_tok');if(t)tok=(await unseal(JSON.parse(t))).t||''}catch(e){tok=''}}
 async function saveTok(t){tok=t;try{localStorage.setItem('an_tok',JSON.stringify(await seal({t})))}catch(e){}}
@@ -415,12 +429,12 @@ $('#tokf').addEventListener('submit',async e=>{e.preventDefault();const t=$('#to
 /* ---------- 화면 ---------- */
 function months(){const set=new Set([THIS,cur]);for(const k of Object.keys(S.months)){const m=S.months[k];if(m.snap.length||m.tx.length||m.note.sum||m.note.warn||m.note.todo)set.add(k)}return [...set].sort()}
 function render(){
-  if(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&document.activeElement.closest('#assets,#notes,#bud-ed,#ths,#ln-list,#pn-list')&&document.activeElement.id!=='ymp-y'){pendingRender=true;return}
+  if(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&document.activeElement.closest('#assets,#notes,#bud-ed,#ths,#ln-list,#pn-list,#kids')&&document.activeElement.id!=='ymp-y'){pendingRender=true;return}
   pendingRender=false;
   $('#banner').hidden=!(mode==='gh'&&!tok);
   $('#msel').innerHTML=months().map(m=>`<option value="${m}"${m===cur?' selected':''}>${ymL(m)}${peek(m)?.closed?' · 마감':''}</option>`).join('');
   for(const id of ['#h-month','#a-month','#l-month','#n-month'])$(id).textContent=ymL(cur);
-  rBase();rDash();rCmp();rAssets();rLoans();rPens();rLedger();rNotes();rBar();
+  rBase();rDash();rCmp();rAssets();rLoans();rPens();rKids();rLedger();rNotes();rBar();
 }
 let bFb=false;
 function bYm(){let m=null;bFb=false;
@@ -574,6 +588,27 @@ function rLoans(){
 const PK=['연금저축','IRP','퇴직연금(DC)','퇴직연금(DB)','국민연금','개인연금보험','기타'];
 const pPaid=(p,y)=>(p.pay||[]).filter(x=>!y||x.d.slice(0,4)===y).reduce((a,x)=>a+num(x.a),0);
 function taxBase(y){let ps=0,ir=0;for(const p of S.pensions){if(p.k==='연금저축')ps+=pPaid(p,y);else if(p.k==='IRP')ir+=pPaid(p,y)}return{ps,ir,cap:Math.min(Math.min(ps,6e6)+ir,9e6)}}
+const KCATS=['예금·적금','청약','주식','펀드','보험','현금','기타'];
+const KM=ym=>(S.kids.m[ym]||=[]),KP=ym=>S.kids.m[ym]||[],kPrev=ym=>Object.keys(S.kids.m).filter(m=>m<ym&&KP(m).length).sort().pop()||null;
+const kTot=(ym,k)=>KP(ym).filter(r=>r.k===k).reduce((x,r)=>x+num(r.a),0);
+function kSum(){
+  const pm=kPrev(cur),W=S.kids.who,chg=(v,p)=>pm?(v-p===0?'<span class="mute">변동 없음</span>':arrow(v-p,fm)):'';
+  const all=W.reduce((x,_,k)=>x+kTot(cur,k),0),allp=pm?W.reduce((x,_,k)=>x+kTot(pm,k),0):0;
+  $('#k-sum').innerHTML=[...W.map((n,k)=>[n,kTot(cur,k),pm?kTot(pm,k):0]),['합계',all,allp]].map(([n,v,p])=>`<div><span class="small mute">${esc(n)}</span><b class="num">${fm(v)}원</b><span class="small num">${chg(v,p)}</span></div>`).join('');
+  $$('#k-list .kc').forEach((c,k)=>{const v=kTot(cur,k),h=c.querySelector('.ktot');if(h)h.innerHTML=`<b class="num">${fm(v)}원</b> <span class="small num">${pm?chg(v,kTot(pm,k))+' <span class="mute">('+ymL(pm)+' 대비)</span>':''}</span>`});
+}
+function rKids(){
+  $('#k-month').textContent=ymL(cur);const pm=kPrev(cur),W=S.kids.who,L=KP(cur);
+  $('#k-copy').disabled=!pm||L.length>0;$('#k-copy').title=pm?ymL(pm)+' 기록을 이번 달로 복사':'이전 기록 없음';
+  const arrowOr=(d)=>d===0?'<span class="mute">–</span>':arrow(d,fm);
+  const pl=pm?KP(pm):[],won=r=>{const a=num(r.a);return r.w!=null&&Math.round(num(r.w)/10000)===a?num(r.w):a*10000};
+  $('#k-list').innerHTML=W.map((n,k)=>{const rows=L.filter(r=>r.k===k),v=kTot(cur,k);
+    return `<div class="box kc"><div class="khd"><h3>${esc(n)}</h3><div class="ktot"></div></div>
+    <table class="stack"><thead><tr><th>계좌·항목</th><th>분류</th><th class="r">금액 <span class="small mute">(원 → 만원)</span></th><th class="r">증감</th><th></th></tr></thead><tbody>${rows.length?rows.map(r=>{const p=pl.find(x=>x.k===k&&x.n===r.n),d=num(r.a)-(p?num(p.a):0);
+      return `<tr data-kid="${esc(r.id)}"><td><input data-kf="n" value="${esc(r.n)}" aria-label="계좌 이름"></td><td><select data-kf="c" aria-label="분류">${[...new Set([...KCATS,r.c])].map(c=>`<option${c===r.c?' selected':''}>${esc(c)}</option>`).join('')}</select></td><td><input data-kf="w" class="num" style="text-align:right" inputmode="numeric" value="${won(r).toLocaleString()}" aria-label="금액 원 단위"><div class="small mute num r wm">= ${fm(num(r.a))}원</div></td><td class="num r">${!pm?'':!p?'<span class="small mute">신규</span>':arrowOr(d)}</td><td><button data-act="kid-del" aria-label="삭제">삭제</button></td></tr>`}).join(''):`<tr><td colspan="5" class="mute" style="padding:14px 8px">${ymL(cur)} 기록이 없습니다.${pm?' ‘지난 기록 불러오기’로 시작해 금액만 고치세요.':' ‘+ 계좌’로 시작하세요.'}</td></tr>`}</tbody></table>
+    <div style="margin-top:10px"><button data-act="kid-add" data-k="${k}">+ ${esc(n)} 계좌</button></div></div>`}).join('');
+  kSum();
+}
 function rPens(){
   const P=S.pensions,yr=cur.slice(0,4),tv=P.reduce((a,p)=>a+num(p.v),0),tp=P.reduce((a,p)=>a+pPaid(p),0),ty=P.reduce((a,p)=>a+pPaid(p,yr),0),gb=P.filter(p=>num(p.v)&&pPaid(p)),gv=gb.reduce((a,p)=>a+num(p.v)-pPaid(p),0),gp=gb.reduce((a,p)=>a+pPaid(p),0);
   $('#pn-sum').innerHTML=[['평가금액 합계',fwc(tv)],['누적 납입',fwc(tp)],['평가 손익',gp?`${gv>=0?'+':'-'}${fwc(Math.abs(gv))} (${gv>=0?'+':''}${pc(gv/gp)})`:'–'],[`${yr}년 납입`,fwc(ty)]].map(([k,v])=>`<div><span class="small mute">${k}</span><b class="num">${v}</b></div>`).join('');
@@ -624,7 +659,7 @@ function rNotes(){
 }
 
 /* ---------- 이동 ---------- */
-const TABS=['dashboard','assets','loans','pens','ledger','notes'];
+const TABS=['dashboard','assets','loans','pens','kids','ledger','notes'];
 function route(){const h=location.hash.slice(1),t=TABS.includes(h)?h:'dashboard';TABS.forEach(x=>$('#'+x).hidden=x!==t);$$('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+t));if(t==='dashboard'){drawNW();drawFL()}}
 window.addEventListener('hashchange',route);
 function setCur(m){cur=m;try{localStorage.setItem('an_cur',m)}catch(e){}render()}
@@ -638,7 +673,7 @@ document.addEventListener('click',e=>{
   if(a==='logout'){if(dirty.size&&!confirm('저장하지 않은 변경이 있어요. 그래도 로그아웃할까요?'))return;dirty.clear();try{localStorage.removeItem('an_key');sessionStorage.removeItem('an_skey')}catch(err){}location.hash='';location.reload();return}
   if(a==='reload'){if(dirty.size&&!confirm('저장하지 않은 변경이 있어요. 저장하지 않고 새로고침할까요?'))return;dirty.clear();location.reload();return}
   if(a==='tok-reset'){try{localStorage.removeItem('an_tok')}catch(err){}tok='';render();$('#tok-in').focus();return}
-  if(a==='backup'){navigator.clipboard.writeText(JSON.stringify({months:S.months,budget:S.budget,th:S.th,loans:S.loans,pensions:S.pensions})).then(()=>toast('전체 데이터를 복사했습니다. 메모장 등에 붙여 넣어 보관하세요.'),()=>toast('복사가 막혔습니다. 브라우저 권한을 확인해 주세요.'));return}
+  if(a==='backup'){navigator.clipboard.writeText(JSON.stringify({months:S.months,budget:S.budget,th:S.th,loans:S.loans,pensions:S.pensions,kids:S.kids})).then(()=>toast('전체 데이터를 복사했습니다. 메모장 등에 붙여 넣어 보관하세요.'),()=>toast('복사가 막혔습니다. 브라우저 권한을 확인해 주세요.'));return}
   if(a==='save'){if(guardS())saveAll();return}
   if(a==='close'){if(!guardS())return;const m=peek(cur),t=tot(cur),f=flow(cur),n=m?.note||{},hasN=!!(n.sum||n.warn||n.todo);
     $('#dlg-t').textContent=ymL(cur)+' 마감';
@@ -649,7 +684,7 @@ document.addEventListener('click',e=>{
   if(a==='reopen'){if(!guardS())return;M(cur).closed=null;put();render();toast('수정할 수 있게 열었습니다. 다 고친 뒤 저장하고 다시 월마감을 눌러 주세요.');return}
   if(a==='restore'){if(!guardS())return;let d;try{d=JSON.parse($('#rs').value)}catch(err){$('#rs-msg').textContent='형식이 올바르지 않습니다.';return}
     if(!d||typeof d.months!=='object'){$('#rs-msg').textContent='백업 내용이 아닙니다.';return}
-    const n=norm(d);Object.assign(S.months,n.months);if(d.budget)Object.assign(S.budget,d.budget);if(d.th)Object.assign(S.th,d.th);if(Array.isArray(d.loans))S.loans=n.loans;if(Array.isArray(d.pensions))S.pensions=n.pensions;
+    const n=norm(d);Object.assign(S.months,n.months);if(d.budget)Object.assign(S.budget,d.budget);if(d.th)Object.assign(S.th,d.th);if(Array.isArray(d.loans))S.loans=n.loans;if(Array.isArray(d.pensions))S.pensions=n.pensions;if(d.kids)S.kids=n.kids;
     put();$('#rs').value='';$('#rs-msg').textContent='복원했습니다.';render();return}
   if(a==='pn-del'){if(!guardS())return;const id=b.closest('[data-pid]').dataset.pid,i=S.pensions.findIndex(x=>x.id===id);if(i<0)return;const [it]=S.pensions.splice(i,1);markS();render();
     toast(`‘${it.n}’ 연금 삭제됨`,()=>{S.pensions.splice(i,0,it);markS();render()});return}
@@ -659,6 +694,9 @@ document.addEventListener('click',e=>{
     toast(`‘${it.n}’ 대출 삭제됨`,()=>{S.loans.splice(i,0,it);markS();render()});return}
   if(a==='pay-del'){const l=S.loans.find(x=>x.id===b.closest('[data-lid]').dataset.lid);if(!l)return;const pid=b.closest('tr').dataset.pid,i=l.pay.findIndex(x=>x.id===pid);if(i<0||!guard(l.pay[i].d.slice(0,7)))return;
     const [it]=l.pay.splice(i,1);markS();render();toast(`${it.d} 상환 기록 삭제됨`,()=>{l.pay.splice(i,0,it);markS();render()});return}
+  if(a==='kid-add'){if(!guardS())return;const k=+b.dataset.k;KM(cur).push({id:uid(),k,n:'새 계좌',c:'예금·적금',w:0,a:0});markS();rKids();const ins=$$(`#k-list .kc:nth-child(${k+1}) input[data-kf="n"]`);ins.at(-1)?.select();return}
+  if(a==='kid-del'){if(!guardS())return;const id=b.closest('[data-kid]').dataset.kid,L=KM(cur),i=L.findIndex(x=>x.id===id);if(i<0)return;const [it]=L.splice(i,1),ym=cur;markS();rKids();toast(`‘${it.n}’ 삭제됨`,()=>{KM(ym).splice(i,0,it);markS();render()});return}
+  if(a==='kid-copy'){if(!guardS())return;const pm=kPrev(cur);if(!pm||KP(cur).length)return;S.kids.m[cur]=KP(pm).map(r=>({...r,id:uid()}));markS();rKids();toast(`${ymL(pm)} 기록을 불러왔습니다. 바뀐 금액만 고치세요.`);return}
   if(!guard())return;
   if(a==='add-in'){const c=b.dataset.c;M(cur).snap.push({id:uid(),n:'새 계좌',c,a:0});markM(cur);render();const ins=$$('#a-body tr.item').filter(x=>x.querySelector('select').value===c);ins.at(-1)?.querySelector('input[data-f="n"]').select();return}
   if(a==='add-acct'){M(cur).snap.push({id:uid(),n:'새 항목',c:'현금(CMA)',a:0});markM(cur);render();const ins=$$('#a-body input[data-f="n"]');ins.at(-1)?.select();return}
@@ -677,6 +715,8 @@ document.addEventListener('change',e=>{
   if(t.id==='t-t')return catOpts();
   if(t.id==='l-f')return rLedger();
   if(t.closest('#txf,#lnf,.payf,#pnf,.ppayf,#tokf,#gf'))return;
+  if(t.dataset.kf){if(!guardS())return render();const r=KM(cur).find(x=>x.id===t.closest('[data-kid]').dataset.kid);if(!r)return;const f=t.dataset.kf;
+    if(f==='w'){const w=Math.round(num(t.value));r.w=w;r.a=Math.round(w/10000);t.value=w.toLocaleString();const wm=t.parentNode.querySelector('.wm');if(wm)wm.textContent='= '+fm(r.a)+'원'}else r[f]=t.value.trim();markS();kSum();return}
   if(t.dataset.pf){if(!guardS())return render();const p=S.pensions.find(x=>x.id===t.closest('[data-pid]').dataset.pid);if(!p)return;const k=t.dataset.pf;p[k]=(k==='v'||k==='e')?num(t.value):t.value.trim();if(k==='v'&&!p.vd){p.vd=TODAY}markS();rDash();rLoansLater();return}
   if(t.dataset.lf){if(!guardS())return render();const l=S.loans.find(x=>x.id===t.closest('[data-lid]').dataset.lid);if(!l)return;const k=t.dataset.lf;l[k]=k==='p'?num(t.value):t.value.trim();if(k==='p')t.value=num(t.value).toLocaleString();markS();rDash();rLoansLater();return}
   if(!((t.dataset.b||t.dataset.th)?guardS():guard())){render();return}
