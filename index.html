@@ -187,6 +187,9 @@ button:disabled{opacity:.45;cursor:default}
       </div>
       <div class="box"><div class="ct">금융자산 추이 <span class="mute small">최근 12개월, 부동산 제외, 단위 원</span></div><div class="fig"><svg id="nw" role="img" aria-label="금융자산 추이 그래프. 월별 점을 누르면 그달 자산이 보입니다"></svg><div id="nw-tip" class="nw-tip" hidden></div></div></div>
     </div>
+    <div class="box"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:10px"><h2 style="margin:0">자산 구성</h2><span class="small mute" id="alloc-s"></span></div>
+      <div class="agrid"><div class="apie"><svg id="pie" viewBox="0 0 340 250" role="img" aria-label="금융자산 구성 원형 그래프"></svg><ul class="aleg" id="aleg"></ul></div><div class="asum"><h3 style="margin:0 0 8px;font-size:16px">현황 요약</h3><ul id="asum"></ul></div></div>
+      <div id="alloc"></div></div>
     <div class="box">
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:8px"><h2 style="margin:0">기준 월과 자산 비교</h2><span class="small mute" id="cmp-l"></span></div>
       <table class="stack"><thead><tr><th>분류</th><th class="r" id="cmp-h1">기준 월</th><th class="r" id="cmp-h2">이번 달</th><th class="r">증감</th><th class="r">증감률</th></tr></thead><tbody id="cmp"></tbody></table>
@@ -197,9 +200,6 @@ button:disabled{opacity:.45;cursor:default}
       <div class="stats" id="stats" style="margin-top:12px"></div>
       <div class="fig" style="min-height:200px"><svg id="fl" role="img" aria-label="최근 6개월 수입과 지출"></svg></div>
     </div>
-    <div class="box"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:10px"><h2 style="margin:0">자산 구성</h2><span class="small mute" id="alloc-s"></span></div>
-      <div class="agrid"><div class="apie"><svg id="pie" viewBox="0 0 340 250" role="img" aria-label="금융자산 구성 원형 그래프"></svg><ul class="aleg" id="aleg"></ul></div><div class="asum"><h3 style="margin:0 0 8px;font-size:16px">현황 요약</h3><ul id="asum"></ul></div></div>
-      <div id="alloc"></div></div>
     <div class="box"><h2>이번 달 주의할 점</h2><ul class="al" id="alerts"></ul><p class="small mute" id="th-note" style="margin:10px 0 0"></p></div>
     <div class="two">
       <div class="box"><h2>예산 대비 지출</h2><div id="bud"></div></div>
