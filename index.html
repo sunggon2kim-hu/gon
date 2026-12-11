@@ -156,7 +156,7 @@ button:disabled{opacity:.45;cursor:default}
 .hd{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:12px}.hd .btns{display:flex;gap:8px;flex-wrap:wrap}
 #a-table td input,#a-table td select{min-width:6em}
 h1 .ttl{all:unset;cursor:pointer;font:inherit;color:inherit;border-radius:8px}h1 .ttl:hover{opacity:.75}h1 .ttl:focus-visible{outline:3px solid var(--accent,#2b6cb0);outline-offset:3px}
-#a-table tr.grp td{background:var(--card);border-bottom:0;padding-top:10px;padding-bottom:10px}#a-table tr.grp b{font-size:16px}#a-table tr.grp button{min-height:36px;padding:0 12px;font-size:14px}
+#a-table tr.grp td{background:var(--card);border-bottom:0;padding-top:10px;padding-bottom:10px}#a-table tr.grp b{font-size:16px}#a-table tr.grp.empty{opacity:.6}#a-table tr.grp button{min-height:36px;padding:0 12px;font-size:14px}
 #a-table tr.item td:first-child{padding-left:22px;position:relative}#a-table tr.item td:first-child::after{content:"└";position:absolute;left:6px;top:50%;transform:translateY(-55%);color:var(--mute)}
 @media(max-width:600px){#a-table tr.grp{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;border-radius:10px;margin-top:10px;background:var(--card);padding:8px}#a-table tr.grp td{padding:0 6px;background:none}#a-table tr.grp td::before{display:none}#a-table tr.item td:first-child::after{display:none}#a-table tr.item td:first-child{padding-left:0;padding-inline-start:6.5em}}.tot{display:flex;flex-wrap:wrap;gap:8px 28px;padding:14px 0;font-size:17px}.tot b{font-size:20px}
 .up{color:var(--up)}.dn{color:var(--dn)}
@@ -298,7 +298,7 @@ const OWNER='sunggon2kim-hu',REPO='gon',FILE='data.enc';
 const API=`https://api.github.com/repos/${OWNER}/${REPO}/contents/${FILE}`;
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ACATS=['현금·예금','국내주식','해외주식','가상화폐','연금','부동산','기타자산','부채'];
+const ACATS=['해외주식','국내주식','연금','현금(CMA)','가상화폐','기타자산','부동산','부채'],CMAP={'현금·예금':'현금(CMA)','가상자산':'가상화폐'};
 const ECATS=['식비','주거·관리비','교통·차량','통신','교육','보험','금융비용','쇼핑','여가·여행','경조사·선물','의료·건강','기타'];
 const ICATS=['급여','상여','부수입','기타수입'];
 const DEF_B={};
@@ -342,7 +342,7 @@ async function putFile(doc,msg){const body={message:msg,content:toB64(enc.encode
 async function writeAll(msg){const doc={v:1,salt:toB64(salt),...await seal({months:S.months,budget:S.budget,th:S.th,loans:S.loans,pensions:S.pensions,tok:tok||undefined})};
   try{await putFile(doc,msg)}catch(e){if(e.status!==409&&e.status!==422)throw e;const r=await getFile();sha=r?r.sha:null;await putFile(doc,msg)}}
 function norm(x){const n=blank();Object.assign(n.budget,x.budget||{});Object.assign(n.th,x.th||{});n.loans=(x.loans||[]).map(l=>({...l,pay:(l.pay||[]).map(p=>({...p}))}));n.pensions=(x.pensions||[]).map(l=>({...l,pay:(l.pay||[]).map(p=>({...p}))}));
-  for(const [ym,m] of Object.entries(x.months||{}))if(/^\d{4}-\d{2}$/.test(ym))n.months[ym]={snap:(m.snap||[]).map(r=>({...r})),tx:(m.tx||[]).map(r=>({...r})),note:{sum:'',warn:'',todo:'',...(m.note||{})},closed:m.closed||null};return n}
+  for(const [ym,m] of Object.entries(x.months||{}))if(/^\d{4}-\d{2}$/.test(ym))n.months[ym]={snap:(m.snap||[]).map(r=>({...r,c:CMAP[r.c]||r.c})),tx:(m.tx||[]).map(r=>({...r})),note:{sum:'',warn:'',todo:'',...(m.note||{})},closed:m.closed||null};return n}
 async function loadTok(){tok='';try{const t=localStorage.getItem('an_tok');if(t)tok=(await unseal(JSON.parse(t))).t||''}catch(e){tok=''}}
 async function saveTok(t){tok=t;try{localStorage.setItem('an_tok',JSON.stringify(await seal({t})))}catch(e){}}
 async function keepTab(){try{sessionStorage.setItem('an_skey',toB64(new Uint8Array(await crypto.subtle.exportKey('raw',key))))}catch(e){}}
@@ -486,7 +486,7 @@ function alerts(){
   const over=ECATS.filter(c=>S.budget[c]&&(f.by[c]||0)>S.budget[c]);if(over.length)L.push(['주의',`예산을 넘은 분류: ${over.map(c=>`${c} ${Math.round(f.by[c]/S.budget[c]*100)}%`).join(', ')}`]);
   if(f.i>0&&f.rate<th.save/100)L.push(['주의',`저축률이 ${pc(f.rate)}로 기준 ${th.save}%보다 낮습니다.`]);
   let so=0,sn=0;for(let k=1;k<=3;k++){const x=flow(addM(cur,-k));if(x.n){so+=x.o;sn++}}
-  if(t.has&&sn){const need=so/sn*th.emer/10000,cash=t.by['현금·예금']||0;if(cash<need)L.push(['주의',`현금·예금 ${fm(cash)}원이 ${th.emer}개월치 생활비(약 ${fm(need)}원)보다 적습니다.`])}
+  if(t.has&&sn){const need=so/sn*th.emer/10000,cash=t.by['현금(CMA)']||0;if(cash<need)L.push(['주의',`현금(CMA) ${fm(cash)}원이 ${th.emer}개월치 생활비(약 ${fm(need)}원)보다 적습니다.`])}
   const st=(t.by['국내주식']||0)+(t.by['해외주식']||0),fa=t.a-(t.by['부동산']||0);
   if(fa>0&&st/fa>th.stock/100)L.push(['주의',`금융자산 중 주식 비중이 ${pc(st/fa)}입니다. 시장이 흔들리면 순자산 변동이 커집니다.`]);
   if(t.a>0&&t.d/t.a>th.debt/100)L.push(['주의',`부채비율(부채÷총자산)이 ${pc(t.d/t.a)}로 기준 ${th.debt}%를 넘었습니다.`]);
@@ -535,12 +535,12 @@ function rAssets(){rYmp();
   $('#a-dh').textContent=bLab()+' 대비';const pp=peek(addM(cur,-1))?.snap||[];
   $('#a-copy').hidden=lk||!(rows.length===0&&pp.length>0);$('#a-add').hidden=lk;$('#a-ln').hidden=lk||!S.loans.length;$('#a-pn').hidden=lk||!S.pensions.some(p=>num(p.v));
   const tr=r=>`<tr class="item" data-id="${esc(r.id)}"><td><input data-f="n"${ds} value="${esc(r.n)}" aria-label="계좌·항목 이름"></td><td><select data-f="c"${ds} aria-label="분류">${ACATS.map(c=>`<option${c===r.c?' selected':''}>${c}</option>`).join('')}</select></td><td><input data-f="a"${ds} class="num" style="text-align:right" inputmode="numeric" value="${num(r.a).toLocaleString()}" aria-label="금액 만원"></td><td class="num r dl">${delta(r,pm)}</td><td><button data-act="del-acct"${ds} aria-label="삭제">삭제</button></td></tr>`;
-  const cats=[...ACATS,...new Set(rows.map(r=>r.c).filter(c=>!ACATS.includes(c)))].filter(c=>rows.some(r=>r.c===c));
-  $('#a-body').innerHTML=rows.length?cats.map(c=>{const it=rows.filter(r=>r.c===c);return `<tr class="grp" data-g="${esc(c)}"><td colspan="2"><b>${esc(c)}</b> <span class="small mute">${c==='부동산'?'별도 관리 · 금융자산 제외 · ':''}계좌 ${it.length}개</span></td><td class="num r"><b class="gs"></b></td><td class="num r gd"></td><td>${lk?'':`<button data-act="add-in" data-c="${esc(c)}" aria-label="${esc(c)}에 계좌 추가">+ 계좌</button>`}</td></tr>`+it.map(tr).join('')}).join(''):`<tr><td colspan="5" class="mute" style="padding:18px 8px">이번 달 기록이 없습니다. ${pp.length?'‘지난달 기록 불러오기’로 시작해 금액만 고치세요.':'‘계좌·항목 추가’로 시작하세요.'}</td></tr>`;
+  const cats=[...ACATS,...new Set(rows.map(r=>r.c).filter(c=>!ACATS.includes(c)))];
+  $('#a-body').innerHTML=(rows.length?'':`<tr><td colspan="5" class="mute" style="padding:18px 8px">이번 달 기록이 없습니다. ${pp.length?'‘지난달 기록 불러오기’로 시작해 금액만 고치세요.':'아래 분류에서 ‘+ 계좌’를 눌러 시작하세요.'}</td></tr>`)+cats.map(c=>{const it=rows.filter(r=>r.c===c);return `<tr class="grp${it.length?'':' empty'}" data-g="${esc(c)}"><td colspan="2"><b>${esc(c)}</b> <span class="small mute">${c==='부동산'?'별도 관리 · 금융자산 제외 · ':''}계좌 ${it.length}개</span></td><td class="num r"><b class="gs"></b></td><td class="num r gd"></td><td>${lk?'':`<button data-act="add-in" data-c="${esc(c)}" aria-label="${esc(c)}에 계좌 추가">+ 계좌</button>`}</td></tr>`+it.map(tr).join('')}).join('');
   rGrp();
   rTot();
 }
-function rGrp(){const t=tot(cur),bm=bYm(),b=bm?tot(bm):null;for(const g of $$('#a-body tr.grp')){const c=g.dataset.g,v=t.by[c]||0;g.querySelector('.gs').textContent=fm(v);g.querySelector('.gd').innerHTML=b&&b.has?arrow(v-(b.by[c]||0),fm):''}}
+function rGrp(){const t=tot(cur),bm=bYm(),b=bm?tot(bm):null;for(const g of $$('#a-body tr.grp')){const c=g.dataset.g,v=t.by[c]||0,bv=b&&b.has?(b.by[c]||0):0;g.querySelector('.gs').textContent=v||bv?fm(v):'–';g.querySelector('.gd').innerHTML=!v&&!bv?'':b&&b.has?arrow(v-(b.by[c]||0),fm):''}}
 function rTot(){const t=tot(cur);$('#a-tot').innerHTML=`<span>금융자산 <b class="num">${fm(t.fa)}</b></span><span class="mute">부동산 <b class="num">${fm(t.re)}</b></span><span class="mute">부채 <b class="num">${fm(t.d)}</b></span><span class="mute">전체 순자산 <b class="num">${fm(t.n)}</b></span>`}
 function rLoans(){
   const L=S.loans,tp=L.reduce((a,l)=>a+num(l.p),0),pd=L.reduce((a,l)=>a+lPaid(l),0);
@@ -660,7 +660,7 @@ document.addEventListener('click',e=>{
     const [it]=l.pay.splice(i,1);markS();render();toast(`${it.d} 상환 기록 삭제됨`,()=>{l.pay.splice(i,0,it);markS();render()});return}
   if(!guard())return;
   if(a==='add-in'){const c=b.dataset.c;M(cur).snap.push({id:uid(),n:'새 계좌',c,a:0});markM(cur);render();const ins=$$('#a-body tr.item').filter(x=>x.querySelector('select').value===c);ins.at(-1)?.querySelector('input[data-f="n"]').select();return}
-  if(a==='add-acct'){M(cur).snap.push({id:uid(),n:'새 항목',c:'현금·예금',a:0});markM(cur);render();const ins=$$('#a-body input[data-f="n"]');ins.at(-1)?.select();return}
+  if(a==='add-acct'){M(cur).snap.push({id:uid(),n:'새 항목',c:'현금(CMA)',a:0});markM(cur);render();const ins=$$('#a-body input[data-f="n"]');ins.at(-1)?.select();return}
   if(a==='copy-prev'){const p=peek(addM(cur,-1));if(!p)return;M(cur).snap=p.snap.map(r=>({...r,id:uid()}));markM(cur);render();toast('지난달 기록을 불러왔습니다. 바뀐 금액만 고치세요.');return}
   if(a==='pn-sync'){const sn=M(cur).snap;for(const p of S.pensions){const v=num(p.v);if(!v)continue;const a=Math.round(v/10000),r=sn.find(x=>x.c==='연금'&&x.n===p.n);if(r)r.a=a;else sn.push({id:uid(),n:p.n,c:'연금',a})}markM(cur);render();toast('연금 평가금액을 연금 분류 항목에 반영했습니다.');return}
   if(a==='ln-sync'){const end=cur+'-31',sn=M(cur).snap;for(const l of S.loans){const v=Math.round(Math.max(lRem(l,end),0)/10000),r=sn.find(x=>x.c==='부채'&&x.n===l.n);if(r)r.a=v;else sn.push({id:uid(),n:l.n,c:'부채',a:v})}markM(cur);render();toast(`${ymL(cur)} 말 기준 대출 남은 금액을 부채 항목에 반영했습니다.`);return}
