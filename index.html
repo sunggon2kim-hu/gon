@@ -125,6 +125,7 @@ button:disabled{opacity:.45;cursor:default}
 .xsum{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.xsum>div{background:var(--card);border-radius:14px;padding:12px 14px;display:grid;gap:2px}.xsum b{font-size:20px}.xsum .hi{background:#ffd84a;color:#101418}.xsum .hi .small{color:#3a3000}
 .xsum .fx{box-shadow:inset 4px 0 var(--c1)}.xsum .cd{box-shadow:inset 4px 0 var(--c2)}
 .xgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}.xcol{display:grid;gap:12px;border-top:5px solid var(--xc)}
+.xstack{grid-template-columns:minmax(0,1fr)!important}.xstack>.xcol:nth-child(2){order:-1}.xstack .cmon{max-width:760px}
 .xh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.xh h3{margin:0;font-size:17px;display:flex;align-items:center;gap:8px}.xh h3 i{width:12px;height:12px;border-radius:4px;background:var(--xc)}.xh b{font-size:20px}
 .spbtn{border-color:#e0a800!important;background:#fff6cf!important;color:#5a4500!important;font-weight:700}
 .sptg{display:flex;gap:6px}.sptg button{flex:0 0 auto;border-radius:999px;padding:6px 16px;font-weight:700}.sptg button.on[data-spt="in"]{background:var(--c3);border-color:var(--c3);color:#fff}.sptg button.on[data-spt="out"]{background:var(--c8);border-color:var(--c8);color:#fff}
@@ -318,7 +319,7 @@ h1 .ttl{all:unset;cursor:pointer;font:inherit;color:inherit;border-radius:8px}h1
     <p class="small mute" id="l-sp" hidden style="margin:0"></p>
     <div class="xsum" id="l-sum"></div>
     <p id="l-lock" class="mute" hidden style="margin:0">이 달은 최종저장된 달입니다. 내역을 고치려면 아래의 ‘수정’을 눌러 주세요.</p>
-    <div class="xgrid">
+    <div class="xgrid xstack">
       <div class="box xcol" style="--xc:var(--c1)">
         <div class="xh"><h3><i></i>고정통장지출</h3><b class="num" id="fx-tot"></b></div>
         <p class="small mute" style="margin:0">관리비·보험·통신·학원비·대출이자처럼 통장에서 매달 자동으로 빠져나가는 돈</p>
