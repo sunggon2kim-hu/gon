@@ -216,7 +216,7 @@ h1 .ttl{all:unset;cursor:pointer;font:inherit;color:inherit;border-radius:8px}h1
       <div class="ymp-lg"><span>● 기록 있음</span><span>✓ 마감됨</span><span>빈칸: 아직 기록 없음</span></div>
     </div>
     <div class="hd"><h2 style="margin:0"><span id="a-month"></span> 자산 기록</h2>
-      <div class="btns"><label class="cmpl" style="margin:0">비교 기준 <select id="bsel2" aria-label="비교 기준 월" style="background:var(--bg);color:var(--ink);border-color:var(--line)"></select></label><button id="a-copy" data-act="copy-prev">지난달 기록 불러오기</button><button id="a-ln" data-act="ln-sync">대출 잔액 반영</button><button id="a-pn" data-act="pn-sync">연금 평가액 반영</button><button class="pri" id="a-add" data-act="add-acct">계좌·항목 추가</button></div></div>
+      <div class="btns"><label class="cmpl" style="margin:0">비교 기준 <select id="bsel2" aria-label="비교 기준 월" style="background:var(--bg);color:var(--ink);border-color:var(--line)"></select></label><button id="a-copy" data-act="copy-prev">전월 데이터 복사</button><button id="a-pn" data-act="pn-sync">연금 평가액 반영</button><button class="pri" id="a-add" data-act="add-acct">계좌·항목 추가</button></div></div>
     <table class="stack" id="a-table"><thead><tr><th>분류 / 계좌·항목</th><th>분류 변경</th><th class="r">금액 <span class="small mute">(원으로 입력 → 만원 저장)</span></th><th class="r" id="a-dh">비교 기준 대비</th><th></th></tr></thead><tbody id="a-body"></tbody></table>
     <div class="tot" id="a-tot"></div>
     <p class="small mute">매달 말일 기준 잔액을 만원 단위로 적어 주세요. 부채는 양수로 적으면 순자산에서 빠집니다. ‘대출 잔액 반영’을 누르면 대출 현황의 남은 금액이 같은 이름의 부채 항목에 들어갑니다. 증감은 위에서 고른 비교 기준 월의 같은 이름·분류 항목과 비교합니다.</p>
@@ -339,12 +339,14 @@ h1 .ttl{all:unset;cursor:pointer;font:inherit;color:inherit;border-radius:8px}h1
 </main>
 
 <style>
-.sbar{position:fixed;left:0;right:0;bottom:0;background:var(--ink);color:var(--bg);padding:10px max(5vw,16px);display:flex;gap:12px;align-items:center;justify-content:center;z-index:8}.sbar button{background:var(--yel);color:#101418;border-color:var(--yel);font-weight:700}
+.sbar{position:fixed;left:0;right:0;bottom:0;background:var(--ink);color:var(--bg);padding:10px max(5vw,16px);display:flex;gap:12px;align-items:center;justify-content:center;z-index:8}.sbar .sb-b{display:flex;gap:8px}.sbar button{background:transparent;color:var(--bg);border:1.5px solid color-mix(in srgb,var(--bg) 55%,transparent);font-weight:700;padding:8px 16px}
+.sbar button.fin{background:var(--yel);color:#101418;border-color:var(--yel)}.sbar #sb-st{font-size:14px}.sbar #sb-st .w{color:var(--yel);font-weight:700}.sbar #sb-st .ok{color:#7ee2a8;font-weight:700}
+body.hasbar{padding-bottom:64px}@media(max-width:600px){.sbar{flex-wrap:wrap;gap:6px 10px;padding-block:8px}.sbar button{padding:7px 12px}}
 .dlg{position:fixed;inset:0;background:#0008;display:grid;place-items:center;padding:16px;z-index:10}.dlg>div{background:var(--bg);border-radius:18px;padding:22px;max-width:440px;width:100%;display:grid;gap:12px}.dlg ul{margin:0;padding-left:18px}.dlg .w{color:var(--up)}.dlg .bt{display:flex;gap:8px;justify-content:flex-end}
 .toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 12px 10px 16px;border-radius:12px;display:flex;gap:12px;align-items:center;max-width:calc(100vw - 32px);z-index:9}.toast button{min-height:36px;background:transparent;color:var(--bg);border-color:#ffffff55}
 </style>
-<div class="sbar" id="sbar" hidden><span>저장하지 않은 변경이 있어요</span><button data-act="save">지금 저장</button></div>
-<div class="dlg" id="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dlg-t"><div><h2 id="dlg-t" style="margin:0"></h2><ul id="dlg-s"></ul><p class="small mute" style="margin:0">마감하면 이 달의 자산 기록, 가계부, 메모가 잠깁니다. 나중에 고칠 일이 생기면 ‘수정’을 눌러 다시 열 수 있어요.</p><div class="bt"><button data-act="close-no">취소</button><button class="pri" data-act="close-ok">마감하기</button></div></div></div>
+<div class="sbar" id="sbar" hidden><span id="sb-st"></span><div class="sb-b"><button id="sb-save" data-act="save">임시저장</button><button id="sb-fin" class="fin" data-act="close">최종저장</button></div></div>
+<div class="dlg" id="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dlg-t"><div><h2 id="dlg-t" style="margin:0"></h2><ul id="dlg-s"></ul><p class="small mute" style="margin:0">최종저장하면 이 달의 자산 기록, 가계부, 메모가 저장되고 잠깁니다. 고칠 일이 생기면 ‘수정’을 눌러 다시 열고, 고친 뒤 다시 최종저장하세요.</p><div class="bt"><button data-act="close-no">취소</button><button class="pri" data-act="close-ok">최종저장하기</button></div></div></div>
 <div class="toast" id="toast" hidden><span id="toast-t"></span><button data-act="undo" id="toast-u">되돌리기</button></div>
 
 <script>
@@ -416,7 +418,7 @@ async function loadTok(){tok='';try{const t=localStorage.getItem('an_tok');if(t)
 async function saveTok(t){tok=t;try{localStorage.setItem('an_tok',JSON.stringify(await seal({t})))}catch(e){}}
 async function keepTab(){try{sessionStorage.setItem('an_skey',toB64(new Uint8Array(await crypto.subtle.exportKey('raw',key))))}catch(e){}}
 async function remember(){try{localStorage.setItem('an_key',toB64(new Uint8Array(await crypto.subtle.exportKey('raw',key))))}catch(e){}}
-async function enter(doc){const x=await unseal(doc);S=norm(x);syncBase=snapBase(S);const hasA=ym=>(S.months[ym]?.snap||[]).some(r=>num(r.a));if(!hasA(cur)){const last=Object.keys(S.months).filter(hasA).sort().pop();if(last){cur=last;try{localStorage.setItem("an_cur",cur)}catch(e){}}}await loadTok();if(!tok&&x.tok)await saveTok(x.tok);mode='gh';$('#gate').hidden=true;render();route()}
+async function enter(doc){const x=await unseal(doc);S=norm(x);syncBase=snapBase(S);const hasA=ym=>(S.months[ym]?.snap||[]).some(r=>num(r.a));if(!hasA(cur)){const last=Object.keys(S.months).filter(hasA).sort().pop();if(last){cur=last;try{localStorage.setItem("an_cur",cur)}catch(e){}}}await loadTok();if(!tok&&x.tok)await saveTok(x.tok);mode='gh';const rd=await restoreDraft();$('#gate').hidden=true;render();route();if(rd){toast('저장되지 않았던 변경을 되살렸어요. 임시저장할게요.');if(tok)saveAll(true)}}
 
 let setup=false;
 const gMsg=(t,err)=>{const m=$('#g-msg');m.textContent=t||'';m.className=err?'small err':'small'};
@@ -455,8 +457,8 @@ let saving=false,again=false;
 function put(){if(mode!=='gh')return;if(!tok){dirty.add('tok');rBar();$('#banner').hidden=false;return}clearTimeout(put.h);put.h=setTimeout(flush,300)}
 async function flush(){
   if(saving){again=true;return}saving=true;setStat('저장 중…');
-  try{await writeAll('기록 저장 '+stamp());dirty.delete('retry');dirty.delete('tok');rBar();lastSync=Date.now()}
-  catch(e){dirty.add('retry');rBar();setStat(e.status===401||e.status===403?'저장 실패 — 토큰을 확인해 주세요':'저장 실패 — 다시 저장을 눌러 주세요');toast('저장하지 못했어요. 인터넷 연결이나 토큰을 확인한 뒤 다시 저장해 주세요.')}
+  try{await writeAll('기록 저장 '+stamp());dirty.delete('retry');dirty.delete('tok');lastSaved=stamp().slice(11);if(!dirty.size)try{localStorage.removeItem('an_draft')}catch(e){}rBar();lastSync=Date.now()}
+  catch(e){dirty.add('retry');rBar();saveDraft();setStat(e.status===401||e.status===403?'저장 실패 — 토큰을 확인해 주세요':'저장 실패 — 이 기기에 보관 중');toast('저장하지 못했어요. 인터넷 연결이나 토큰을 확인한 뒤 다시 저장해 주세요.')}
   saving=false;if(again){again=false;flush()}
 }
 let lastSync=Date.now();
@@ -469,11 +471,18 @@ window.addEventListener('focus',syncRemote);document.addEventListener('visibilit
 const setStat=t=>{$('#stat').textContent=t};
 const statOK=()=>setStat(mode!=='gh'?'잠김':dirty.size?'저장하지 않은 변경 있음':!tok?'읽기 전용 — 토큰 필요':'저장됨 · 모든 기기 동기화');
 const saveM=()=>put(),saveSet=()=>put();
-const markM=()=>{dirty.add('d');rBar()},markS=markM;
-function saveAll(){if(!dirty.size)return;if(!tok){$('#banner').hidden=false;$('#banner').classList.add('flash');setTimeout(()=>$('#banner').classList.remove('flash'),1600);toast('저장하려면 먼저 GitHub 토큰을 등록해 주세요.');return}dirty.clear();rBar();put()}
+const prevData=ym=>Object.keys(S.months).filter(m=>m<ym&&(S.months[m].snap||[]).some(r=>num(r.a))).sort().pop()||null;
+let lastSaved=null;
+/* every change: keep an encrypted copy on this device right away, and temp-save to GitHub a few seconds later */
+const markM=()=>{dirty.add('d');rBar();clearTimeout(markM.d);markM.d=setTimeout(saveDraft,400);clearTimeout(markM.h);markM.h=setTimeout(()=>{if(dirty.size&&tok&&!saving)saveAll(true)},4000)},markS=markM;
+async function saveDraft(){if(mode!=='gh'||!key||!dirty.size)return;try{localStorage.setItem('an_draft',JSON.stringify(await seal({at:Date.now(),base:syncBase,S:{months:S.months,budget:S.budget,th:S.th,loans:S.loans,pensions:S.pensions,kids:S.kids,estate:S.estate}})))}catch(e){}}
+async function restoreDraft(){let raw;try{raw=localStorage.getItem('an_draft')}catch(e){}if(!raw)return false;
+  try{const d=await unseal(JSON.parse(raw));if(!d||!d.base||!d.S)throw 0;const m=mergeS(norm(d.S),S,d.base),same=JSON.stringify(m.S)===JSON.stringify(S);if(same){localStorage.removeItem('an_draft');return false}
+    S=norm(m.S);dirty.add('d');return true}catch(e){try{localStorage.removeItem('an_draft')}catch(err){}return false}}
+function saveAll(auto){if(!dirty.size){if(auto!==true)toast('이미 저장되어 있어요.');return}if(!tok){$('#banner').hidden=false;$('#banner').classList.add('flash');setTimeout(()=>$('#banner').classList.remove('flash'),1600);toast('저장하려면 먼저 GitHub 토큰을 등록해 주세요.');return}dirty.clear();rBar();put()}
 const stamp=()=>{const d=new Date();return `${TODAY} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
 function guardS(){return mode==='gh'}
-function guard(ym=cur){if(!guardS())return false;if(peek(ym)?.closed){toast(`${ymL(ym)}은 마감된 달입니다. ‘수정’을 누르면 고칠 수 있어요.`);return false}return true}
+function guard(ym=cur){if(!guardS())return false;if(peek(ym)?.closed){toast(`${ymL(ym)}은 최종저장된 달입니다. ‘수정’을 누르면 고칠 수 있어요.`);return false}return true}
 
 $('#tokf').addEventListener('submit',async e=>{e.preventDefault();const t=$('#tok-in').value.trim();if(!t)return;
   if(!/^(github_pat_|ghp_)/.test(t)){toast('github_pat_로 시작하는 토큰 글자 전체를 붙여 넣어 주세요.');return}
@@ -523,8 +532,10 @@ function rCmp(){
 function rBar(){
   const c=peek(cur)?.closed,ms=$('#mstate');ms.className=c?'lk':'';
   ms.innerHTML=c?`<span class="ck">✓</span>${ymL(cur)} 마감됨 <span class="small mute num">(${esc(c)})</span>`:`${ymL(cur)} 작성 중`;
-  const b=$('#b-close');b.textContent=c?'수정':'월마감';b.dataset.act=c?'reopen':'close';b.className=c?'':'pri';
-  $('#b-save').disabled=!dirty.size;$('#sbar').hidden=!dirty.size;statOK();
+  const b=$('#b-close');b.textContent=c?'수정':'최종저장';b.dataset.act=c?'reopen':'close';b.className=c?'':'pri';$('#b-save').textContent='임시저장';
+  $('#b-save').disabled=!dirty.size;const on=mode==='gh';$('#sbar').hidden=!on;document.body.classList.toggle('hasbar',on);
+  const fin=$('#sb-fin');fin.textContent=c?'수정':'최종저장';fin.dataset.act=c?'reopen':'close';$('#sb-save').hidden=!!c;
+  $('#sb-st').innerHTML=c?`<span class="ok">✓ ${ymL(cur)} 최종 저장됨</span> <span style="opacity:.7">(${esc(c)}) · 고치려면 ‘수정’</span>`:dirty.has('retry')?'<span class="w">저장 실패</span> · 이 기기에 보관 중이에요. ‘임시저장’을 다시 눌러 주세요':dirty.size?'<span class="w">수정 중</span> · 잠시 후 자동으로 임시저장돼요':`${ymL(cur)} 작성 중 · ${lastSaved?'임시저장됨 '+lastSaved:'변경 없음'}`;statOK();
 }
 function rDash(){
   const t=tot(cur),bm=bYm(),p=bm?tot(bm):{has:false},y0=Object.keys(S.months).filter(m=>m.slice(0,4)===cur.slice(0,4)&&m<cur&&tot(m).has).sort()[0],y=y0?tot(y0):{has:false};
@@ -751,11 +762,11 @@ function rYmp(){
 function rAssets(){rYmp();
   const bm=bYm(),rows=peek(cur)?.snap||[],pm=(bm&&peek(bm)?.snap)||[],lk=!!peek(cur)?.closed,ds=lk?' disabled':'';
   $('#a-dh').textContent=bLab()+' 대비';const pp=peek(addM(cur,-1))?.snap||[];
-  $('#a-copy').hidden=lk||!(rows.length===0&&pp.length>0);$('#a-add').hidden=lk;$('#a-ln').hidden=lk||!S.loans.length;$('#a-pn').hidden=lk||!S.pensions.some(p=>num(p.v));
+  $('#a-copy').hidden=lk||!prevData(cur);$('#a-copy').title=prevData(cur)?ymL(prevData(cur))+' 기록을 이번 달로 복사':'';$('#a-add').hidden=lk;$('#a-pn').hidden=lk||!S.pensions.some(p=>num(p.v));
   const won=r=>{const a=num(r.a);return r.w!=null&&Math.round(num(r.w)/10000)===a?num(r.w):a*10000};
   const tr=r=>`<tr class="item" style="--gc:var(${CCOL[r.c]||'--slate'})" data-id="${esc(r.id)}"><td><input data-f="n"${ds} value="${esc(r.n)}" aria-label="계좌·항목 이름"></td><td><select data-f="c"${ds} aria-label="분류">${ACATS.map(c=>`<option${c===r.c?' selected':''}>${c}</option>`).join('')}</select></td><td><input data-f="a"${ds} class="num" style="text-align:right" inputmode="numeric" value="${won(r).toLocaleString()}" aria-label="금액 원 단위" placeholder="원"><div class="small mute num r wm">= ${fm(num(r.a))}원</div></td><td class="num r dl">${delta(r,pm)}</td><td><button data-act="del-acct"${ds} aria-label="삭제">삭제</button></td></tr>`;
   const cats=[...ACATS,...new Set(rows.map(r=>r.c).filter(c=>!ACATS.includes(c)))];
-  $('#a-body').innerHTML=(rows.length?'':`<tr><td colspan="5" class="mute" style="padding:18px 8px">이번 달 기록이 없습니다. ${pp.length?'‘지난달 기록 불러오기’로 시작해 금액만 고치세요.':'아래 분류에서 ‘+ 계좌’를 눌러 시작하세요.'}</td></tr>`)+cats.map(c=>{const it=rows.filter(r=>r.c===c);return `<tr class="grp${it.length?'':' empty'}" style="--gc:var(${CCOL[c]||'--slate'})" data-g="${esc(c)}"><td colspan="2"><span class="gdot" aria-hidden="true"></span><b>${esc(c)}</b> <span class="small mute">${c==='부동산'?'별도 관리 · 금융자산 제외 · ':''}계좌 ${it.length}개</span></td><td class="num r"><b class="gs"></b></td><td class="num r gd"></td><td>${lk?'':`<button data-act="add-in" data-c="${esc(c)}" aria-label="${esc(c)}에 계좌 추가">+ 계좌</button>`}</td></tr>`+it.map(tr).join('')}).join('');
+  $('#a-body').innerHTML=(rows.length?'':`<tr><td colspan="5" class="mute" style="padding:18px 8px">이번 달 기록이 없습니다. ${pp.length?'‘전월 데이터 복사’로 시작해 금액만 고치세요.':'아래 분류에서 ‘+ 계좌’를 눌러 시작하세요.'}</td></tr>`)+cats.map(c=>{const it=rows.filter(r=>r.c===c);return `<tr class="grp${it.length?'':' empty'}" style="--gc:var(${CCOL[c]||'--slate'})" data-g="${esc(c)}"><td colspan="2"><span class="gdot" aria-hidden="true"></span><b>${esc(c)}</b> <span class="small mute">${c==='부동산'?'별도 관리 · 금융자산 제외 · ':''}계좌 ${it.length}개</span></td><td class="num r"><b class="gs"></b></td><td class="num r gd"></td><td>${lk?'':`<button data-act="add-in" data-c="${esc(c)}" aria-label="${esc(c)}에 계좌 추가">+ 계좌</button>`}</td></tr>`+it.map(tr).join('')}).join('');
   rGrp();
   rTot();
 }
@@ -904,12 +915,12 @@ document.addEventListener('click',e=>{
   if(a==='backup'){navigator.clipboard.writeText(JSON.stringify({months:S.months,budget:S.budget,th:S.th,loans:S.loans,pensions:S.pensions,kids:S.kids,estate:S.estate})).then(()=>toast('전체 데이터를 복사했습니다. 메모장 등에 붙여 넣어 보관하세요.'),()=>toast('복사가 막혔습니다. 브라우저 권한을 확인해 주세요.'));return}
   if(a==='save'){if(guardS())saveAll();return}
   if(a==='close'){if(!guardS())return;const m=peek(cur),t=tot(cur),f=flow(cur),n=m?.note||{},hasN=!!(n.sum||n.warn||n.todo);
-    $('#dlg-t').textContent=ymL(cur)+' 마감';
+    $('#dlg-t').textContent=ymL(cur)+' 최종저장';
     $('#dlg-s').innerHTML=[[`자산 ${(m?.snap||[]).length}건 · 순자산 ${t.has?fm(t.n)+'원':'–'}`,!t.has,'자산 기록이 비어 있습니다'],[`가계부 ${f.n}건 · 수입 ${fwc(f.i)} · 지출 ${fwc(f.o)}`,!f.n,'가계부 내역이 없습니다'],[`메모 ${hasN?'작성함':'없음'}`,!hasN,'메모를 쓰지 않았습니다']].map(([x,e,why])=>`<li${e?' class="w"':''}>${x}${e?` — ${why}`:''}</li>`).join('');
     $('#dlg').hidden=false;$('[data-act="close-ok"]').focus();return}
   if(a==='close-no'){$('#dlg').hidden=true;return}
-  if(a==='close-ok'){$('#dlg').hidden=true;M(cur).closed=stamp();if(tok)dirty.clear();put();render();toast(`${ymL(cur)}을 마감했습니다.`);return}
-  if(a==='reopen'){if(!guardS())return;M(cur).closed=null;put();render();toast('수정할 수 있게 열었습니다. 다 고친 뒤 저장하고 다시 월마감을 눌러 주세요.');return}
+  if(a==='close-ok'){$('#dlg').hidden=true;M(cur).closed=stamp();dirty.add('d');saveAll(true);render();toast(`${ymL(cur)}을 최종저장했어요.`);return}
+  if(a==='reopen'){if(!guardS())return;M(cur).closed=null;dirty.add('d');saveAll(true);render();toast('수정할 수 있게 열었어요. 고친 내용은 자동으로 임시저장되고, 다 고치면 최종저장을 눌러 주세요.');return}
   if(a==='restore'){if(!guardS())return;let d;try{d=JSON.parse($('#rs').value)}catch(err){$('#rs-msg').textContent='형식이 올바르지 않습니다.';return}
     if(!d||typeof d.months!=='object'){$('#rs-msg').textContent='백업 내용이 아닙니다.';return}
     const n=norm(d);Object.assign(S.months,n.months);if(d.budget)Object.assign(S.budget,d.budget);if(d.th)Object.assign(S.th,d.th);if(Array.isArray(d.loans))S.loans=n.loans;if(Array.isArray(d.pensions))S.pensions=n.pensions;if(d.kids)S.kids=n.kids;if(Array.isArray(d.estate))S.estate=n.estate;
@@ -934,7 +945,9 @@ document.addEventListener('click',e=>{
   if(!guard())return;
   if(a==='add-in'){const c=b.dataset.c;M(cur).snap.push({id:uid(),n:'새 계좌',c,a:0});markM(cur);render();const ins=$$('#a-body tr.item').filter(x=>x.querySelector('select').value===c);ins.at(-1)?.querySelector('input[data-f="n"]').select();return}
   if(a==='add-acct'){M(cur).snap.push({id:uid(),n:'새 항목',c:'현금(CMA)',a:0});markM(cur);render();const ins=$$('#a-body input[data-f="n"]');ins.at(-1)?.select();return}
-  if(a==='copy-prev'){const p=peek(addM(cur,-1));if(!p)return;M(cur).snap=p.snap.map(r=>({...r,id:uid()}));markM(cur);render();toast('지난달 기록을 불러왔습니다. 바뀐 금액만 고치세요.');return}
+  if(a==='copy-prev'){if(!guard())return;const pm=prevData(cur);if(!pm)return;const has=(peek(cur)?.snap||[]).some(r=>num(r.a));
+    if(has&&!confirm(`${ymL(cur)}에 이미 입력한 금액이 있어요.\n${ymL(pm)} 데이터로 바꿀까요? (지금 입력된 ${ymL(cur)} 자산 기록은 덮어써집니다)`))return;
+    M(cur).snap=peek(pm).snap.map(r=>({...r,id:uid()}));markM(cur);render();toast(`${ymL(pm)} 데이터를 복사했어요. 바뀐 금액만 고치세요.`);return}
   if(a==='pn-sync'){const sn=M(cur).snap;for(const p of S.pensions){const v=num(p.v);if(!v)continue;const a=Math.round(v/10000),r=sn.find(x=>x.c==='연금'&&x.n===p.n);if(r)r.a=a;else sn.push({id:uid(),n:p.n,c:'연금',a})}markM(cur);render();toast('연금 평가금액을 연금 분류 항목에 반영했습니다.');return}
   if(a==='ln-sync'){const end=cur+'-31';if(!S.loans.some(l=>l.n==='회사주택대출'))M(cur).snap=M(cur).snap.filter(x=>!(x.c==='부채'&&x.n==='회사주택대출'));const sn=M(cur).snap;for(const l of S.loans){const v=Math.round(Math.max(lRem(l,end),0)/10000),r=sn.find(x=>x.c==='부채'&&x.n===l.n);if(r)r.a=v;else sn.push({id:uid(),n:l.n,c:'부채',a:v})}markM(cur);render();toast(`${ymL(cur)} 말 기준 대출 남은 금액을 부채 항목에 반영했습니다.`);return}
   const id=b.closest('tr')?.dataset.id;
