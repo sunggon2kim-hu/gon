@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="app-ver" content="v202612141409">
+<meta name="app-ver" content="v202612141410">
 <meta name="robots" content="noindex,nofollow">
 <title>곤패밀리 자산 노트</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
@@ -94,7 +94,7 @@ button:disabled{opacity:.45;cursor:default}
     </div>
   </div>
   <div class="wrap">
-    <nav id="nav"><a href="#dashboard">대시보드</a><a href="#assets">자산 기록</a><a href="#loans">대출 현황</a><a href="#pens">연금 현황</a><a href="#kids">하윤·리윤 자산</a><a href="#ledger">월별 지출</a><a href="#special">특별 수입·지출</a><a href="#notes">월간 메모·설정</a></nav>
+    <nav id="nav"><a href="#dashboard">대시보드</a><a href="#assets">자산 기록</a><a href="#loans">대출 현황</a><a href="#pens">연금 현황</a><a href="#kids">하윤·리윤 자산</a><a href="#ledger">월별 지출</a><a href="#special">특별 수입·지출</a></nav>
     <div class="mbar"><span id="mstate"></span><div class="mb"><button id="b-save" data-act="save">저장</button><button id="b-close" class="pri" data-act="close">월마감</button></div></div>
     <div id="banner" class="banner" hidden>
       <div style="flex:1 1 420px"><b>저장을 켜려면 딱 한 번만 GitHub 토큰을 등록해 주세요.</b> <span class="small mute">한 번 등록하면 휴대폰·다른 PC는 로그인만 하면 저장됩니다.</span>
@@ -428,6 +428,7 @@ h1 .ttl{all:unset;cursor:pointer;font:inherit;color:inherit;border-radius:8px}h1
     <div class="box" style="display:grid;gap:10px"><h3 style="margin:0">연도별 합계</h3><div class="xscroll"><table class="xt spyt"><thead><tr><th>연도</th><th class="r">특별수입</th><th class="r">특별지출</th><th class="r">차이</th><th class="r">건수</th></tr></thead><tbody id="sp-yr"></tbody></table></div></div>
   </div>
 </section>
+<!-- 메뉴에서 뺀 탭. 기록·기준값은 그대로 보관 -->
 <section id="notes" class="band" hidden>
   <div class="wrap two">
     <div class="box">
@@ -622,7 +623,7 @@ function put(){if(mode!=='gh')return;if(!tok){dirty.add('tok');rBar();$('#banner
 async function flush(){
   if(saving){again=true;return}saving=true;setStat('저장 중…');
   try{await writeAll('기록 저장 '+stamp());dirty.delete('retry');dirty.delete('tok');lastSaved=stamp().slice(11);if(!dirty.size)try{localStorage.removeItem('an_draft')}catch(e){}rBar();lastSync=Date.now()}
-  catch(e){dirty.add('retry');rBar();saveDraft();setStat(e.status===401||e.status===403?'저장 실패 — 토큰을 확인해 주세요':'저장 실패 — 이 기기에 보관 중');toast('저장하지 못했어요. 인터넷 연결이나 토큰을 확인한 뒤 다시 저장해 주세요.')}
+  catch(e){dirty.add('retry');rBar();saveDraft();if(e.status===401||e.status===403)$('#banner').hidden=false;setStat(e.status===401||e.status===403?'저장 실패 — 토큰을 확인해 주세요':'저장 실패 — 이 기기에 보관 중');toast('저장하지 못했어요. 인터넷 연결이나 토큰을 확인한 뒤 다시 저장해 주세요.')}
   saving=false;if(again){again=false;flush()}
 }
 let lastSync=Date.now();
@@ -735,7 +736,7 @@ function rDash(){
    rEst();$('#dre-s').textContent=nm.length&&bm2?`${ymL(bm2)} → ${ymL(cur)}`:'';
    $('#dre').innerHTML=nm.length?`<table class="stack"><thead><tr><th>부동산</th><th class="r">${bm2?ymL(bm2):'기준 월'}</th><th class="r">${ymL(cur)}</th><th class="r">증감</th></tr></thead><tbody>${nm.map(n=>rw(esc(n),sm(rb,n),sm(rc,n))).join('')}${nm.length>1?rw('부동산 합계',rb.reduce((x,r)=>x+num(r.a),0),rc.reduce((x,r)=>x+num(r.a),0),1):''}</tbody></table>`:'<p class="mute">자산 기록에 부동산 분류 항목을 적으면 여기에서 따로 보여 줍니다. 금융자산 합계에는 들어가지 않습니다.</p>'}
   $('#alerts').innerHTML=alerts().map(([k,v])=>`<li><span class="tag ${k}">${k}</span><span>${v}</span></li>`).join('');
-  const th=S.th;$('#th-note').textContent=`자동 점검 기준: 저축률 ${th.save}% · 비상금 ${th.emer}개월치 생활비 · 금융자산 중 주식 ${th.stock}% · 부채비율 ${th.debt}% (월간 메모·설정 탭에서 변경)`;
+  const th=S.th;$('#th-note').textContent=`자동 점검 기준: 저축률 ${th.save}% · 비상금 ${th.emer}개월치 생활비 · 금융자산 중 주식 ${th.stock}% · 부채비율 ${th.debt}%`;
   const b=S.budget,cats=ECATS.filter(c=>(b[c]||0)>0||f.by[c]);
   $('#bud').innerHTML=cats.length?cats.map(c=>{const s=f.by[c]||0,B=b[c]||0,r=B?s/B:1;return `<div class="row"><span>${c}</span><div class="bar"><i class="${r>1?'o':r>=.9?'n':''}" style="width:${Math.min(100,r*100).toFixed(1)}%"></i></div><span class="num r">${fw(s)} / ${B?fw(B):'예산 없음'}${B?` · ${Math.round(r*100)}%`:''}</span></div>`}).join(''):'<p class="mute">가계부 탭 아래에서 분류별 월 예산을 정하면 여기에 사용률이 보입니다.</p>';
   $('#dln').innerHTML=S.loans.length?S.loans.map(l=>{const P=num(l.p),pd=lPaid(l),r=P?pd/P:0,rem=Math.max(P-pd,0),mp=num(l.mp),n=rem<=0?0:mp?Math.ceil(rem/mp-0.01):null,lp=(l.pay||[]).map(x=>x.d.slice(0,7)).sort().pop()||THIS,ed=n?addM(lp,n):null;
@@ -1263,7 +1264,7 @@ function rNotes(){
 }
 
 /* ---------- 이동 ---------- */
-const TABS=['dashboard','assets','loans','pens','kids','ledger','special','notes'];
+const TABS=['dashboard','assets','loans','pens','kids','ledger','special'];
 function route(){const h=location.hash.slice(1),t=TABS.includes(h)?h:'dashboard';TABS.forEach(x=>$('#'+x).hidden=x!==t);$$('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+t));if(t==='dashboard'){drawNW();drawFL()}}
 window.addEventListener('hashchange',route);
 function setCur(m){cur=m;try{localStorage.setItem('an_cur',m)}catch(e){}render()}
