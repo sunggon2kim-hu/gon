@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="app-ver" content="v202612141102">
+<meta name="app-ver" content="v202612141129">
 <meta name="robots" content="noindex,nofollow">
 <title>곤패밀리 자산 노트</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
@@ -294,6 +294,15 @@ h1 .ttl{all:unset;cursor:pointer;font:inherit;color:inherit;border-radius:8px}h1
 <style>
 .pncs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}.pnc{--pnc:#7c5cff;background:var(--card);border-radius:14px;padding:14px 16px;display:grid;gap:6px;align-content:start}.pnc .pnt{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;align-items:baseline}.pnc strong{font-size:22px}.pnc svg{width:100%;height:40px;display:block}.pnc p{margin:0;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;font-size:14px}.pnc p>span:first-child{color:var(--mute)}.pnc button{margin-top:4px;min-height:38px;font-size:14px}
 #pens .xscroll{max-height:none}#pn-sum b{white-space:normal}#pn-sum b small{font-size:.65em;white-space:nowrap}@media(max-width:600px){#pens .hd{display:grid}#pn-sum{max-width:none!important}#pn-sum b{font-size:19px}}
+.fxh{display:flex;align-items:center;gap:12px}.fxh button{min-height:38px;padding:0 16px;font-weight:700}
+.fxg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px;align-items:start}
+.fxs{--fc:var(--c2);background:var(--card);border-radius:14px;padding:14px 16px;border-left:5px solid var(--fc);min-width:0}.fxs.cash{--fc:var(--c1)}
+.fxs .fxt{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px}.fxs .fxt b{font-size:16px;margin-right:8px}.fxs .fxt strong{font-size:19px}
+.svt{font-style:normal;font-size:11.5px;font-weight:700;color:#fff;background:#6a4ce0;border-radius:999px;padding:1px 7px;margin-left:6px;white-space:nowrap}
+.fet{display:grid;gap:8px;margin:12px 0}.fer{display:grid;grid-template-columns:6.6em minmax(0,1fr) 7.6em auto;gap:6px;align-items:center}.fer input:not([type=checkbox]),.fer select{width:100%;min-width:0;padding:7px 8px;font-size:14px;min-height:40px;background:var(--bg)}.fer [data-ff=a]{text-align:right}.fer button{min-height:40px;padding:0 10px;font-size:13px}
+.fec{grid-column:2/-1;display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mute);margin-top:-2px}.fec input{width:16px;height:16px;min-height:0}
+.feb{display:flex;justify-content:flex-end;gap:8px}.feb[hidden]{display:none}.feb button{min-width:84px}
+@media(max-width:480px){.fer{grid-template-columns:6.8em minmax(0,1fr) auto}.fer [data-ff=n]{grid-column:2/-1}.fer [data-ff=a]{grid-column:1/3}.fer{padding-bottom:8px;border-bottom:1px solid var(--line)}.fec{grid-column:1/-1}.feb button{flex:1}.svh .eq>div:not(.res) b{font-size:17px}}
 .pnh{min-width:720px;width:100%}.pnh th,.pnh td{white-space:nowrap}.pnh tr.on td{background:color-mix(in srgb,#7c5cff 9%,var(--bg));font-weight:600}
 .add.pnf{grid-template-columns:minmax(0,1fr) 10em 11em 10em auto}.add.ppayf{grid-template-columns:10em 11em minmax(0,1fr) auto}
 .phead{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;align-items:end}.phead label{font-size:13px;color:var(--mute);display:grid;gap:4px}
@@ -343,8 +352,9 @@ h1 .ttl{all:unset;cursor:pointer;font:inherit;color:inherit;border-radius:8px}h1
       <p class="small mute" id="inc-note" style="margin:0"></p>
     </div>
     <div class="box xcol" style="--xc:var(--c1)">
-      <div class="xh"><h3><i></i>② 고정 지출 <span class="small mute">매월 자동으로 들어와요</span></h3><b class="num" id="fx-tot"></b></div>
-      <div id="fxm-body" class="cfl"></div>
+      <div class="xh"><h3><i></i>② 고정 지출 <span class="small mute">매월 자동으로 들어와요</span></h3><span class="fxh"><b class="num" id="fx-tot"></b><button type="button" data-act="fe-open" id="fe-open">수정</button><span class="feb" hidden><button type="button" data-act="fe-cancel">취소</button><button type="button" class="pri" data-act="fe-save">저장</button></span></span></div>
+      <div id="fxm-body" class="fxg"></div>
+      <div class="feb" id="fe-bar" hidden><button type="button" data-act="fe-cancel">취소</button><button type="button" class="pri" data-act="fe-save">저장</button></div>
       <p class="small mute" style="margin:0" id="fxm-st"></p>
     </div>
     <div class="box xcol" style="--xc:var(--c2)">
@@ -352,10 +362,6 @@ h1 .ttl{all:unset;cursor:pointer;font:inherit;color:inherit;border-radius:8px}h1
       <form class="xadd" id="fxf"><label>날짜<input type="date" id="fx-d" required></label><label>분류<select id="fx-c"></select></label><label class="w">내용<input id="fx-m" placeholder="예: 생활비" required></label><label>금액(원)<input id="fx-a" inputmode="numeric" class="num money" placeholder="0" required></label><button class="pri" type="submit">추가</button></form>
       <table class="stack xt"><thead><tr><th>날짜</th><th>분류</th><th>내용</th><th class="r">금액</th><th></th></tr></thead><tbody id="fx-body"></tbody></table>
       <span id="fx-copy" hidden></span>
-    </div>
-    <div class="box xcol" style="--xc:var(--c6)">
-      <div class="xh"><h3><i></i>④ 재테크 자동이체 <span class="small mute">연금·보험저축·적금처럼 모으는 돈 (지출 아님)</span></h3><b class="num" id="sv-tot"></b></div>
-      <div id="sv-body" class="cfl"></div>
     </div>
     <div class="box xcol" style="--xc:var(--c2)" hidden id="cardbox">
       <div class="xh"><h3><i></i>② 카드값 <span class="small mute">카드사별로 매달 직접 입력</span></h3><b class="num" id="cd-tot"></b></div>
@@ -375,11 +381,6 @@ h1 .ttl{all:unset;cursor:pointer;font:inherit;color:inherit;border-radius:8px}h1
         <div class="xscroll"><table class="stack xt"><thead><tr><th>이용일</th><th>카드</th><th>가맹점</th><th>분류</th><th class="r">금액</th><th></th></tr></thead><tbody id="cd-body"></tbody></table></div>
       </details>
     </div>
-    <details class="box" id="fxt"><summary style="cursor:pointer;font-weight:700">고정비 목록 관리 (매월 공통) <span class="small mute" id="tp-n"></span></summary>
-      <p class="small mute">여기 있는 목록이 매달 자동으로 들어와요. 바꾸면 아직 입력하지 않은 달부터 적용되고, 이미 입력한 달은 그대로예요. 그 달에도 새 목록을 쓰려면 ③의 ‘공통 목록으로 다시 맞추기’를 누르세요.</p>
-      <div class="xscroll"><table class="xt tpt"><thead><tr><th>구분</th><th>결제</th><th>항목</th><th>분류</th><th class="r">금액(원)</th><th></th></tr></thead><tbody id="tp-body"></tbody></table></div>
-      <button type="button" data-act="tp-add" style="margin-top:10px">+ 고정비 항목 추가</button>
-    </details>
     <div class="xgrid">
       <div class="box"><div class="xh"><h3>분류별 지출</h3><span class="xleg"><i style="background:var(--c1)"></i>고정 <i style="background:var(--c2)"></i>추가</span></div><div id="l-cat" class="xcat"></div></div>
       <div class="box"><div class="xh"><h3>월별 지출 추이</h3><span class="xleg"><i style="background:var(--c1)"></i>고정 <i style="background:var(--c2)"></i>추가</span></div><svg id="l-trend" viewBox="0 0 600 210" role="img" aria-label="최근 12개월 월별 지출 막대그래프"></svg></div>
@@ -528,9 +529,9 @@ const fxL=(ym,show)=>{const m=peek(ym);return m?.fx?m.fx:(show||lActive(ym))?tpl
 function freeze(ym){const m=M(ym);if(!m.fx)m.fx=tplM()}
 const led=ym=>{let inc=incOf(ym),card=0,extra=0,cash=0,save=0;const by={},bk={};
   for(const x of effTx(ym)){const v=num(x.a);if(x.t==='in'){inc+=v;continue}if(srcOf(x)==='fix'){extra+=v;by[x.c]=(by[x.c]||0)+v;bk[x.c]=bk[x.c]||'C'}else{card+=v;const c=x.sum?'카드값':x.c;by[c]=(by[c]||0)+v;bk[c]=bk[c]||'C'}}
-  for(const r of fxL(ym)){const v=num(r.a);if(r.k==='save')save+=v;else{cash+=v;by[r.c||'기타']=(by[r.c||'기타']||0)+v;bk[r.c||'기타']='F'}}
+  for(const r of fxL(ym)){const v=num(r.a);if(r.k==='save')save+=v;else cash+=v;by[r.c||'기타']=(by[r.c||'기타']||0)+v;bk[r.c||'기타']='F'}
   return{inc,card,cash,extra,save,by,bk}};
-const flow=ym=>{const l=led(ym),o=l.card+l.cash+l.extra;return{i:l.inc,o,by:l.by,sv:l.inc-o,rate:l.inc?(l.inc-o)/l.inc:null,n:lActive(ym)?1:0}};
+const flow=ym=>{const l=led(ym),o=l.card+l.cash+l.extra+l.save;return{i:l.inc,o,by:l.by,sv:l.inc-o,save:l.save,rate:l.inc?(l.inc-o+l.save)/l.inc:null,n:lActive(ym)?1:0}};
 const lPaid=(l,upTo)=>(l.pay||[]).filter(x=>!upTo||x.d<=upTo).reduce((a,x)=>a+num(x.a),0);
 const lRem=(l,upTo)=>num(l.p)-lPaid(l,upTo);
 
@@ -714,7 +715,7 @@ function rDash(){
   $('#h-a').textContent=t.has?fm(t.fn):'–';$('#h-d').textContent=t.has?fm(t.d):'–';$('#h-re').textContent=t.has?fm(t.re):'–';
   $('#h-y').textContent=t.has&&y.has?(t.fa-y.fa>=0?'+':'-')+fm(Math.abs(t.fa-y.fa)):'–';
   const f=flow(cur);
-  $('#stats').innerHTML=[['수입',fwc(f.i)],['지출',fwc(f.o)],['남은 돈',fwc(f.sv)],['저축률',f.rate==null?'–':pc(f.rate)]].map(([k,v])=>`<div><span class="small mute">${k}</span><b class="num">${v}</b></div>`).join('');
+  $('#stats').innerHTML=[['수입',fwc(f.i)],['지출',fwc(f.o)],['남은 돈',fwc(f.sv)],[f.save?'저축률 (재테크 포함)':'저축률',f.rate==null?'–':pc(f.rate)]].map(([k,v])=>`<div><span class="small mute">${k}</span><b class="num">${v}</b></div>`).join('');
   const fin=t.fa||1;
   rAlloc(t,bm,p);
   {const bm2=bYm(),rc=(peek(cur)?.snap||[]).filter(r=>r.c==='부동산'),rb=((bm2&&peek(bm2)?.snap)||[]).filter(r=>r.c==='부동산'),nm=[...new Set([...rc,...rb].map(r=>r.n))],sm=(L,n)=>L.filter(r=>r.n===n).reduce((x,r)=>x+num(r.a),0);
@@ -747,7 +748,7 @@ function alerts(){
   if(bs&&f.o>bs)L.push(['경고',`이번 달 지출 ${fwc(f.o)}이 예산 합계 ${fwc(bs)}을 넘었습니다.`]);
   const over=ECATS.filter(c=>S.budget[c]&&(f.by[c]||0)>S.budget[c]);if(over.length)L.push(['주의',`예산을 넘은 분류: ${over.map(c=>`${c} ${Math.round(f.by[c]/S.budget[c]*100)}%`).join(', ')}`]);
   if(f.i>0&&f.rate<th.save/100)L.push(['주의',`저축률이 ${pc(f.rate)}로 기준 ${th.save}%보다 낮습니다.`]);
-  let so=0,sn=0;for(let k=1;k<=3;k++){const x=flow(addM(cur,-k));if(x.n){so+=x.o;sn++}}
+  let so=0,sn=0;for(let k=1;k<=3;k++){const x=flow(addM(cur,-k));if(x.n){so+=x.o-x.save;sn++}}
   if(t.has&&sn){const need=so/sn*th.emer/10000,cash=t.by['현금(CMA)']||0;if(cash<need)L.push(['주의',`현금(CMA) ${fm(cash)}원이 ${th.emer}개월치 생활비(약 ${fm(need)}원)보다 적습니다.`])}
   const st=(t.by['국내주식']||0)+(t.by['해외주식']||0),fa=t.a-(t.by['부동산']||0);
   if(fa>0&&st/fa>th.stock/100)L.push(['주의',`금융자산 중 주식 비중이 ${pc(st/fa)}입니다. 시장이 흔들리면 순자산 변동이 커집니다.`]);
@@ -1075,7 +1076,7 @@ function rPens(){
 }
 function catOpts(){const t=$('#t-t').value;$('#t-c').innerHTML=(t==='in'?ICATS:ECATS).map(c=>`<option>${c}</option>`).join('')}
 const srcOf=x=>x.s==='fix'?'fix':'card';
-const xflow=ym=>{const l=led(ym);return{F:l.cash,C:l.extra+l.card,O:l.cash+l.extra+l.card,I:l.inc,V:l.save,L:l}};
+const xflow=ym=>{const l=led(ym);return{F:l.cash+l.save,C:l.extra+l.card,O:l.cash+l.save+l.extra+l.card,I:l.inc,V:l.save,L:l}};
 const XKW=[['주거·관리비',/관리비|도시가스|가스|전기|한전|수도|아파트/],['보험',/보험|화재|생명|손해/],['통신',/SKT|SK텔레콤|KT|LG ?U\+|유플러스|알뜰폰|통신|인터넷/i],
  ['식비',/마트|편의점|GS25|CU|세븐일레븐|이마트|홈플러스|코스트코|하나로|카페|커피|스타벅스|투썸|이디야|메가|빽다방|배달|요기요|쿠팡이츠|식당|베이커리|파리바게|뚜레쥬르|맥도날드|버거|치킨|피자|김밥|정육|반찬|푸드|음식/i],
  ['교통·차량',/주유|에너지|칼텍스|S-?OIL|오일뱅크|택시|카카오T|티머니|교통|코레일|KTX|SRT|주차|하이패스|도로공사|세차|타이어|자동차/i],
@@ -1083,33 +1084,50 @@ const XKW=[['주거·관리비',/관리비|도시가스|가스|전기|한전|수
  ['여가·여행',/CGV|메가박스|롯데시네마|여행|호텔|항공|에어|숙박|야놀자|여기어때|넷플릭스|유튜브|멜론|티빙|웨이브|디즈니|게임|놀이|리조트|골프/i],
  ['쇼핑',/쿠팡|11번가|G마켓|지마켓|옥션|네이버|SSG|무신사|올리브영|다이소|백화점|아울렛|위메프|티몬|컬리|이케아|유니클로/i],['경조사·선물',/축의|부의|꽃|선물|플라워/]];
 const guessCat=m=>{for(const [c,re] of XKW)if(re.test(m||''))return c;return '기타'};
+let fxEd=null;
+const feAll=()=>!Object.keys(S.months).some(m=>m>cur&&lActive(m));
+function feDraw(){const pl=[...new Set([...S.cards,...fxEd.L.filter(r=>r.k==='card').map(r=>r.p).filter(Boolean)])],o=(v,L)=>[...new Set([...L,v].filter(Boolean))].map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('');
+  $('#fxm-body').innerHTML=[['card','카드 고정지출','카드'],['cash','현금 자동이체','이체 방법']].map(([g,t,pn])=>`<section class="fxs ${g}"><div class="fxt"><div><b>${t}</b></div><strong class="num" data-fes="${g}"></strong></div><div class="fet">${fxEd.L.filter(r=>(r.k==='card')===(g==='card')).map(r=>`<div class="fer" data-fe="${esc(r.id)}"><select data-ff="p" aria-label="${pn}">${g==='card'?o(r.p,pl)+'<option value="__new">+ 새 카드</option>':o(r.p,['자동이체','수동이체'])}</select><input data-ff="n" value="${esc(r.n)}" placeholder="항목 이름" aria-label="항목 이름"><input data-ff="a" class="num money" inputmode="numeric" value="${num(r.a)?num(r.a).toLocaleString():''}" placeholder="0" aria-label="금액(원)"><button type="button" data-act="fe-del" aria-label="${esc(r.n)} 삭제">삭제</button>${g==='cash'?`<label class="fec"><input type="checkbox" data-ff="k"${r.k==='save'?' checked':''}> 재테크(모으는 돈)</label>`:''}</div>`).join('')}</div><button type="button" data-act="fe-add" data-g="${g}">+ ${t} 항목 추가</button></section>`).join('')}
+function feSum(){const T=g=>fxEd.L.filter(r=>(r.k==='card')===(g==='card')).reduce((a,r)=>a+num(r.a),0);for(const g of ['card','cash']){const e=$(`[data-fes="${g}"]`);if(e)e.textContent=fw(T(g))}$('#fx-tot').textContent=fw(T('card')+T('cash'))}
+function feSet(t){const r=fxEd?.L.find(x=>x.id===t.closest('[data-fe]')?.dataset.fe);if(!r)return;const k=t.dataset.ff;if(k==='p'&&t.value==='__new'){if(fxEd.ask)return;fxEd.ask=true;const n=(prompt('새 카드 이름을 적어 주세요.')||'').trim();fxEd.ask=false;if(n){r.p=n;fxEd.ch=true}feDraw();feSum();return}if(k==='a')r.a=Math.round(num(t.value));else if(k==='k')r.k=t.checked?'save':'cash';else r[k]=t.value.trim();fxEd.ch=true;feSum()}
+document.addEventListener('input',e=>{if(e.target.matches?.('[data-ff]'))feSet(e.target)});document.addEventListener('change',e=>{if(e.target.matches?.('[data-ff]'))feSet(e.target)});
+function feAct(a,b){
+  if(a==='fe-open'){if(!guard())return;fxEd={ym:cur,L:fxL(cur,true).map(r=>({...r})),ch:false};rLedger();return}
+  if(a==='fe-cancel'){if(fxEd?.ch&&!confirm('고친 내용을 저장하지 않고 닫을까요?'))return;fxEd=null;rLedger();return}
+  if(!fxEd)return;
+  if(a==='fe-add'){const g=b.dataset.g,id=uid();fxEd.L.push({id,k:g,p:g==='card'?(S.cards[0]||'카드'):'자동이체',n:'',c:'기타',a:0});fxEd.ch=true;feDraw();feSum();$(`[data-fe="${id}"] [data-ff="n"]`)?.focus();return}
+  if(a==='fe-del'){const id=b.closest('[data-fe]').dataset.fe;fxEd.L=fxEd.L.filter(r=>r.id!==id);fxEd.ch=true;feDraw();feSum();return}
+  if(a==='fe-save'){if(!guard())return;const L=fxEd.L.filter(r=>r.n||num(r.a)),bad=L.find(r=>!r.n);if(bad){toast('항목 이름을 적어 주세요.');$(`[data-fe="${bad.id}"] [data-ff="n"]`)?.focus();return}
+    if(!fxEd.ch){fxEd=null;rLedger();toast('바뀐 내용이 없어요.');return}
+    const all=feAll();if(all){for(const m of Object.keys(S.months))if(m<cur&&lActive(m)&&!peek(m).fx){freeze(m);markM(m)}S.fixed=L.map(r=>({...r}));markS()}
+    if(!all||lActive(cur)){M(cur).fx=L.map(r=>({...r}));markM(cur)}fxEd=null;document.activeElement?.blur();render();saveAll(true);toast(tok?'고정 지출을 저장했어요.':'이 기기에 반영했어요. 다른 기기와 맞추려면 GitHub 토큰을 등록해 주세요.')}
+}
 function rLedger(){
   const lk=!!peek(cur)?.closed;$('#l-lock').hidden=!lk;
   const tx=(peek(cur)?.tx||[]).slice().sort((a,b)=>b.d.localeCompare(a.d)||(a.m||'').localeCompare(b.m||'')),out=tx.filter(x=>x.t!=='in'),fx=out.filter(x=>srcOf(x)==='fix'),inc=tx.filter(x=>x.t==='in');
-  const f=xflow(cur),L=f.L,FL=fxL(cur,true),fixL=FL.filter(r=>r.k!=='save'),saveL=FL.filter(r=>r.k==='save'),sum=R=>R.reduce((a,r)=>a+num(r.a),0),fixT=sum(fixL),saveT=sum(saveL);
+  const f=xflow(cur),L=f.L,FL=fxL(cur,true),fixL=FL,saveL=FL.filter(r=>r.k==='save'),sum=R=>R.reduce((a,r)=>a+num(r.a),0),fixT=sum(fixL),saveT=sum(saveL);
   const pm=Object.keys(S.months).filter(m=>m<cur&&lActive(m)).sort().pop(),p=pm?xflow(pm):null;
-  const incM=peek(cur)?.inc||{},incT=num(incM.sal)+num(incM.act)+inc.reduce((a,x)=>a+num(x.a),0),exT=L.extra+L.card,sv=incT-fixT-exT,free=sv-saveT,sgn=v=>(v<0?'−':'')+fw(Math.abs(v));
+  const incM=peek(cur)?.inc||{},incT=num(incM.sal)+num(incM.act)+inc.reduce((a,x)=>a+num(x.a),0),exT=L.extra+L.card,sv=incT-fixT-exT,sgn=v=>(v<0?'−':'')+fw(Math.abs(v));
   $('#l-hero').innerHTML=`<div class="eq"><div><span>수입</span><b class="num">${fw(incT)}</b></div><i>−</i><div><span>고정 지출</span><b class="num">${fw(fixT)}</b></div><i>−</i><div><span>추가 지출</span><b class="num">${fw(exT)}</b></div><i>=</i>
-    <div class="res${incT&&sv<0?' neg':''}"><span>저축 가능액</span><b class="num">${incT?sgn(sv):'–'}</b><small>${incT?'수입의 '+pc(sv/incT):'① 수입을 입력하면 계산돼요'}</small></div></div>
-    ${incT?`<p class="sub">이 중 <b>재테크 자동이체 ${fw(saveT)}</b>은 이미 모으고 있고, 그 밖에 더 모을 수 있는 돈은 <b class="${free<0?'up':''}">${sgn(free)}</b>이에요.${p&&p.I?` · 전월(${ymL(pm)}) 저축 가능액 ${sgn(p.I-p.O)}`:''}</p>`:''}`;
+    <div class="res${incT&&sv<0?' neg':''}"><span>더 저축할 수 있는 돈</span><b class="num">${incT?sgn(sv):'–'}</b><small>${incT?'수입의 '+pc(sv/incT):'① 수입을 입력하면 계산돼요'}</small></div></div>
+    ${incT&&saveT?`<p class="sub">고정 지출 안에 <b>재테크 ${fw(saveT)}</b>이 들어 있어요. 합치면 이 달에 모을 수 있는 돈은 모두 <b>${sgn(sv+saveT)}</b>(수입의 ${pc((sv+saveT)/incT)})이에요.${p&&p.I?` · 전월(${ymL(pm)}) 남은 돈 ${sgn(p.I-p.O)}`:''}</p>`:''}`;
   $('#in-tot').textContent=fw(incT);
   for(const k of ['sal','act']){const el=$('#inc-'+k);if(document.activeElement!==el)el.value=num(incM[k])?num(incM[k]).toLocaleString():''}
   const pi=Object.keys(S.months).filter(m=>m<cur&&peek(m)?.inc).sort().pop(),pv=pi?peek(pi).inc:null;
   $('#inc-prev').hidden=!pv||lk;$('#inc-note').textContent=(pv?`전월 기록(${ymL(pi)}): 급여 ${fw(num(pv.sal))} · 활동비 ${fw(num(pv.act))}`:'급여와 활동비를 적어 주세요.')+(inc.length?` · 기타 수입 ${inc.length}건 ${fw(inc.reduce((a,x)=>a+num(x.a),0))} 포함`:'');
-  $('#fx-tot').textContent=fw(fixT);$('#ex-tot').textContent=fw(exT);$('#sv-tot').textContent=fw(saveT);
-  const grp=R=>{const by={};for(const r of R){const g=r.k==='card'?(r.p||'카드')+' 결제':(r.p||'자동이체');(by[g]=by[g]||[]).push(r)}
-    return Object.entries(by).map(([g,G])=>`<div><h5><span>${esc(g)}</span><span class="num">${fw(sum(G))}</span></h5>${G.map(r=>`<p><span>${esc(r.n)}${r.c?' · '+esc(r.c):''}</span><span class="num">${num(r.a)?fw(num(r.a)):'–'}</span></p>`).join('')}</div>`).join('')};
-  $('#fxm-body').innerHTML=fixL.length?grp(fixL):'<p class="mute" style="margin:0">아래 ‘고정비 목록 관리’에 항목을 넣으면 매달 여기 자동으로 들어와요.</p>';
-  $('#sv-body').innerHTML=saveL.length?grp(saveL):'<p class="mute" style="margin:0">‘고정비 목록 관리’에서 구분을 ‘재테크’로 두면 여기 나와요.</p>';
+  $('#fx-tot').textContent=fw(fixT);$('#ex-tot').textContent=fw(exT);
+  if(fxEd&&(lk||fxEd.ym!==cur)){if(fxEd.ch)toast('저장하지 않은 고정 지출 수정은 취소됐어요.');fxEd=null}
+  const G2=[['card','카드 고정지출',r=>r.k==='card','카드로 결제되는 고정비'],['cash','현금 자동이체',r=>r.k!=='card','통장에서 빠지는 고정비·재테크']];
+  $('#fe-open').hidden=!!fxEd||lk;$$('#ledger .feb').forEach(e=>e.hidden=!fxEd);
+  if(!fxEd)$('#fxm-body').innerHTML=G2.map(([g,t,ok,d])=>{const R=FL.filter(ok),by={};for(const r of R){const k=r.p||(g==='card'?'카드':'자동이체');(by[k]=by[k]||[]).push(r)}
+    return `<section class="fxs ${g}"><div class="fxt"><div><b>${t}</b><span class="small mute">${d}</span></div><strong class="num">${fw(sum(R))}</strong></div><div class="cfl">${R.length?Object.entries(by).map(([k,L2])=>`<div><h5><span>${esc(k)}</span><span class="num">${fw(sum(L2))}</span></h5>${L2.map(r=>`<p><span>${esc(r.n)}${r.k==='save'?'<em class="svt">재테크</em>':r.c?' · '+esc(r.c):''}</span><span class="num">${num(r.a)?fw(num(r.a)):'–'}</span></p>`).join('')}</div>`).join(''):'<p class="mute">항목이 없어요. ‘수정’을 눌러 추가하세요.</p>'}</div></section>`}).join('');
+  else if(!$('#fxm-body').contains(document.activeElement)||!$('#fxm-body .fet'))feDraw();
+  if(fxEd)feSum();
   const own=peek(cur)?.fx,diff=own&&JSON.stringify(own.map(r=>[r.n,num(r.a),r.k]))!==JSON.stringify((S.fixed||[]).map(r=>[r.n,num(r.a),r.k]));
-  $('#fxm-st').innerHTML=diff?`이 달은 입력할 때의 고정비 목록으로 계산돼요. ${lk?'':'<button type="button" data-act="fx-sync" style="padding:3px 9px;min-height:0;font-size:13px">지금 목록으로 다시 맞추기</button>'}`:'항목이나 금액이 바뀌면 맨 아래 ‘고정비 목록 관리’에서 고치세요. 다음 달부터 자동으로 반영돼요.';
+  $('#fxm-st').innerHTML=fxEd?(feAll()?`저장하면 ${ymL(cur)}과 앞으로 새로 시작하는 달에 적용돼요. 지난달 기록은 그대로예요.`:`이후 달 기록이 이미 있어서 ${ymL(cur)}에만 적용돼요.`):diff?`이 달은 입력할 때의 고정비 목록으로 계산돼요. ${lk?'':'<button type="button" data-act="fx-sync" style="padding:3px 9px;min-height:0;font-size:13px">지금 목록으로 다시 맞추기</button>'}`:lk?'':'항목이나 금액이 바뀌면 ‘수정’을 눌러 고치고 ‘저장’하세요. 다음 달부터도 자동으로 반영돼요.';
   const del=x=>`<td><button data-act="del-tx" aria-label="삭제">삭제</button></td>`,dd=x=>esc(x.d.slice(5).replace('-','.'));
   const exL=out.filter(x=>srcOf(x)==='fix'||x.sum||srcOf(x)==='card');
   $('#fx-body').innerHTML=exL.length?exL.sort((a,b)=>a.d.localeCompare(b.d)).map(x=>`<tr data-id="${esc(x.id)}"><td class="num">${dd(x)}</td><td>${esc(x.c)}</td><td>${esc(x.m)||'–'}</td><td class="num r">${fw(num(x.a))}</td>${del(x)}</tr>`).join(''):'<tr><td colspan="5" class="mute" style="padding:12px 6px">이 달 추가 지출이 없어요. 생활비 등을 위에서 추가하세요.</td></tr>';
-  // template editor
-  const KL={card:'카드 결제 고정비',cash:'자동이체 고정비',save:'재테크'},T=S.fixed||[];$('#tp-n').textContent=T.length?`· ${T.length}개 · 고정 지출 ${fw(sum(T.filter(r=>r.k!=='save')))} · 재테크 ${fw(sum(T.filter(r=>r.k==='save')))}`:'';
-  if(!$('#tp-body').contains(document.activeElement))$('#tp-body').innerHTML=['card','cash','save'].map(k=>{const R=T.filter(r=>(r.k||'cash')===k);return R.length?`<tr class="kh"><td colspan="6">${KL[k]} · ${fw(sum(R))}</td></tr>`+R.map(r=>`<tr data-tp="${esc(r.id)}"><td><select data-tf="k" aria-label="구분">${Object.entries(KL).map(([v,t])=>`<option value="${v}"${v===r.k?' selected':''}>${t}</option>`).join('')}</select></td>
-    <td><input data-tf="p" value="${esc(r.p||'')}" aria-label="결제 수단" list="tp-pl"></td><td><input data-tf="n" value="${esc(r.n)}" aria-label="항목"></td><td><input data-tf="c" value="${esc(r.c||'')}" aria-label="분류"></td><td><input data-tf="a" class="num money" inputmode="numeric" value="${num(r.a)?num(r.a).toLocaleString():''}" placeholder="0" aria-label="금액"></td><td><button type="button" data-act="tp-del" aria-label="${esc(r.n)} 삭제">삭제</button></td></tr>`).join(''):''}).join('')+`<datalist id="tp-pl">${[...new Set([...S.cards,'자동이체','수동이체',...T.map(r=>r.p).filter(Boolean)])].map(v=>`<option value="${esc(v)}">`).join('')}</datalist>`;
   // category bars
   const by=Object.entries(L.by).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]),mx=Math.max(1,...by.map(([,v])=>v));
   $('#l-cat').innerHTML=by.length?by.map(([c,v])=>`<div class="r1"><span>${esc(c)}</span><div class="bar"><i style="width:${v/mx*100}%;background:var(--${L.bk[c]==='F'?'c1':'c2'})"></i></div><span class="num r">${fw(v)} <span class="small mute">${f.O?pc(v/f.O):''}</span></span></div>`).join(''):'<p class="small mute" style="margin:0">고정 지출과 추가 지출이 들어오면 분류별 합계가 보여요.</p>';
@@ -1180,7 +1198,7 @@ document.addEventListener('change',e=>{if(e.target.id==='sp-fy'||e.target.id==='
 document.addEventListener('change',e=>{const t=e.target;
   if(t.matches?.('[data-inc]')){if(!guard())return render();const m=M(cur);m.inc={sal:num(m.inc?.sal),act:num(m.inc?.act),[t.dataset.inc]:Math.round(num(t.value))};freeze(cur);markM(cur);render();return}
   if(t.matches?.('[data-fxa]')){if(!guard())return render();const id=t.closest('[data-fxm]').dataset.fxm;freeze(cur);const r=M(cur).fx.find(x=>x.id===id);if(r)r.a=Math.round(num(t.value));markM(cur);render();return}
-  if(t.matches?.('[data-tf]')){if(!guardS())return;const r=S.fixed.find(x=>x.id===t.closest('[data-tp]').dataset.tp);if(!r)return;const f=t.dataset.tf;r[f]=f==='a'?Math.round(num(t.value)):t.value.trim();if(f==='a')t.value=r.a?r.a.toLocaleString():'';markS();const ae=document.activeElement;if(f==='k'){t.blur();render()}else{setTimeout(()=>{if(!$('#tp-body').contains(document.activeElement))render()},0)}}});
+});
 $('#cmf').addEventListener('submit',e=>{e.preventDefault();if(!guardS())return;const n=$('#cm-n').value.trim();if(!n)return;
   if(S.cards.includes(n)){toast(n+'은 이미 등록돼 있어요.');return}S.cards.push(n);$('#cm-n').value='';markM(cur);render();toast(n+'을 등록했어요. 이번 달 사용액을 적어 주세요.');
   setTimeout(()=>$(`#cm-body tr[data-cm="${CSS.escape(n)}"] input`)?.focus(),50)});
@@ -1206,7 +1224,7 @@ function setCur(m){cur=m;try{localStorage.setItem('an_cur',m)}catch(e){}render()
 function toast(t,u){undo=u||null;$('#toast-t').textContent=t;$('#toast-u').hidden=!u;$('#toast').hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>{$('#toast').hidden=true;undo=null},6000)}
 
 document.addEventListener('click',e=>{
-  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;if(a.startsWith('fe-')){feAct(a,b);return}
   if(a==='prev')return setCur(addM(cur,-1));if(a==='next')return setCur(addM(cur,1));
   if(a==='pick-m'){setCur(b.dataset.ym);toast(`${ymL(b.dataset.ym)} 자산을 입력하세요.`);return}
   if(a==='undo'){if(undo){undo();undo=null}$('#toast').hidden=true;return}
@@ -1244,8 +1262,6 @@ document.addEventListener('click',e=>{
   if(a==='kid-add'){if(!guardS())return;const k=+b.dataset.k;KM(cur).push({id:uid(),k,n:'새 계좌',c:'예금·적금',w:0,a:0});markS();rKids();const ins=$$(`#k-list .kc:nth-child(${k+1}) input[data-kf="n"]`);ins.at(-1)?.select();return}
   if(a==='kid-del'){if(!guardS())return;const id=b.closest('[data-kid]').dataset.kid,L=KM(cur),i=L.findIndex(x=>x.id===id);if(i<0)return;const [it]=L.splice(i,1),ym=cur;markS();rKids();toast(`‘${it.n}’ 삭제됨`,()=>{KM(ym).splice(i,0,it);markS();render()});return}
   if(a==='kid-copy'){if(!guardS())return;const pm=kPrev(cur);if(!pm||KP(cur).length)return;S.kids.m[cur]=KP(pm).map(r=>({...r,id:uid()}));markS();rKids();toast(`${ymL(pm)} 기록을 불러왔습니다. 바뀐 금액만 고치세요.`);return}
-  if(a==='tp-add'){if(!guardS())return;S.fixed.push({id:uid(),k:'cash',p:'자동이체',n:'새 항목',c:'기타',a:0});markS();render();const ins=$$('#tp-body input[data-tf="n"]');ins.at(-1)?.select();return}
-  if(a==='tp-del'){if(!guardS())return;const id=e.target.closest('[data-tp]')?.dataset.tp,r=S.fixed.find(x=>x.id===id);if(!r||!confirm(`고정비 목록에서 '${r.n}'을 뺄까요?\n이미 입력한 달의 기록은 그대로예요.`))return;S.fixed=S.fixed.filter(x=>x!==r);markS();render();return}
   if(a==='sp-go'){location.hash='#special';setTimeout(()=>{$('#sp-m').focus()},60);return}
   if(a==='sp-cancel'){spEdit=null;$('#sp-m').value='';$('#sp-a').value='';$('#sp-n').value='';spForm();return}
   if(a==='sp-edit'||a==='sp-del'){const id=e.target.closest('[data-spid]')?.dataset.spid,x=S.special.find(v=>v.id===id);if(!x)return;
