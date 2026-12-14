@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="app-ver" content="v202612141056">
+<meta name="app-ver" content="v202612141102">
 <meta name="robots" content="noindex,nofollow">
 <title>곤패밀리 자산 노트</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
@@ -292,6 +292,9 @@ h1 .ttl{all:unset;cursor:pointer;font:inherit;color:inherit;border-radius:8px}h1
 </section>
 
 <style>
+.pncs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}.pnc{--pnc:#7c5cff;background:var(--card);border-radius:14px;padding:14px 16px;display:grid;gap:6px;align-content:start}.pnc .pnt{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;align-items:baseline}.pnc strong{font-size:22px}.pnc svg{width:100%;height:40px;display:block}.pnc p{margin:0;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;font-size:14px}.pnc p>span:first-child{color:var(--mute)}.pnc button{margin-top:4px;min-height:38px;font-size:14px}
+#pens .xscroll{max-height:none}#pn-sum b{white-space:normal}#pn-sum b small{font-size:.65em;white-space:nowrap}@media(max-width:600px){#pens .hd{display:grid}#pn-sum{max-width:none!important}#pn-sum b{font-size:19px}}
+.pnh{min-width:720px;width:100%}.pnh th,.pnh td{white-space:nowrap}.pnh tr.on td{background:color-mix(in srgb,#7c5cff 9%,var(--bg));font-weight:600}
 .add.pnf{grid-template-columns:minmax(0,1fr) 10em 11em 10em auto}.add.ppayf{grid-template-columns:10em 11em minmax(0,1fr) auto}
 .phead{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;align-items:end}.phead label{font-size:13px;color:var(--mute);display:grid;gap:4px}
 .pst{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.pst div{background:var(--card);border-radius:12px;padding:10px 12px}.pst b{display:block;font-size:19px}
@@ -300,6 +303,7 @@ h1 .ttl{all:unset;cursor:pointer;font:inherit;color:inherit;border-radius:8px}h1
 <section id="pens" class="band" hidden>
   <div class="wrap" style="display:grid;gap:18px">
     <div class="hd" style="margin:0"><h2 style="margin:0">연금 현황</h2><div class="stats" id="pn-sum" style="margin:0;flex:1;max-width:760px"></div></div>
+    <div class="box" id="pn-link" hidden></div>
     <div class="box" id="pn-tax"></div>
     <div id="pn-list" style="display:grid;gap:16px"></div>
     <form class="add pnf" id="pnf">
@@ -309,7 +313,7 @@ h1 .ttl{all:unset;cursor:pointer;font:inherit;color:inherit;border-radius:8px}h1
       <label>가입일<input name="s" type="date"></label>
       <button class="pri" type="submit">연금 추가</button>
     </form>
-    <p class="small mute" style="margin:0">계좌마다 납입할 때 납입 기록을 더하고, 가끔 증권사·은행 앱에서 본 평가금액을 고치면 수익과 수익률이 계산됩니다. 국민연금은 평가금액 대신 예상 월 수령액만 적어 두어도 됩니다. ‘자산 기록’ 탭의 ‘연금 평가액 반영’을 누르면 평가금액이 연금 분류 항목에 들어갑니다.</p>
+    <p class="small mute" style="margin:0">계좌마다 납입할 때 납입 기록을 더하고, 평가금액과 비교해 수익과 수익률이 계산됩니다. 자산 기록에 없는 연금은 위에서 따로 추가하세요. 국민연금은 평가금액 대신 예상 월 수령액만 적어 두어도 됩니다. ‘자산 기록’ 탭의 ‘연금 평가액 반영’을 누르면 평가금액이 연금 분류 항목에 들어갑니다.</p>
   </div>
 </section>
 
@@ -724,13 +728,13 @@ function rDash(){
   $('#dln').innerHTML=S.loans.length?S.loans.map(l=>{const P=num(l.p),pd=lPaid(l),r=P?pd/P:0,rem=Math.max(P-pd,0),mp=num(l.mp),n=rem<=0?0:mp?Math.ceil(rem/mp-0.01):null,lp=(l.pay||[]).map(x=>x.d.slice(0,7)).sort().pop()||THIS,ed=n?addM(lp,n):null;
     const bd=n===0?`<em class="lbdg done">상환 완료</em>`:n?`<em class="lbdg${n<=6?' soon':''}">완료까지 <b>${n}개월</b><small>${ymL(ed)}</small></em>`:'';
     return `<div class="row"><span class="lnm">${esc(l.n)}${bd}</span><div class="bar"><i class="d" style="width:${Math.min(100,r*100).toFixed(1)}%"></i></div><span class="num r">남은 ${fwc(Math.max(P-pd,0))} · 상환 ${pc(r)}</span></div>`}).join(''):'<p class="mute">대출 현황 탭에서 대출을 등록하면 상환 진행이 보입니다.</p>';
-  const PS=S.pensions,mx=Math.max(1,...PS.map(p=>num(p.v))),pbm=bYm(),pc0=(peek(cur)?.snap||[]).filter(r=>r.c==='연금'),pb0=((pbm&&peek(pbm)?.snap)||[]).filter(r=>r.c==='연금');
+  const PS=S.pensions,mx=Math.max(1,...PS.map(pV)),pbm=bYm(),pc0=(peek(cur)?.snap||[]).filter(r=>r.c==='연금'),pb0=((pbm&&peek(pbm)?.snap)||[]).filter(r=>r.c==='연금');
   const pnames=[...new Set([...pc0,...pb0].map(r=>r.n))],psum=(L,n)=>L.filter(r=>r.n===n).reduce((x,r)=>x+num(r.a),0);
   const prow=(k,x,y,bold)=>{const d=y-x;return `<tr${bold?' style="font-weight:700"':''}><td>${k}</td><td class="num r">${pbm?fm(x):'–'}</td><td class="num r">${fm(y)}</td><td class="num r">${!pbm?'–':d===0?'<span class="mute">–</span>':`<span class="${d>0?'up':'dn'}">${d>0?'+':'-'}${fm(Math.abs(d))}</span>`}</td><td class="num r">${!pbm?'–':x?(d>=0?'+':'')+pc(d/Math.abs(x)):'신규'}</td></tr>`};
   const ptx=pnames.reduce((x,n)=>x+psum(pb0,n),0),pty=pnames.reduce((x,n)=>x+psum(pc0,n),0);
   $('#dpn-s').textContent=pnames.length?(pbm?`${ymL(pbm)} → ${ymL(cur)}${bFb?" · 기준 월 기록이 없어 가장 오래된 기록과 비교":""}`:'비교할 기준 월 기록 없음'):'';
   $('#dpn').innerHTML=(pnames.length?`<table class="stack"><thead><tr><th>연금</th><th class="r">${pbm?ymL(pbm):'기준 월'}</th><th class="r">${ymL(cur)}</th><th class="r">증감</th><th class="r">증감률</th></tr></thead><tbody>${pnames.map(n=>prow(esc(n),psum(pb0,n),psum(pc0,n))).join('')}${prow('연금 합계',ptx,pty,1)}</tbody></table>`:'<p class="mute">자산 기록에 연금 분류 항목을 적으면 기준 월과 비교해 보여 줍니다.</p>')
-    +(PS.length?`<div class="small mute" style="margin:14px 0 4px">연금 현황 탭 등록 계좌 · 올해 세액공제 대상 납입 ${fwc(taxBase(cur.slice(0,4)).cap)} / 900만원</div>`+PS.map(p=>{const v=num(p.v),pd=pPaid(p),g=v-pd;return `<div class="row"><span>${esc(p.n)}</span><div class="bar"><i style="width:${(v/mx*100).toFixed(1)}%"></i></div><span class="num r">${v?fwc(v):'평가액 없음'}${v&&pd?` · <span class="${g>=0?'up':'dn'}">${g>=0?'+':''}${pc(g/pd)}</span>`:''}</span></div>`}).join(''):'');
+    +(PS.length?`<div class="small mute" style="margin:14px 0 4px">연금 현황 탭 등록 계좌 · 올해 세액공제 대상 납입 ${fwc(taxBase(cur.slice(0,4)).cap)} / 900만원</div>`+PS.map(p=>{const v=pV(p),pd=pOk(p)?pTot(p):0,g=v-pd;return `<div class="row"><span>${esc(p.n)}</span><div class="bar"><i style="width:${(v/mx*100).toFixed(1)}%"></i></div><span class="num r">${v?fwc(v):'평가액 없음'}${v&&pd?` · <span class="${g>=0?'up':'dn'}">${g>=0?'+':''}${pc(g/pd)}</span>`:''}</span></div>`}).join(''):'');
   drawNW();drawFL();
 }
 function alerts(){
@@ -933,7 +937,7 @@ function rYmp(){
 function rAssets(){rYmp();
   const bm=bYm(),rows=peek(cur)?.snap||[],pm=(bm&&peek(bm)?.snap)||[],lk=!!peek(cur)?.closed,ds=lk?' disabled':'';
   $('#a-dh').textContent=bLab()+' 대비';const pp=peek(addM(cur,-1))?.snap||[];
-  $('#a-copy').hidden=lk||!prevData(cur);$('#a-copy').title=prevData(cur)?ymL(prevData(cur))+' 기록을 이번 달로 복사':'';$('#a-add').hidden=lk;$('#a-pn').hidden=lk||!S.pensions.some(p=>num(p.v));
+  $('#a-copy').hidden=lk||!prevData(cur);$('#a-copy').title=prevData(cur)?ymL(prevData(cur))+' 기록을 이번 달로 복사':'';$('#a-add').hidden=lk;$('#a-pn').hidden=lk||!S.pensions.some(p=>num(p.v)&&!pSnap(cur).has(pKey(p.n)));
   const won=r=>{const a=num(r.a);return r.w!=null&&Math.round(num(r.w)/10000)===a?num(r.w):a*10000};
   const tr=r=>`<tr class="item" style="--gc:var(${CCOL[r.c]||'--slate'})" data-id="${esc(r.id)}"><td><input data-f="n"${ds} value="${esc(r.n)}" aria-label="계좌·항목 이름"></td><td><select data-f="c"${ds} aria-label="분류">${ACATS.map(c=>`<option${c===r.c?' selected':''}>${c}</option>`).join('')}</select></td><td><input data-f="a"${ds} class="num" style="text-align:right" inputmode="numeric" value="${won(r).toLocaleString()}" aria-label="금액 원 단위" placeholder="원"><div class="small mute num r wm">= ${fm(num(r.a))}원</div></td><td class="num r dl">${delta(r,pm)}</td><td><button data-act="del-acct"${ds} aria-label="삭제">삭제</button></td></tr>`;
   const cats=[...ACATS,...new Set(rows.map(r=>r.c).filter(c=>!ACATS.includes(c)))];
@@ -979,6 +983,13 @@ function rLoans(){
       <table class="stack"><thead><tr><th>상환일</th><th class="r">원금 상환</th><th class="r">이자</th><th class="r">상환 후 남은 금액</th><th>메모</th><th></th></tr></thead><tbody>${rows.length?rows.slice(0,12).map(x=>`<tr data-pid="${esc(x.id)}"><td class="num">${esc(x.d)}</td><td class="num r">${fw(num(x.a))}</td><td class="num r">${num(x.i)?fw(num(x.i)):'–'}</td><td class="num r">${fw(Math.max(x.run,0))}</td><td>${esc(x.m)}</td><td><button data-act="pay-del"${peek(x.d.slice(0,7))?.closed?' disabled':''}>삭제</button></td></tr>`).join(''):'<tr><td colspan="6" class="mute" style="padding:14px 8px">아직 상환 기록이 없습니다.</td></tr>'}</tbody></table>${rows.length>12?`<details><summary class="small mute" style="cursor:pointer">이전 상환 기록 ${rows.length-12}건 더 보기</summary><table class="stack"><tbody>${rows.slice(12).map(x=>`<tr data-pid="${esc(x.id)}"><td class="num">${esc(x.d)}</td><td class="num r">${fw(num(x.a))}</td><td class="num r">${num(x.i)?fw(num(x.i)):'–'}</td><td class="num r">${fw(Math.max(x.run,0))}</td><td>${esc(x.m)}</td><td><button data-act="pay-del"${peek(x.d.slice(0,7))?.closed?' disabled':''}>삭제</button></td></tr>`).join('')}</tbody></table></details>`:''}
     </div>`}).join(''):'<p class="mute" style="margin:0">등록된 대출이 없습니다. 아래에서 대출을 추가하세요.</p>';
 }
+const pKey=n=>String(n||'').replace(/\([^)]*\)/g,'').replace(/\s+/g,'').trim(),rWon=r=>{const a=num(r.a);return r.w!=null&&Math.round(num(r.w)/10000)===a?num(r.w):a*10000};
+const pSnap=ym=>{const o=new Map();for(const r of peek(ym)?.snap||[])if(r.c==='연금'){const k=pKey(r.n),x=o.get(k);x?x.v+=rWon(r):o.set(k,{n:r.n,v:rWon(r)})}return o};
+const pYms=()=>Object.keys(S.months).filter(m=>m<=cur&&pSnap(m).size).sort();
+const pCur=()=>{const m=pYms().pop();return m?pSnap(m):new Map()};
+const pV=p=>pCur().get(pKey(p.n))?.v??num(p.v);
+const pTot=p=>num(p.o)+pPaid(p),pOk=p=>!!pV(p)&&!!pTot(p)&&(num(p.o)>0||!pCur().has(pKey(p.n)));
+const pKind=n=>/IRP/i.test(n)?'IRP':/연금저축/.test(n)?'연금저축':/보험/.test(n)?'개인연금보험':/국민연금/.test(n)?'국민연금':/DB/.test(n)?'퇴직연금(DB)':/퇴직|DC/.test(n)?'퇴직연금(DC)':'기타';
 const PK=['연금저축','IRP','퇴직연금(DC)','퇴직연금(DB)','국민연금','개인연금보험','기타'];
 const pPaid=(p,y)=>(p.pay||[]).filter(x=>!y||x.d.slice(0,4)===y).reduce((a,x)=>a+num(x.a),0);
 function taxBase(y){let ps=0,ir=0;for(const p of S.pensions){if(p.k==='연금저축')ps+=pPaid(p,y);else if(p.k==='IRP')ir+=pPaid(p,y)}return{ps,ir,cap:Math.min(Math.min(ps,6e6)+ir,9e6)}}
@@ -1020,26 +1031,38 @@ function rKids(){
   kSum();
 }
 function rPens(){
-  const P=S.pensions,yr=cur.slice(0,4),tv=P.reduce((a,p)=>a+num(p.v),0),tp=P.reduce((a,p)=>a+pPaid(p),0),ty=P.reduce((a,p)=>a+pPaid(p,yr),0),gb=P.filter(p=>num(p.v)&&pPaid(p)),gv=gb.reduce((a,p)=>a+num(p.v)-pPaid(p),0),gp=gb.reduce((a,p)=>a+pPaid(p),0);
-  $('#pn-sum').innerHTML=[['평가금액 합계',fwc(tv)],['누적 납입',fwc(tp)],['평가 손익',gp?`${gv>=0?'+':'-'}${fwc(Math.abs(gv))} (${gv>=0?'+':''}${pc(gv/gp)})`:'–'],[`${yr}년 납입`,fwc(ty)]].map(([k,v])=>`<div><span class="small mute">${k}</span><b class="num">${v}</b></div>`).join('');
+  const P=S.pensions,yr=cur.slice(0,4),Y=pYms(),lm=Y.at(-1),pm=Y.at(-2),C=pCur(),B=pm?pSnap(pm):new Map(),keys=new Set(P.map(p=>pKey(p.n))),only=P.filter(p=>!C.has(pKey(p.n))),sumM=o=>[...o.values()].reduce((a,x)=>a+x.v,0);
+  const sT=sumM(C),tv=sT+only.reduce((a,p)=>a+num(p.v),0),ty=P.reduce((a,p)=>a+pPaid(p,yr),0),f0=Y.find(m=>m.slice(0,4)===lm?.slice(0,4));
+  const gb=P.filter(pOk),gv=gb.reduce((a,p)=>a+pV(p)-pTot(p),0),gp=gb.reduce((a,p)=>a+pTot(p),0);
+  const df=(d,b)=>d===0?'<span class="mute">변동 없음</span>':`<span class="${d>0?'up':'dn'}">${d>0?'+':'-'}${fwc(Math.abs(d))}</span>${b?` <small class="mute">${d>0?'+':''}${pc(d/b)}</small>`:''}`;
+  $('#pn-sum').innerHTML=[['평가금액 합계'+(lm&&lm!==cur?` · ${ymL(lm)}`:''),fwc(tv)],[pm?`${ymL(pm)} 대비`:'직전 기록 대비',pm?df(sT-sumM(B),sumM(B)):'–'],[f0&&f0!==lm?`${ymL(f0)} 대비`:'연초 대비',f0&&f0!==lm?df(sT-sumM(pSnap(f0)),sumM(pSnap(f0))):'–'],gp?['평가 손익',df(gv,gp)]:[`${yr}년 납입`,ty?fwc(ty):'기록 없음']].map(([k,v])=>`<div><span class="small mute">${k}</span><b class="num">${v}</b></div>`).join('');
+  // linked from the asset tab
+  const Y12=Y.slice(-12),H=Y12.map(m=>[m,pSnap(m)]),cols=[...new Set(H.flatMap(([,o])=>[...o.keys()]))].sort((x,y)=>(C.get(y)?.v||0)-(C.get(x)?.v||0)),nm=k=>C.get(k)?.n||[...H].reverse().find(([,o])=>o.has(k))[1].get(k).n;
+  const spark=k=>{const v=H.filter(([,o])=>o.has(k)).map(([,o])=>o.get(k).v);if(v.length<2)return'';const lo=Math.min(...v),hi=Math.max(...v),X=i=>3+194*i/(v.length-1),YY=x=>hi===lo?20:36-32*(x-lo)/(hi-lo),p=v.map((x,i)=>X(i).toFixed(1)+','+YY(x).toFixed(1)).join(' ');return `<svg viewBox="0 0 200 40" preserveAspectRatio="none" aria-hidden="true"><polyline points="${p}" fill="none" stroke="var(--pnc)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`};
+  $('#pn-link').hidden=!lm;
+  $('#pn-link').innerHTML=!lm?'':`<div class="hd" style="margin:0 0 12px"><h3 style="margin:0">계좌별 평가금액</h3><span class="small mute">${ymL(lm)} 자산 기록에서 자동으로 가져왔어요</span></div>
+    <div class="pncs">${cols.filter(k=>C.has(k)).map(k=>{const x=C.get(k),b=B.get(k),fm0=H.find(([,o])=>o.has(k)),fv=fm0[1].get(k).v;return `<div class="pnc"><div class="pnt"><b>${esc(x.n)}</b><span class="small mute">비중 ${pc(x.v/(sT||1))}</span></div><strong class="num">${fwc(x.v)}</strong>${spark(k)}<p><span>${pm?ymL(pm)+' 대비':'직전 대비'}</span><span class="num">${b?df(x.v-b.v,b.v):'새 항목'}</span></p><p><span>${ymL(fm0[0])} 대비</span><span class="num">${fm0[0]===lm?'–':df(x.v-fv,fv)}</span></p>${keys.has(k)?'<span class="small mute">아래에서 납입을 관리하고 있어요</span>':`<button type="button" data-act="pn-link" data-k="${esc(k)}">납입 기록 시작</button>`}</div>`}).join('')}</div>
+    <h3 style="margin:20px 0 8px">월별 연금 추이</h3><div class="xscroll"><table class="pnh"><thead><tr><th>월</th>${cols.map(k=>`<th class="r">${esc(nm(k))}</th>`).join('')}<th class="r">합계</th><th class="r">직전 대비</th></tr></thead><tbody>${H.map(([m,o],i)=>{const t=sumM(o),pt=i?sumM(H[i-1][1]):null;return `<tr${m===lm?' class="on"':''}><td>${ymL(m)}</td>${cols.map(k=>`<td class="num r">${o.has(k)?fwc(o.get(k).v):'–'}</td>`).join('')}<td class="num r"><b>${fwc(t)}</b></td><td class="num r">${pt==null?'–':t===pt?'<span class="mute">–</span>':`<span class="${t>pt?'up':'dn'}">${t>pt?'+':'-'}${fwc(Math.abs(t-pt))}</span>`}</td></tr>`}).reverse().join('')}</tbody></table></div>
+    <p class="small mute" style="margin:10px 0 0">증감에는 새로 넣은 돈과 뺀 돈도 포함돼 있어서 수익률과는 달라요. 금액은 ‘자산 기록’ 탭에서 고치면 여기도 바뀌어요.</p>`;
   const t=taxBase(yr),r=t.cap/9e6;
   $('#pn-tax').innerHTML=`<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;align-items:baseline"><b>${yr}년 세액공제 대상 납입</b><span class="num">${fw(t.cap)} / 9,000,000원 · 남은 한도 ${fw(9e6-t.cap)}</span></div>
     <div class="bar" style="margin:10px 0 8px"><i class="${r>=1?'':'d'}" style="width:${Math.min(100,r*100).toFixed(1)}%"></i></div>
     <div class="small mute">연금저축 ${fw(t.ps)} (한도 600만원) · IRP ${fw(t.ir)} · 합산 한도 900만원. 예상 세액공제 약 ${fw(t.cap*.132)}~${fw(t.cap*.165)} (총급여 5,500만원 이하 16.5%, 초과 13.2%)</div>`;
   const dd=cur===THIS?TODAY:cur+'-01';
   $('#pn-list').innerHTML=P.length?P.map(p=>{
-    const v=num(p.v),pd=pPaid(p),g=v-pd;let run=0;
+    const lk=C.has(pKey(p.n)),v=pV(p),pd=pTot(p),ok=pOk(p),g=v-pd;let run=num(p.o);
     const rows=(p.pay||[]).slice().sort((a,b)=>a.d.localeCompare(b.d)).map(x=>{run+=num(x.a);return{...x,run}}).reverse();
     return `<div class="box ln" data-pid="${esc(p.id)}">
       <div class="phead">
         <label>연금 이름<input data-pf="n" value="${esc(p.n)}"></label>
         <label>종류<select data-pf="k">${PK.map(k=>`<option${k===p.k?' selected':''}>${k}</option>`).join('')}</select></label>
-        <label>현재 평가금액(원)<input data-pf="v" class="num money" inputmode="numeric" value="${v?v.toLocaleString():''}" placeholder="0"></label>
-        <label>평가 기준일<input data-pf="vd" type="date" value="${esc(p.vd||'')}"></label>
+        ${lk?`<label>현재 평가금액(원)<input class="num" value="${v.toLocaleString()}" disabled title="자산 기록에서 자동으로 가져와요"></label><label>평가 기준 (자산 기록)<input value="${ymL(lm)}" disabled></label>`:`<label>현재 평가금액(원)<input data-pf="v" class="num money" inputmode="numeric" value="${v?v.toLocaleString():''}" placeholder="0"></label>
+        <label>평가 기준일<input data-pf="vd" type="date" value="${esc(p.vd||'')}"></label>`}
+        <label>기존 납입 원금(원)<input data-pf="o" class="num money" inputmode="numeric" value="${num(p.o)?num(p.o).toLocaleString():''}" placeholder="기록 시작 전까지"></label>
         <label>예상 월 수령액(원)<input data-pf="e" class="num money" inputmode="numeric" value="${num(p.e)?num(p.e).toLocaleString():''}" placeholder="선택"></label>
         <button data-act="pn-del">연금 삭제</button>
       </div>
-      <div class="pst"><div><span class="small mute">누적 납입</span><b class="num">${fw(pd)}</b></div><div><span class="small mute">평가금액</span><b class="num">${v?fw(v):'–'}</b></div><div><span class="small mute">평가 손익</span><b class="num ${v&&pd?(g>=0?'up':'dn'):''}">${v&&pd?(g>=0?'+':'-')+fw(Math.abs(g)):'–'}</b></div><div><span class="small mute">수익률</span><b class="num ${v&&pd?(g>=0?'up':'dn'):''}">${v&&pd?(g>=0?'+':'')+pc(g/pd):'–'}</b></div></div>
+      <div class="pst"><div><span class="small mute">누적 납입</span><b class="num">${fw(pd)}</b></div><div><span class="small mute">평가금액</span><b class="num">${v?fw(v):'–'}</b></div><div><span class="small mute">평가 손익</span><b class="num ${ok?(g>=0?'up':'dn'):''}">${ok?(g>=0?'+':'-')+fw(Math.abs(g)):'–'}</b></div><div><span class="small mute">수익률</span><b class="num ${ok?(g>=0?'up':'dn'):''}">${ok?(g>=0?'+':'')+pc(g/pd):'–'}</b></div></div>${lk&&!num(p.o)?'<p class="small mute" style="margin:0">‘기존 납입 원금’을 적으면 평가 손익과 수익률이 계산돼요.</p>':''}
       <form class="add ppayf">
         <label>납입일<input name="d" type="date" value="${dd}" required></label>
         <label>납입액(원)<input name="a" class="num money" inputmode="numeric" placeholder="0"></label>
@@ -1047,7 +1070,7 @@ function rPens(){
         <button class="pri" type="submit">납입 추가</button>
       </form>
       <table class="stack"><thead><tr><th>납입일</th><th class="r">납입액</th><th class="r">누적 납입</th><th>메모</th><th></th></tr></thead><tbody>${rows.length?rows.map(x=>`<tr data-xid="${esc(x.id)}"><td class="num">${esc(x.d)}</td><td class="num r">${fw(num(x.a))}</td><td class="num r">${fw(x.run)}</td><td>${esc(x.m)}</td><td><button data-act="ppay-del"${peek(x.d.slice(0,7))?.closed?' disabled':''}>삭제</button></td></tr>`).join(''):'<tr><td colspan="5" class="mute" style="padding:14px 8px">아직 납입 기록이 없습니다.</td></tr>'}</tbody></table>
-    </div>`}).join(''):'<p class="mute" style="margin:0">등록된 연금이 없습니다. 아래에서 연금저축·IRP·퇴직연금·국민연금 등을 추가하세요.</p>';
+    </div>`}).join(''):`<p class="mute" style="margin:0">${lm?'세액공제 한도는 납입액을 적어야 계산돼요. 위 계좌의 ‘납입 기록 시작’을 누르면 납입액을 적을 수 있어요.':'등록된 연금이 없습니다. 아래에서 연금저축·IRP·퇴직연금·국민연금 등을 추가하세요.'}</p>`;
   const ks=$('#pnf').elements.k;if(!ks.options.length)ks.innerHTML=PK.map(k=>`<option>${k}</option>`).join('');
 }
 function catOpts(){const t=$('#t-t').value;$('#t-c').innerHTML=(t==='in'?ICATS:ECATS).map(c=>`<option>${c}</option>`).join('')}
@@ -1203,6 +1226,7 @@ document.addEventListener('click',e=>{
     if(!d||typeof d.months!=='object'){$('#rs-msg').textContent='백업 내용이 아닙니다.';return}
     const n=norm(d);Object.assign(S.months,n.months);if(d.budget)Object.assign(S.budget,d.budget);if(d.th)Object.assign(S.th,d.th);if(Array.isArray(d.loans))S.loans=n.loans;if(Array.isArray(d.pensions))S.pensions=n.pensions;if(d.kids)S.kids=n.kids;if(Array.isArray(d.estate))S.estate=n.estate;
     put();$('#rs').value='';$('#rs-msg').textContent='복원했습니다.';render();return}
+  if(a==='pn-link'){if(!guardS())return;const k=b.dataset.k,x=pCur().get(k);if(!x||S.pensions.some(p=>pKey(p.n)===k))return;const id=uid();S.pensions.push({id,n:x.n,k:pKind(x.n),v:0,vd:'',s:'',e:0,pay:[]});markS();render();const el=$(`[data-pid="${id}"]`);el?.scrollIntoView({behavior:'smooth',block:'center'});toast(`‘${x.n}’ 납입 기록을 시작했어요. 납입일과 금액을 적어 주세요.`);return}
   if(a==='pn-del'){if(!guardS())return;const id=b.closest('[data-pid]').dataset.pid,i=S.pensions.findIndex(x=>x.id===id);if(i<0)return;const [it]=S.pensions.splice(i,1);markS();render();
     toast(`‘${it.n}’ 연금 삭제됨`,()=>{S.pensions.splice(i,0,it);markS();render()});return}
   if(a==='ppay-del'){const p=S.pensions.find(x=>x.id===b.closest('[data-pid]').dataset.pid);if(!p)return;const xid=b.closest('tr').dataset.xid,i=p.pay.findIndex(x=>x.id===xid);if(i<0||!guard(p.pay[i].d.slice(0,7)))return;
@@ -1241,7 +1265,7 @@ document.addEventListener('click',e=>{
   if(a==='copy-prev'){if(!guard())return;const pm=prevData(cur);if(!pm)return;const has=(peek(cur)?.snap||[]).some(r=>num(r.a));
     if(has&&!confirm(`${ymL(cur)}에 이미 입력한 금액이 있어요.\n${ymL(pm)} 데이터로 바꿀까요? (지금 입력된 ${ymL(cur)} 자산 기록은 덮어써집니다)`))return;
     M(cur).snap=peek(pm).snap.map(r=>({...r,id:uid()}));markM(cur);render();toast(`${ymL(pm)} 데이터를 복사했어요. 바뀐 금액만 고치세요.`);return}
-  if(a==='pn-sync'){const sn=M(cur).snap;for(const p of S.pensions){const v=num(p.v);if(!v)continue;const a=Math.round(v/10000),r=sn.find(x=>x.c==='연금'&&x.n===p.n);if(r)r.a=a;else sn.push({id:uid(),n:p.n,c:'연금',a})}markM(cur);render();toast('연금 평가금액을 연금 분류 항목에 반영했습니다.');return}
+  if(a==='pn-sync'){const sn=M(cur).snap;for(const p of S.pensions){const v=num(p.v);if(!v||pSnap(cur).has(pKey(p.n)))continue;const a=Math.round(v/10000),r=sn.find(x=>x.c==='연금'&&x.n===p.n);if(r)r.a=a;else sn.push({id:uid(),n:p.n,c:'연금',a})}markM(cur);render();toast('연금 평가금액을 연금 분류 항목에 반영했습니다.');return}
   if(a==='ln-sync'){const end=cur+'-31';if(!S.loans.some(l=>l.n==='회사주택대출'))M(cur).snap=M(cur).snap.filter(x=>!(x.c==='부채'&&x.n==='회사주택대출'));const sn=M(cur).snap;for(const l of S.loans){const v=Math.round(Math.max(lRem(l,end),0)/10000),r=sn.find(x=>x.c==='부채'&&x.n===l.n);if(r)r.a=v;else sn.push({id:uid(),n:l.n,c:'부채',a:v})}markM(cur);render();toast(`${ymL(cur)} 말 기준 대출 남은 금액을 부채 항목에 반영했습니다.`);return}
   const id=b.closest('tr')?.dataset.id;
   if(a==='del-acct'||a==='del-tx'){const m=M(cur),k=a==='del-acct'?'snap':'tx',i=m[k].findIndex(x=>x.id===id);if(i<0)return;const [it]=m[k].splice(i,1),ym=cur;markM(cur);render();
@@ -1260,7 +1284,7 @@ document.addEventListener('change',e=>{
     if(k==='buy'||k==='px'){e[k]=Math.round(num(t.value));t.value=e[k]?e[k].toLocaleString():''}else e[k]=t.value.trim();markS();const er=t.closest('.est').querySelector('.eres');if(er)er.innerHTML=estRes(e);return}
   if(t.dataset.kf){if(!guardS())return render();const r=KM(cur).find(x=>x.id===t.closest('[data-kid]').dataset.kid);if(!r)return;const f=t.dataset.kf;
     if(f==='w'){const w=Math.round(num(t.value));r.w=w;r.a=Math.round(w/10000);t.value=w.toLocaleString();const wm=t.parentNode.querySelector('.wm');if(wm)wm.textContent='= '+fm(r.a)+'원'}else r[f]=t.value.trim();markS();kSum();return}
-  if(t.dataset.pf){if(!guardS())return render();const p=S.pensions.find(x=>x.id===t.closest('[data-pid]').dataset.pid);if(!p)return;const k=t.dataset.pf;p[k]=(k==='v'||k==='e')?num(t.value):t.value.trim();if(k==='v'&&!p.vd){p.vd=TODAY}markS();rDash();rLoansLater();return}
+  if(t.dataset.pf){if(!guardS())return render();const p=S.pensions.find(x=>x.id===t.closest('[data-pid]').dataset.pid);if(!p)return;const k=t.dataset.pf;p[k]=(k==='v'||k==='e'||k==='o')?num(t.value):t.value.trim();if(k==='v'&&!p.vd){p.vd=TODAY}markS();rDash();if(k==='o'||k==='v')setTimeout(()=>{const c=document.activeElement,q=c?.dataset?.pf,pi=c?.closest?.('[data-pid]')?.dataset.pid;if(c?.closest?.('#pn-list')&&!q){rLoansLater();return}rPens();if(q&&pi){const el=$(`[data-pid="${pi}"] [data-pf="${q}"]`);el?.focus();el?.select?.()}},0);else rLoansLater();return}
   if(t.dataset.lf){if(!guardS())return render();const l=S.loans.find(x=>x.id===t.closest('[data-lid]').dataset.lid);if(!l)return;const k=t.dataset.lf;l[k]=(k==='p'||k==='mp')?num(t.value):t.value.trim();if(k==='p'||k==='mp')t.value=num(t.value)?num(t.value).toLocaleString():'';markS();rDash();rLoansLater();return}
   if(!((t.dataset.b||t.dataset.th)?guardS():guard())){render();return}
   if(t.dataset.f){const r=M(cur).snap.find(x=>x.id===t.closest('tr').dataset.id);if(!r)return;if(t.dataset.f==='a'){const w=Math.round(num(t.value));r.w=w;r.a=Math.round(w/10000);t.value=w.toLocaleString();const wm=t.parentNode.querySelector('.wm');if(wm)wm.textContent='= '+fm(r.a)+'원'}else r[t.dataset.f]=t.value;
