@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="app-ver" content="v202612141129">
+<meta name="app-ver" content="v202612141251">
 <meta name="robots" content="noindex,nofollow">
 <title>곤패밀리 자산 노트</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
@@ -295,11 +295,16 @@ h1 .ttl{all:unset;cursor:pointer;font:inherit;color:inherit;border-radius:8px}h1
 .pncs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}.pnc{--pnc:#7c5cff;background:var(--card);border-radius:14px;padding:14px 16px;display:grid;gap:6px;align-content:start}.pnc .pnt{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;align-items:baseline}.pnc strong{font-size:22px}.pnc svg{width:100%;height:40px;display:block}.pnc p{margin:0;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;font-size:14px}.pnc p>span:first-child{color:var(--mute)}.pnc button{margin-top:4px;min-height:38px;font-size:14px}
 #pens .xscroll{max-height:none}#pn-sum b{white-space:normal}#pn-sum b small{font-size:.65em;white-space:nowrap}@media(max-width:600px){#pens .hd{display:grid}#pn-sum{max-width:none!important}#pn-sum b{font-size:19px}}
 .fxh{display:flex;align-items:center;gap:12px}.fxh button{min-height:38px;padding:0 16px;font-weight:700}
-.fxg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px;align-items:start}
+.fxg{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.fgs{display:grid;gap:10px;margin-top:12px}.fgr{background:var(--bg);border-radius:12px;display:grid;grid-template-columns:170px minmax(0,1fr);overflow:hidden}
+.fgr>h5{margin:0;padding:14px 16px;display:flex;flex-direction:column;gap:2px;font-size:15px;border-right:1px solid var(--line)}.fgr>h5 .num{font-size:18px;font-weight:800}.fgr>h5 small{font-size:13px;font-weight:500;color:var(--mute)}
+.fgi{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));column-gap:32px;padding:0 18px;min-width:0;overflow:hidden}
+.fgi p{margin:-1px 0 0;min-height:44px;padding:6px 0;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:15px;border-top:1px solid var(--line)}.fgi p>span:first-child{min-width:0;overflow-wrap:anywhere}.fgi p small{font-size:13px;color:var(--mute);margin-left:7px;white-space:nowrap}.fgi p .num{font-weight:700;white-space:nowrap}.fgi p .num.z{color:var(--mute);font-weight:500}
+@media(max-width:700px){.fgr{grid-template-columns:minmax(0,1fr)}.fgr>h5{flex-direction:row;align-items:baseline;gap:8px;padding:11px 14px;border-right:0;border-bottom:1px solid var(--line)}.fgr>h5 .num{margin-left:auto;font-size:16px;order:3}.fgi{padding:0 14px}.fxs .fxt strong{margin-left:auto}}
 .fxs{--fc:var(--c2);background:var(--card);border-radius:14px;padding:14px 16px;border-left:5px solid var(--fc);min-width:0}.fxs.cash{--fc:var(--c1)}
-.fxs .fxt{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px}.fxs .fxt b{font-size:16px;margin-right:8px}.fxs .fxt strong{font-size:19px}
+.fxs .fxt{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px}.fxs .fxt b{font-size:18px;margin-right:8px}.fxs .fxt strong{font-size:22px}
 .svt{font-style:normal;font-size:11.5px;font-weight:700;color:#fff;background:#6a4ce0;border-radius:999px;padding:1px 7px;margin-left:6px;white-space:nowrap}
-.fet{display:grid;gap:8px;margin:12px 0}.fer{display:grid;grid-template-columns:6.6em minmax(0,1fr) 7.6em auto;gap:6px;align-items:center}.fer input:not([type=checkbox]),.fer select{width:100%;min-width:0;padding:7px 8px;font-size:14px;min-height:40px;background:var(--bg)}.fer [data-ff=a]{text-align:right}.fer button{min-height:40px;padding:0 10px;font-size:13px}
+.fet{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,480px),1fr));align-items:start;gap:10px 28px;margin:12px 0}.fer{display:grid;grid-template-columns:6.6em minmax(0,1fr) 7.6em auto;gap:6px;align-items:center}.fer input:not([type=checkbox]),.fer select{width:100%;min-width:0;padding:7px 8px;font-size:14px;min-height:40px;background:var(--bg)}.fer [data-ff=a]{text-align:right}.fer button{min-height:40px;padding:0 10px;font-size:13px}
 .fec{grid-column:2/-1;display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mute);margin-top:-2px}.fec input{width:16px;height:16px;min-height:0}
 .feb{display:flex;justify-content:flex-end;gap:8px}.feb[hidden]{display:none}.feb button{min-width:84px}
 @media(max-width:480px){.fer{grid-template-columns:6.8em minmax(0,1fr) auto}.fer [data-ff=n]{grid-column:2/-1}.fer [data-ff=a]{grid-column:1/3}.fer{padding-bottom:8px;border-bottom:1px solid var(--line)}.fec{grid-column:1/-1}.feb button{flex:1}.svh .eq>div:not(.res) b{font-size:17px}}
@@ -1120,7 +1125,7 @@ function rLedger(){
   const G2=[['card','카드 고정지출',r=>r.k==='card','카드로 결제되는 고정비'],['cash','현금 자동이체',r=>r.k!=='card','통장에서 빠지는 고정비·재테크']];
   $('#fe-open').hidden=!!fxEd||lk;$$('#ledger .feb').forEach(e=>e.hidden=!fxEd);
   if(!fxEd)$('#fxm-body').innerHTML=G2.map(([g,t,ok,d])=>{const R=FL.filter(ok),by={};for(const r of R){const k=r.p||(g==='card'?'카드':'자동이체');(by[k]=by[k]||[]).push(r)}
-    return `<section class="fxs ${g}"><div class="fxt"><div><b>${t}</b><span class="small mute">${d}</span></div><strong class="num">${fw(sum(R))}</strong></div><div class="cfl">${R.length?Object.entries(by).map(([k,L2])=>`<div><h5><span>${esc(k)}</span><span class="num">${fw(sum(L2))}</span></h5>${L2.map(r=>`<p><span>${esc(r.n)}${r.k==='save'?'<em class="svt">재테크</em>':r.c?' · '+esc(r.c):''}</span><span class="num">${num(r.a)?fw(num(r.a)):'–'}</span></p>`).join('')}</div>`).join(''):'<p class="mute">항목이 없어요. ‘수정’을 눌러 추가하세요.</p>'}</div></section>`}).join('');
+    return `<section class="fxs ${g}"><div class="fxt"><div><b>${t}</b><span class="small mute">${d}</span></div><strong class="num">${fw(sum(R))}</strong></div><div class="fgs">${R.length?Object.entries(by).map(([k,L2])=>`<div class="fgr"><h5><span>${esc(k)}</span><span class="num">${fw(sum(L2))}</span>${L2.length>1?`<small>${L2.length}건</small>`:''}</h5><div class="fgi">${L2.map(r=>`<p><span>${esc(r.n)}${r.k==='save'?'<em class="svt">재테크</em>':r.c?`<small>${esc(r.c)}</small>`:''}</span><span class="num${num(r.a)?'':' z'}">${num(r.a)?fw(num(r.a)):'–'}</span></p>`).join('')}</div></div>`).join(''):'<p class="mute">항목이 없어요. ‘수정’을 눌러 추가하세요.</p>'}</div></section>`}).join('');
   else if(!$('#fxm-body').contains(document.activeElement)||!$('#fxm-body .fet'))feDraw();
   if(fxEd)feSum();
   const own=peek(cur)?.fx,diff=own&&JSON.stringify(own.map(r=>[r.n,num(r.a),r.k]))!==JSON.stringify((S.fixed||[]).map(r=>[r.n,num(r.a),r.k]));
