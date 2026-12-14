@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="app-ver" content="v202612141410">
+<meta name="app-ver" content="v202612141413">
 <meta name="robots" content="noindex,nofollow">
 <title>곤패밀리 자산 노트</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
@@ -218,7 +218,7 @@ button:disabled{opacity:.45;cursor:default}
 .agrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:start}
 .apie{display:grid;grid-template-columns:minmax(240px,420px) minmax(230px,1fr);gap:20px;align-items:center}.aleg li{font-size:15px}@media(max-width:1100px){.agrid{grid-template-columns:1fr}}.aleg li.z{opacity:.5}#pie{width:100%;max-width:400px;height:auto;display:block;overflow:visible}#pie .sides{transition:opacity .15s}#pie.hv .sides{opacity:.55}#pie path[data-c]{transition:transform .18s,opacity .15s}#pie path.on{transform:translateY(-8px)}
 #pie path{cursor:pointer;transition:opacity .15s}#pie.hv path[data-c]:not(.on){opacity:.35}
-.aleg{list-style:none;margin:0;padding:0;display:grid;gap:2px}.aleg li{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:8px;align-items:center;padding:5px 6px;border-radius:8px;cursor:default}.aleg li.on{background:var(--card)}
+.aleg{list-style:none;margin:0;padding:0;display:grid;gap:2px}.aleg li:focus-visible{outline:2px solid var(--ink)}#pie-tip{position:fixed;z-index:60;width:300px;max-width:calc(100vw - 16px);pointer-events:none;font-size:14px}#pie-tip li{padding:4px 0}.pie-tip li>span:first-child{min-width:0;overflow-wrap:anywhere}.pie-tip li .num{white-space:nowrap;text-align:right}.pie-tip li small{display:block;font-size:12px}.aleg li{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:8px;align-items:center;padding:5px 6px;border-radius:8px;cursor:default}.aleg li.on{background:var(--card)}
 .aleg i{width:12px;height:12px;border-radius:3px;display:block}.aleg .v{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}.aleg .v small{color:var(--mute);margin-left:6px}
 .asum{background:var(--card);border-radius:14px;padding:14px 16px}.asum ul{margin:0;padding-left:18px;display:grid;gap:7px;line-height:1.55}.asum b{font-variant-numeric:tabular-nums}
 @media(max-width:900px){.agrid{grid-template-columns:1fr}}@media(max-width:520px){.apie{grid-template-columns:1fr;justify-items:center}.aleg{width:100%}}
@@ -845,12 +845,12 @@ function rAlloc(t,bm,p){
    <linearGradient id="pie-gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
    <ellipse cx="${C}" cy="${CY+DEP+8}" rx="${R+6}" ry="${R*K+6}" fill="url(#pie-sh)"/><g class="sides">`;
   for(let dy=DEP;dy>=1;dy--)o+=`<g transform="translate(0 ${dy})">${sl.map(x=>`<path class="sd" data-s="${esc(x.c)}" d="${x.d}" style="fill:color-mix(in srgb,${x.col} ${dy===DEP?55:68}%,#000)"/>`).join('')}</g>`;
-  o+='</g>'+sl.map(x=>`<path data-c="${esc(x.c)}" d="${x.d}" fill="${x.col}" stroke="var(--bg)" stroke-width="1.5" stroke-linejoin="round"><title>${esc(x.c)} ${fm(t.by[x.c])}원 (${pc(t.by[x.c]/fa)})</title></path>`).join('');
+  o+='</g>'+sl.map(x=>`<path data-c="${esc(x.c)}" d="${x.d}" fill="${x.col}" stroke="var(--bg)" stroke-width="1.5" stroke-linejoin="round"></path>`).join('');
   o+=`<ellipse cx="${C}" cy="${CY}" rx="${R}" ry="${R*K}" fill="url(#pie-gl)" pointer-events="none"/><ellipse cx="${C}" cy="${CY}" rx="${r}" ry="${r*K}" fill="none" stroke="color-mix(in srgb,var(--ink) 18%,transparent)" pointer-events="none"/>`;
   for(const x of sl){const f=t.by[x.c]/ps;if(f<.06)continue;const [lx,ly]=pt(x.mid,(R+r)/2);o+=`<text x="${lx}" y="${ly+5}" text-anchor="middle" font-size="14" font-weight="800" fill="#fff" stroke="rgb(0 0 0/.35)" stroke-width="3" paint-order="stroke" pointer-events="none">${pc(f)}</text>`}
   o+=`<rect x="${C-58}" y="${CY-22}" width="116" height="46" rx="12" fill="var(--bg)" opacity=".92" pointer-events="none"/><text id="pie-k" x="${C}" y="${CY-4}" text-anchor="middle" font-size="12" fill="var(--mute)" pointer-events="none">금융자산</text><text id="pie-v" x="${C}" y="${CY+16}" text-anchor="middle" font-size="18" font-weight="800" fill="var(--ink)" pointer-events="none">${fm(fa)}</text>`;
   pie.innerHTML=o;
-  leg.innerHTML=ACATS.filter(c=>c!=='부채'&&c!=='부동산').map(c=>{const v=t.by[c]||0;return `<li data-c="${esc(c)}"${v?'':' class="z"'}><i style="background:var(${CCOL[c]||'--slate'})"></i><span>${esc(c)}</span><span class="v">${v?fm(v)+'원':'0원'}<small>${v>0?pc(v/fa):v<0?'마이너스':'기록 없음'}</small></span></li>`}).join('');
+  leg.innerHTML=ACATS.filter(c=>c!=='부채'&&c!=='부동산').map(c=>{const v=t.by[c]||0;return `<li data-c="${esc(c)}" tabindex="0"${v?'':' class="z"'}><i style="background:var(${CCOL[c]||'--slate'})"></i><span>${esc(c)}</span><span class="v">${v?fm(v)+'원':'0원'}<small>${v>0?pc(v/fa):v<0?'마이너스':'기록 없음'}</small></span></li>`}).join('');
   // summary
   const ro=w=>{const ch=w.charCodeAt(w.length-1)-0xAC00;if(ch<0||ch>11171)return w+'(으)로';const j=ch%28;return w+(j===0||j===8?'로':'으로')};
   const b=bm&&p.has?p:null,L=[],st=(t.by['국내주식']||0)+(t.by['해외주식']||0),top=pos.slice().sort((x,y)=>t.by[y]-t.by[x])[0];
@@ -946,8 +946,22 @@ $('#ppt-btn').addEventListener('click',async e=>{const btn=e.currentTarget;if(!t
   catch(err){toast('PPT를 만들지 못했어요. 인터넷 연결을 확인한 뒤 다시 눌러 주세요.')}finally{btn.disabled=false;btn.textContent=old}});
 function pieHover(c){const pie=$('#pie');if(!pie)return;pie.classList.toggle('hv',!!c);$$('#pie path').forEach(x=>x.classList.toggle('on',x.dataset.c===c));$$('#aleg li').forEach(x=>x.classList.toggle('on',x.dataset.c===c));
   const t=tot(cur),k=$('#pie-k'),v=$('#pie-v');if(!k)return;if(c&&t.by[c]!=null){k.textContent=c+' · '+(t.by[c]>0?pc(t.by[c]/t.fa):'');v.textContent=fm(t.by[c])}else{k.textContent='금융자산';v.textContent=fm(t.fa)}}
-document.addEventListener('pointerover',e=>{const x=e.target.closest?.('#pie path,#aleg li');if(x)pieHover(x.dataset.c)});
-document.addEventListener('pointerout',e=>{const x=e.target.closest?.('#pie path,#aleg li');if(x&&!e.relatedTarget?.closest?.('#pie path,#aleg li'))pieHover(null)});
+/* 자산 구성 세부 내역: 마우스는 올리면, 터치는 누르면 */
+let pieOn=null;const PIES='#pie path,#aleg li',pieC=x=>x.dataset.c||x.dataset.s;
+function pieTip(c,x,y){let el=$('#pie-tip');if(!el){el=document.createElement('div');el.id='pie-tip';el.className='nw-tip pie-tip';document.body.append(el)}
+  if(!c){el.hidden=true;pieOn=null;pieHover(null);return}
+  if(pieOn!==c||el.hidden){pieOn=c;pieHover(c);const t=tot(cur),bm=bYm(),bt=bm&&peek(bm)?tot(bm):null,v=t.by[c]||0,L=(peek(cur)?.snap||[]).filter(r=>r.c===c).slice().sort((a,b)=>num(b.a)-num(a.a)),B=(bm&&peek(bm)?.snap||[]).filter(r=>r.c===c);
+    const ch=d=>`<span class="${d>0?'up':d<0?'dn':'mute'}">${d>0?'▲ ':d<0?'▼ ':''}${d?fm(Math.abs(d))+'원':'변동 없음'}</span>`,gone=B.filter(r=>num(r.a)&&!L.some(z=>pKey(z.n)===pKey(r.n)));
+    const it=n=>B.filter(r=>pKey(r.n)===pKey(n));
+    el.innerHTML=`<div class="nt-h"><b><span class="cdot" style="background:var(${CCOL[c]||'--slate'})"></span> ${esc(c)}</b><span class="small mute">${v>0&&t.fa?'금융자산의 '+pc(v/t.fa):''}</span></div><div class="nt-big">${fm(v)}원</div>${bt?`<div class="small">${ymL(bm)} 대비 ${ch(v-(bt.by[c]||0))}</div>`:''}
+    <ul>${L.map(r=>{const p=it(r.n),d=p.length===1&&L.filter(z=>pKey(z.n)===pKey(r.n)).length===1?num(r.a)-num(p[0].a):null;return `<li><span>${esc(r.n||'이름 없음')}</span><span class="num"><b>${fm(num(r.a))}원</b><small>${[v>0&&L.length>1?pc(num(r.a)/v):'',d?ch(d):bt&&!p.length&&num(r.a)?'새 항목':''].filter(Boolean).join(' · ')}</small></span></li>`}).join('')||'<li class="mute">이번 달 기록이 없어요.</li>'}${gone.map(r=>`<li class="mute"><span>${esc(r.n)}</span><span class="num">${fm(num(r.a))}원 → 없음</span></li>`).join('')}</ul>`}
+  el.hidden=false;const w=el.offsetWidth,h=el.offsetHeight,W=document.documentElement.clientWidth,H=innerHeight;let l=x+18,tp=y+18;if(l+w>W-8)l=x-w-18;if(l<8)l=Math.max(8,Math.min(W-w-8,x-w/2));if(tp+h>H-8)tp=y-h-18;if(tp<8)tp=Math.max(8,H-h-8);el.style.left=l+'px';el.style.top=tp+'px'}
+document.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const x=e.target.closest?.(PIES);if(x)pieTip(pieC(x),e.clientX,e.clientY);else if(pieOn&&!document.activeElement?.closest?.('#aleg li:focus-visible'))pieTip(null)});
+document.addEventListener('click',e=>{const x=e.target.closest?.(PIES);if(x&&!(e.pointerType==='touch'&&pieOn===pieC(x)))pieTip(pieC(x),e.clientX,e.clientY);else if(pieOn)pieTip(null)});
+document.addEventListener('scroll',()=>{if(pieOn)pieTip(null)},{passive:true,capture:true});
+document.documentElement.addEventListener('pointerleave',e=>{if(pieOn&&e.pointerType!=='touch')pieTip(null)});
+document.addEventListener('focusin',e=>{const x=e.target.closest?.('#aleg li:focus-visible');if(x){const b=x.getBoundingClientRect();pieTip(x.dataset.c,b.left+60,b.bottom-14)}else if(pieOn)pieTip(null)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&pieOn)pieTip(null)});
 function drawFL(){
   const W=fl.clientWidth,H=fl.clientHeight;if(!W)return;const ms=[];for(let k=5;k>=0;k--){const m=addM(cur,-k);ms.push([m,flow(m)])}
   const mx=Math.max(1,...ms.map(x=>Math.max(x[1].i,x[1].o))),P={l:4,r:4,t:22,b:24},cw=(W-P.l-P.r)/6,bw=Math.min(28,cw*.3),h=H-P.t-P.b;let o='';
