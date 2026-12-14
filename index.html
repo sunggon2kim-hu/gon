@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="app-ver" content="v202612141354">
+<meta name="app-ver" content="v202612141402">
 <meta name="robots" content="noindex,nofollow">
 <title>곤패밀리 자산 노트</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
@@ -485,7 +485,7 @@ th.r,.xt th{white-space:nowrap}
 @media(prefers-color-scheme:dark){.eph img{opacity:.7;filter:brightness(.9)}}
 .est.noph{grid-template-columns:minmax(0,1fr)}.est.noph>.eph{display:none}.est.noph>*{grid-column:1}
 .deal{border-top:1px solid var(--line);padding-top:14px;margin-top:4px;display:grid;gap:12px}.deal .dh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}.deal h3{margin:0;font-size:17px}.deal .db{display:flex;gap:8px}.deal .db button{min-height:38px;padding:0 16px;font-weight:700}
-.dg{display:grid;grid-template-columns:1.25fr repeat(4,minmax(0,1fr));gap:10px}.dg>*{background:var(--card);border-radius:12px;padding:12px 14px;display:grid;gap:4px;align-content:start;font-size:14px;color:var(--mute);min-width:0}.dg b{font-size:20px;color:var(--ink);white-space:nowrap}.dg>.tt{background:var(--yel);color:#3a3000}.dg>.tt b{font-size:24px;color:#101418}.dg input{width:100%;min-width:0;text-align:right;background:var(--bg);color:var(--ink)}
+.dg{display:grid;grid-template-columns:1.25fr repeat(4,minmax(0,1fr));gap:10px}.dg>*{background:var(--card);border-radius:12px;padding:12px 14px;display:grid;gap:4px;align-content:start;font-size:14px;color:var(--mute);min-width:0}.dg b{font-size:20px;color:var(--ink);white-space:nowrap}.dg>button{border:1.5px solid transparent;text-align:left;font-weight:500;cursor:pointer;min-height:0}.dg>button:hover,.dg>button:focus-visible{border-color:currentColor}.dg i{font-style:normal;opacity:.6}.dg>.tt{background:var(--yel);color:#3a3000}.dg>.tt b{font-size:24px;color:#101418}.dg input{width:100%;min-width:0;text-align:right;background:var(--bg);color:var(--ink)}
 .dbar{display:flex;gap:2px;height:26px;border-radius:8px;overflow:hidden}.dbar i{display:block;font-style:normal;font-size:13px;font-weight:700;line-height:26px;padding:0 10px;white-space:nowrap;overflow:hidden;color:#fff;min-width:0}
 @media(min-width:701px) and (max-width:1100px){.est .ef{grid-template-columns:repeat(2,minmax(0,1fr))}.est .ef label:first-child{grid-column:1/-1}.est .ef>button{grid-column:1/-1}.est .er{grid-template-columns:1fr}.dg{grid-template-columns:repeat(2,minmax(0,1fr))}.dg>.tt{grid-column:1/-1}}
 @media(max-width:700px){.est{grid-template-columns:minmax(0,1fr)}.est>*,.est>.eph,.est>.deal{grid-column:1}.est>.eph{grid-row:auto;width:190px}.dg{grid-template-columns:repeat(2,minmax(0,1fr))}.dg>.tt{grid-column:1/-1}.dg b{font-size:16.5px}.dg>label{grid-column:1/-1;grid-template-columns:6.5em minmax(0,1fr);align-items:center;padding:8px 12px}}
@@ -1037,16 +1037,17 @@ function estRes(e){const buy=num(e.px)&&num(e.buy)?num(e.px)-num(e.buy):null,H=(
   ${H.length?`<div class="small mute">반영 기록: ${H.slice(-6).reverse().map(h=>`${ymL(h.ym)} ${wonM(h.a)}${h.d?' ('+esc(h.d)+' 거래)':''}`).join(' · ')}</div>`:''}`}
 const DLF=[['tot','총 매입금액'],['pr','매매가격'],['mid','중도금'],['bal','잔금'],['tax','세금']];let dlEd=null;
 function dealBox(e){const d=e.deal||{},ed=dlEd?.id===e.id?dlEd.v:null,has=DLF.some(([k])=>num(d[k]));
-  const head=`<div class="dh"><h3>아파트 매매 현황</h3><span class="db">${ed?'<button type="button" data-act="dl-cancel">취소</button><button type="button" class="pri" data-act="dl-save">저장</button>':'<button type="button" data-act="dl-open">수정</button>'}</span></div>`;
+  const head=`<div class="dh"><h3>아파트 매매 현황</h3><span class="db">${ed?'<button type="button" data-act="dl-cancel">취소</button><button type="button" class="pri" data-act="dl-save">저장</button>':'<button type="button" class="pri" data-act="dl-open">금액 수정</button>'}</span></div>`;
   if(ed)return head+`<div class="dg">${DLF.map(([k,t])=>`<label${k==='tot'?' class="tt"':''}>${t}(원)<input class="num money" data-dl="${k}" inputmode="numeric" placeholder="0" value="${num(ed[k])?num(ed[k]).toLocaleString():''}"></label>`).join('')}</div>`;
   if(!has)return head+'<p class="mute" style="margin:0">‘수정’을 눌러 매입금액을 적어 주세요.</p>';
   const m=num(d.mid),b=num(d.bal),t=m+b,pr=num(d.pr),g1=pr&&t?t-pr:0,g2=num(d.tot)&&pr?pr+num(d.tax)-num(d.tot):0,nt=[];
   if(g1)nt.push(`중도금과 잔금을 더하면 ${wonM(t)}으로, 매매가격보다 ${wonM(Math.abs(g1))} ${g1>0?'많아요':'적어요'}.`);
   if(g2)nt.push(`매매가격과 세금을 더하면 ${wonM(pr+num(d.tax))}으로, 총 매입금액보다 ${wonM(Math.abs(g2))} ${g2>0?'많아요':'적어요'}.`);
-  return head+`<div class="dg">${DLF.map(([k,n])=>`<div${k==='tot'?' class="tt"':''}><span>${n}</span><b class="num">${num(d[k])?wonM(d[k]):'–'}</b></div>`).join('')}</div>${m&&b?`<div class="dbar" role="img" aria-label="중도금 ${pc(m/t)}, 잔금 ${pc(b/t)}"><i style="flex:${m};background:#1f6fd0">중도금 ${pc(m/t)}</i><i style="flex:${b};background:#b8480f">잔금 ${pc(b/t)}</i></div>`:''}${nt.length?`<div class="small mute">${nt.join(' ')}</div>`:''}`}
+  return head+`<div class="dg">${DLF.map(([k,n])=>`<button type="button" data-act="dl-open" data-k="${k}"${k==='tot'?' class="tt"':''} aria-label="${n} 수정"><span>${n} <i aria-hidden="true">✎</i></span><b class="num">${num(d[k])?wonM(d[k]):'–'}</b></button>`).join('')}</div>${m&&b?`<div class="dbar" role="img" aria-label="중도금 ${pc(m/t)}, 잔금 ${pc(b/t)}"><i style="flex:${m};background:#1f6fd0">중도금 ${pc(m/t)}</i><i style="flex:${b};background:#b8480f">잔금 ${pc(b/t)}</i></div>`:''}${nt.length?`<div class="small mute">${nt.join(' ')}</div>`:''}`}
+document.addEventListener('keydown',e=>{if(!e.target.dataset?.dl||e.isComposing)return;const a=e.key==='Enter'?'dl-save':e.key==='Escape'?'dl-cancel':'';if(a){e.preventDefault();e.target.closest('.deal').querySelector(`[data-act="${a}"]`).click()}});
 document.addEventListener('input',e=>{const k=e.target.dataset?.dl;if(k&&dlEd)dlEd.v[k]=Math.round(num(e.target.value))});
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act^="dl-"]');if(!b)return;const a=b.dataset.act,e=S.estate.find(x=>x.id===b.closest('[data-eid]').dataset.eid);if(!e||!guardS())return;
-  if(a==='dl-open'){dlEd={id:e.id,v:{...(e.deal||{})}};rEst();$('[data-dl="tot"]')?.focus();return}
+  if(a==='dl-open'){dlEd={id:e.id,v:{...(e.deal||{})}};rEst();const i=$(`[data-dl="${b.dataset.k||'tot'}"]`);i?.focus();i?.select();return}
   if(a==='dl-save'&&dlEd){const n={...(e.deal||{})};for(const [k] of DLF)n[k]=num(dlEd.v[k]);e.deal=n;dlEd=null;document.activeElement?.blur();markS();render();saveAll(true);toast(tok?'매매 현황을 저장했어요.':'이 기기에 반영했어요. 다른 기기와 맞추려면 GitHub 토큰을 등록해 주세요.');return}
   dlEd=null;rEst()});
 function rEst(){$('#est').innerHTML=S.estate.map(e=>`<div class="est" data-eid="${esc(e.id)}"><div class="eph"><img src="estate-${esc(e.id)}.webp?v=3" alt="${esc(e.n)} 조감도" loading="lazy" onerror="this.closest('.est').classList.add('noph')"></div><div class="ef">
