@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="app-ver" content="v202612141052">
+<meta name="app-ver" content="v202612141056">
 <meta name="robots" content="noindex,nofollow">
 <title>곤패밀리 자산 노트</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
@@ -186,7 +186,7 @@ button:disabled{opacity:.45;cursor:default}
         <button type="button" id="ppt-btn" class="pptb">현황 PPT 다운로드</button>
         <dl class="kv"><div><dt>연초 대비</dt><dd id="h-y" class="num"></dd></div><div><dt>부채</dt><dd id="h-d" class="num"></dd></div><div><dt>순자산 <span style="opacity:.7">(금융자산−부채)</span></dt><dd id="h-a" class="num"></dd></div><div><dt>부동산 <span style="opacity:.7">(별도)</span></dt><dd id="h-re" class="num"></dd></div></dl>
       </div>
-      <div class="box"><div class="ct">금융자산 추이 <span class="mute small">최근 12개월, 부동산 제외, 단위 원</span></div><div class="fig"><svg id="nw" role="img" aria-label="금융자산 추이 그래프. 월별 점을 누르면 그달 자산이 보입니다"></svg><div id="nw-tip" class="nw-tip" hidden></div></div></div>
+      <div class="box"><div class="ct">금융자산 추이 <span class="mute small">최근 12개월, 부동산 제외</span></div><div class="fig"><svg id="nw" role="img" aria-label="금융자산 추이 그래프. 월별 점을 누르면 그달 자산이 보입니다"></svg><div id="nw-tip" class="nw-tip" hidden></div></div></div>
     </div>
     <div class="box"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:10px"><h2 style="margin:0">자산 구성</h2><span class="small mute" id="alloc-s"></span></div>
       <div class="agrid"><div class="apie"><svg id="pie" viewBox="0 0 340 250" role="img" aria-label="금융자산 구성 원형 그래프"></svg><ul class="aleg" id="aleg"></ul></div><div class="asum"><h3 style="margin:0 0 8px;font-size:16px">현황 요약</h3><ul id="asum"></ul></div></div>
@@ -766,7 +766,10 @@ function drawNW(){
   ms.forEach((x,i)=>{const last=i===ms.length-1;o+=`<circle cx="${X(i)}" cy="${Y(x[1])}" r="${last?5:3}" fill="${last?'#ffd84a':'currentColor'}" stroke="currentColor" stroke-width="${last?2:0}"/>`;
     if(!nar||(ms.length-1-i)%2===0)o+=`<text x="${X(i)}" y="${H-6}" text-anchor="${i===0?'start':last?'end':'middle'}" font-size="12" fill="currentColor" opacity=".65">${+x[0].slice(5)}월</text>`});
   const bi=ms.findIndex(x=>x[0]===bYm());if(bi>=0&&bi<ms.length-1){const bx=X(bi),by=Y(ms[bi][1]);o+=`<line x1="${bx}" x2="${bx}" y1="${P.t}" y2="${H-P.b}" stroke="currentColor" stroke-dasharray="3 4" opacity=".45"/><circle cx="${bx}" cy="${by}" r="7" fill="none" stroke="currentColor" stroke-width="2"/><text x="${bx+(bi<ms.length/2?8:-8)}" y="${P.t+4}" text-anchor="${bi<ms.length/2?'start':'end'}" font-size="12" fill="currentColor" opacity=".75">비교 기준</text>`}
-  const lx=X(ms.length-1),ly=Y(ms.at(-1)[1]);o+=`<text x="${lx-8}" y="${ly-12}" text-anchor="end" font-size="13" font-weight="700" fill="currentColor">${esc(fm(ms.at(-1)[1]))}</text>`;
+  const sh=v=>nar&&Math.abs(v)>=1e4?(v/1e4).toFixed(1)+'억':fm(v),lx0=X(ms.length-1),halo='stroke="var(--bg)" stroke-width="4" stroke-linejoin="round" paint-order="stroke"',qOf=m=>m.slice(0,4)+Math.ceil(+m.slice(5)/3);
+  ms.forEach(([m,val],i)=>{if(i===ms.length-1||qOf(ms[i+1][0])===qOf(m)||lx0-X(i)<(nar?60:125))return;const x=X(i),y=Y(val),pv=ms[i-1]?.[1]??val,nx=ms[i+1][1],low=pv>val&&nx>val,an=i===0?'start':low||(pv<=val&&nx<=val)?'middle':nx<val?'start':'end';
+    o+=`<circle cx="${x}" cy="${y}" r="4.5" fill="var(--bg)" stroke="currentColor" stroke-width="2"/><text class="nw-q" x="${x}" y="${low?y+21:y-12}" text-anchor="${an}" font-size="${nar?12:13}" font-weight="700" fill="currentColor" ${halo}>${esc(sh(val))}</text>`});
+  const lx=X(ms.length-1),ly=Y(ms.at(-1)[1]);o+=`<text x="${lx}" y="${ms.slice(-3,-1).some(n=>n[1]>ms.at(-1)[1])?ly+23:ly-13}" text-anchor="end" font-size="13" font-weight="800" fill="currentColor" ${halo}>${esc(sh(ms.at(-1)[1]))}</text>`;
   o+='<g id="nw-sel"></g>';
   ms.forEach((x,i)=>{const x0=i?(X(i-1)+X(i))/2:0,x1=i<ms.length-1?(X(i)+X(i+1))/2:W;o+=`<rect class="nw-hit" data-i="${i}" x="${x0}" y="0" width="${x1-x0}" height="${H}" fill="transparent" tabindex="0" role="button" aria-label="${ymL(x[0])} 금융자산 ${fm(x[1])}원"/>`});
   nw.innerHTML=o;nw._d={ms,X,Y,P,H,W};const tip=$('#nw-tip');if(tip&&!tip.hidden&&nw._pin!=null){const k=ms.findIndex(x=>x[0]===nw._pin);k>=0?nwShow(k,true):nwHide(true)}
