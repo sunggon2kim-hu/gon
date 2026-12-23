@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="app-ver" content="v202612141413">
+<meta name="app-ver" content="v202612231712">
 <meta name="robots" content="noindex,nofollow">
 <title>곤패밀리 자산 노트</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
@@ -140,6 +140,12 @@ button:disabled{opacity:.45;cursor:default}
 .spi .am{font-weight:800;white-space:nowrap}.spi.in .am{color:color-mix(in srgb,var(--c3) 70%,var(--ink))}.spi.out .am{color:var(--c8)}
 .spi .mm{grid-column:2/-1;font-size:13px;color:var(--mute)}.spi .ac{display:flex;gap:4px}.spi .ac button{padding:3px 9px;min-height:0;font-size:13px}
 @media(max-width:600px){.spi{grid-template-columns:52px 1fr auto}.spi .ac{grid-column:2/-1}}
+.lgrid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}.lgrid>.rcp{grid-column:2;grid-row:1;position:sticky;top:var(--rtop,16px)}.lgrid>.lin{grid-column:1;grid-row:1;display:grid;gap:18px;min-width:0}
+.rcp{background:var(--card);border-radius:18px;padding:18px;display:grid;gap:12px}.rcp h3{margin:0;font-size:16px}.rcp .rl{display:grid;gap:3px;padding-bottom:10px;border-bottom:1px solid var(--line)}.rcp .rl p{margin:0;display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--mute)}.rcp .rl p.t{font-size:16px;font-weight:700;color:var(--ink)}.rcp .rl p .num{white-space:nowrap}.rcp .rl em{font-style:normal;font-size:12px;border:1px solid var(--line);border-radius:6px;padding:0 5px;margin-left:5px;white-space:nowrap}
+.rcp .fin{background:#ffd84a;color:#101418;border-radius:14px;padding:14px 16px;display:grid;gap:2px}.rcp .fin span{font-weight:700;font-size:15px}.rcp .fin b{font-size:32px;line-height:1.2;white-space:nowrap;letter-spacing:-.02em}.rcp .fin small{color:#3a3000;font-size:13.5px}.rcp .fin.neg{background:#c62f30;color:#fff}.rcp .fin.neg small{color:#fff}.rcp .sub{margin:0;font-size:14px}
+.cmt .fx0{display:block;font-size:12.5px;color:var(--mute);font-weight:400}.feb0{display:flex;justify-content:flex-end;gap:8px;margin:8px 0}.feb0 button{min-height:36px}#cf-list .fxt{display:none}#cf-list .fxs{padding:0;border-left:0}
+@media(max-width:560px){#ledger .xh h3{flex-wrap:wrap}#ledger .xh h3 .small{flex:1 0 100%}}
+@media(max-width:1000px){.lgrid{grid-template-columns:minmax(0,1fr)}.lgrid>.rcp,.lgrid>.lin{grid-column:1;grid-row:auto;position:static}}
 .svh{background:var(--card);border-radius:18px;padding:16px 18px;display:grid;gap:10px}
 .svh .eq{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px}.svh .eq>div{background:var(--bg);border-radius:12px;padding:10px 14px;display:grid;gap:2px;flex:1 1 120px;min-width:0}
 .svh .eq>div span{font-size:13px;color:var(--mute)}.svh .eq>div b{font-size:19px;white-space:nowrap}.svh .eq>i{font-style:normal;font-weight:800;font-size:22px;align-self:center;color:var(--mute)}
@@ -349,35 +355,24 @@ h1 .ttl{all:unset;cursor:pointer;font:inherit;color:inherit;border-radius:8px}h1
 
 <section id="ledger" class="band" hidden>
   <div class="wrap" style="display:grid;gap:18px">
-    <div class="hd" style="margin:0"><h2 style="margin:0"><span id="l-month"></span> 지출 현황</h2><span class="small mute">수입에서 고정 지출과 추가 지출을 빼고 얼마나 모을 수 있는지 봐요</span><button data-act="sp-go" class="spbtn" style="margin-left:auto">★ 특별 수입·지출 기록</button></div>
+    <div class="hd" style="margin:0"><h2 style="margin:0"><span id="l-month"></span> 저축 가능 금액</h2><span class="small mute">소득 − 카드값 − 현금 고정지출 = 저축 가능 금액</span><button data-act="sp-go" class="spbtn" style="margin-left:auto">★ 특별 수입·지출 기록</button></div>
     <p class="small mute" id="l-sp" hidden style="margin:0"></p>
-    <div class="svh" id="l-hero"></div>
     <p id="l-lock" class="mute" hidden style="margin:0">이 달은 최종저장된 달입니다. 내역을 고치려면 아래의 ‘수정’을 눌러 주세요.</p>
+    <div class="lgrid"><aside class="rcp" id="l-hero" aria-live="polite"></aside><div class="lin">
     <div class="box xcol" style="--xc:var(--c3)">
-      <div class="xh"><h3><i></i>① 이번 달 수입</h3><b class="num" id="in-tot"></b></div>
-      <div class="incg"><label>급여 (원)<input class="num money" inputmode="numeric" data-inc="sal" id="inc-sal" placeholder="0"></label><label>활동비 (원)<input class="num money" inputmode="numeric" data-inc="act" id="inc-act" placeholder="0"></label><button type="button" data-act="inc-prev" id="inc-prev">전월과 같게</button></div>
+      <div class="xh"><h3><i></i>① 이번 달 소득</h3><b class="num" id="in-tot"></b></div>
+      <div class="incg"><label>급여 (원)<input class="num money" inputmode="numeric" data-inc="sal" id="inc-sal" placeholder="0"></label><label>활동비 (원)<input class="num money" inputmode="numeric" data-inc="act" id="inc-act" placeholder="0"></label><label>기타 소득 (원)<input class="num money" inputmode="numeric" data-inc="etc" id="inc-etc" placeholder="0"></label><button type="button" data-act="inc-prev" id="inc-prev">전월과 같게</button></div>
       <p class="small mute" id="inc-note" style="margin:0"></p>
     </div>
-    <div class="box xcol" style="--xc:var(--c1)">
-      <div class="xh"><h3><i></i>② 고정 지출 <span class="small mute">매월 자동으로 들어와요</span></h3><span class="fxh"><b class="num" id="fx-tot"></b><button type="button" data-act="fe-open" id="fe-open">수정</button><span class="feb" hidden><button type="button" data-act="fe-cancel">취소</button><button type="button" class="pri" data-act="fe-save">저장</button></span></span></div>
-      <div id="fxm-body" class="fxg"></div>
-      <div class="feb" id="fe-bar" hidden><button type="button" data-act="fe-cancel">취소</button><button type="button" class="pri" data-act="fe-save">저장</button></div>
-      <p class="small mute" style="margin:0" id="fxm-st"></p>
-    </div>
-    <div class="box xcol" style="--xc:var(--c2)">
-      <div class="xh"><h3><i></i>③ 추가 지출 <span class="small mute">생활비·경조사·카드 추가 사용처럼 이 달에만 있는 돈</span></h3><b class="num" id="ex-tot"></b></div>
-      <form class="xadd" id="fxf"><label>날짜<input type="date" id="fx-d" required></label><label>분류<select id="fx-c"></select></label><label class="w">내용<input id="fx-m" placeholder="예: 생활비" required></label><label>금액(원)<input id="fx-a" inputmode="numeric" class="num money" placeholder="0" required></label><button class="pri" type="submit">추가</button></form>
-      <table class="stack xt"><thead><tr><th>날짜</th><th>분류</th><th>내용</th><th class="r">금액</th><th></th></tr></thead><tbody id="fx-body"></tbody></table>
-      <span id="fx-copy" hidden></span>
-    </div>
-    <div class="box xcol" style="--xc:var(--c2)" hidden id="cardbox">
-      <div class="xh"><h3><i></i>② 카드값 <span class="small mute">카드사별로 매달 직접 입력</span></h3><b class="num" id="cd-tot"></b></div>
+    <div class="box xcol" style="--xc:var(--c2)" id="cardbox">
+      <div class="xh"><h3><i></i>② 카드값 <span class="small mute">카드사별로 이번 달 청구 금액을 적어 주세요</span></h3><b class="num" id="cd-tot"></b></div>
       <div class="cmon">
-        <table class="xt cmt"><thead><tr><th>카드</th><th class="r">이번 달 카드값(원)</th><th class="r">전월</th><th></th></tr></thead><tbody id="cm-body"></tbody></table>
+        <table class="xt cmt"><thead><tr><th>카드사</th><th class="r">이번 달 카드값(원)</th><th class="r">전월</th><th></th></tr></thead><tbody id="cm-body"></tbody></table>
         <form class="cadd" id="cmf"><input id="cm-n" placeholder="새 카드 이름" aria-label="새 카드 이름" required><button type="submit">+ 카드 등록</button></form>
       </div>
-      <details class="lref" id="cf-det"><summary><b>카드로 나가는 고정비</b> <span class="small mute">(참고 · 카드값에 이미 포함돼 따로 빼지 않아요)</span> <b class="num" id="cf-tot"></b></summary><div id="cf-list" class="cfl"></div></details>
-      <details class="cdet" id="cd-det"><summary>건별 상세 내역 (선택) <span class="small mute" id="cd-dsum"></span></summary>
+      <p class="small mute" id="cm-st" style="margin:0"></p>
+      <details class="lref" id="cf-det"><summary><b>카드로 나가는 고정비</b> <span class="small mute">카드값에 이미 들어 있어 따로 빼지 않아요</span> <b class="num" id="cf-tot"></b></summary><div class="feb0"><button type="button" data-act="fe-open" class="fe-op">수정</button><span class="feb" hidden><button type="button" data-act="fe-cancel">취소</button><button type="button" class="pri" data-act="fe-save">저장</button></span></div><div id="cf-list" class="fxg"></div></details>
+      <details class="cdet" id="cd-det" hidden><summary>건별 상세 내역 (선택) <span class="small mute" id="cd-dsum"></span></summary>
         <div class="xcards" id="cd-cards"></div>
         <div class="ximp">
           <div><b>카드 이용내역 불러오기</b><div class="small mute">카드사 앱·홈페이지에서 ‘이용내역 → 엑셀 다운로드’로 받은 파일(.xlsx·.xls·.csv)을 고르세요. 파일은 이 기기 안에서만 읽어요.</div></div>
@@ -388,11 +383,23 @@ h1 .ttl{all:unset;cursor:pointer;font:inherit;color:inherit;border-radius:8px}h1
         <div class="xscroll"><table class="stack xt"><thead><tr><th>이용일</th><th>카드</th><th>가맹점</th><th>분류</th><th class="r">금액</th><th></th></tr></thead><tbody id="cd-body"></tbody></table></div>
       </details>
     </div>
-    <div class="xgrid">
-      <div class="box"><div class="xh"><h3>분류별 지출</h3><span class="xleg"><i style="background:var(--c1)"></i>고정 <i style="background:var(--c2)"></i>추가</span></div><div id="l-cat" class="xcat"></div></div>
-      <div class="box"><div class="xh"><h3>월별 지출 추이</h3><span class="xleg"><i style="background:var(--c1)"></i>고정 <i style="background:var(--c2)"></i>추가</span></div><svg id="l-trend" viewBox="0 0 600 210" role="img" aria-label="최근 12개월 월별 지출 막대그래프"></svg></div>
+    <div class="box xcol" style="--xc:var(--c1)">
+      <div class="xh"><h3><i></i>③ 현금 고정지출 <span class="small mute">통장에서 빠지는 돈 · 매월 자동으로 들어와요</span></h3><span class="fxh"><b class="num" id="fx-tot"></b><button type="button" data-act="fe-open" class="fe-op">수정</button><span class="feb" hidden><button type="button" data-act="fe-cancel">취소</button><button type="button" class="pri" data-act="fe-save">저장</button></span></span></div>
+      <div id="fxm-body" class="fxg"></div>
+      <div class="feb" id="fe-bar" hidden><button type="button" data-act="fe-cancel">취소</button><button type="button" class="pri" data-act="fe-save">저장</button></div>
+      <p class="small mute" style="margin:0" id="fxm-st"></p>
     </div>
-    <details class="box"><summary style="cursor:pointer;font-weight:700">기타 수입 (상여·이자 등, 선택) <span class="small mute" id="in-sum"></span></summary>
+    <details class="box" id="ex-det"><summary style="cursor:pointer;font-weight:700">그 외 현금 지출 (경조사·현금 생활비 등, 선택) <span class="small mute" id="ex-tot"></span></summary>
+      <form class="xadd" id="fxf"><label>날짜<input type="date" id="fx-d" required></label><label>분류<select id="fx-c"></select></label><label class="w">내용<input id="fx-m" placeholder="예: 생활비" required></label><label>금액(원)<input id="fx-a" inputmode="numeric" class="num money" placeholder="0" required></label><button class="pri" type="submit">추가</button></form>
+      <table class="stack xt"><thead><tr><th>날짜</th><th>분류</th><th>내용</th><th class="r">금액</th><th></th></tr></thead><tbody id="fx-body"></tbody></table>
+      <span id="fx-copy" hidden></span>
+    </details>
+    </div></div>
+    <div class="xgrid">
+      <div class="box"><div class="xh"><h3>분류별 지출</h3><span class="xleg"><i style="background:var(--c1)"></i>고정비 <i style="background:var(--c2)"></i>그 외</span></div><div id="l-cat" class="xcat"></div></div>
+      <div class="box"><div class="xh"><h3>월별 지출 추이</h3><span class="xleg"><i style="background:var(--c1)"></i>현금 고정 <i style="background:var(--c2)"></i>카드·그 외</span></div><svg id="l-trend" viewBox="0 0 600 210" role="img" aria-label="최근 12개월 월별 지출 막대그래프"></svg></div>
+    </div>
+    <details class="box" id="in-det"><summary style="cursor:pointer;font-weight:700">기타 수입 (상여·이자 등, 선택) <span class="small mute" id="in-sum"></span></summary>
       <form class="add" id="txf" style="margin-top:12px">
         <label>날짜<input type="date" id="t-d" required></label>
         <label>구분<select id="t-t"><option value="in">수입</option></select></label>
@@ -536,13 +543,19 @@ const M=ym=>S.months[ym]||(S.months[ym]={snap:[],tx:[],note:{sum:'',warn:'',todo
 const tot=ym=>{const s=peek(ym)?.snap||[];let a=0,d=0;const by={};for(const r of s){const v=num(r.a);by[r.c]=(by[r.c]||0)+v;if(r.c==='부채')d+=v;else a+=v}const re=by['부동산']||0;return{a,d,n:a-d,fa:a-re,fn:a-re-d,re,by,has:s.length>0}};
 const effTx=ym=>{const t=peek(ym)?.tx||[],sk=new Set(t.filter(x=>x.sum).map(x=>x.k));return t.filter(x=>x.sum||x.t==='in'||x.s!=='card'||!sk.has(x.k||'카드'))};
 const tplM=()=>(S.fixed||[]).map(r=>({...r}));
-const incOf=ym=>{const m=peek(ym)?.inc;return m?num(m.sal)+num(m.act):0};
+const incOf=ym=>{const m=peek(ym)?.inc;return m?num(m.sal)+num(m.act)+num(m.etc):0};
 const lActive=ym=>{const m=peek(ym);return !!m&&(!!m.fx||incOf(ym)>0||(m.tx||[]).length>0)};
 const fxL=(ym,show)=>{const m=peek(ym);return m?.fx?m.fx:(show||lActive(ym))?tplM():[]};
 function freeze(ym){const m=M(ym);if(!m.fx)m.fx=tplM()}
-const led=ym=>{let inc=incOf(ym),card=0,extra=0,cash=0,save=0;const by={},bk={};
-  for(const x of effTx(ym)){const v=num(x.a);if(x.t==='in'){inc+=v;continue}if(srcOf(x)==='fix'){extra+=v;by[x.c]=(by[x.c]||0)+v;bk[x.c]=bk[x.c]||'C'}else{card+=v;const c=x.sum?'카드값':x.c;by[c]=(by[c]||0)+v;bk[c]=bk[c]||'C'}}
-  for(const r of fxL(ym)){const v=num(r.a);if(r.k==='save')save+=v;else cash+=v;by[r.c||'기타']=(by[r.c||'기타']||0)+v;bk[r.c||'기타']='F'}
+/* 카드사별 카드값: 적은 금액이 있으면 그 금액, 없으면 그 카드의 고정비 합계로 임시 계산 */
+const cardU=(ym,show)=>{const m=new Map(),g=k=>{if(!m.has(k))m.set(k,{k,fix:[],f:0,det:[],d:0,sum:null});return m.get(k)};if(show)for(const k of S.cards)g(k);
+  for(const r of fxL(ym,show))if(r.k==='card'){const c=g(r.p||'카드');c.fix.push(r);c.f+=num(r.a)}
+  for(const x of peek(ym)?.tx||[])if(x.t!=='in'&&srcOf(x)==='card'){const c=g(x.k||'카드');if(x.sum)c.sum=x;else{c.det.push(x);c.d+=num(x.a)}}
+  return[...m.values()].map(c=>({...c,a:c.sum?num(c.sum.a):Math.max(c.d,c.f),est:!c.sum&&!c.d&&c.f>0}))};
+const led=(ym,show)=>{let inc=incOf(ym),card=0,extra=0,cash=0,save=0;const by={},bk={},add=(c,v,b)=>{c=c||'기타';if(!v)return;by[c]=(by[c]||0)+v;if(b==='F')bk[c]='F';else bk[c]=bk[c]||'C'};
+  for(const x of peek(ym)?.tx||[]){const v=num(x.a);if(x.t==='in')inc+=v;else if(srcOf(x)==='fix'){extra+=v;add(x.c,v)}}
+  for(const c of cardU(ym,show)){card+=c.a;const D=!c.sum&&c.d>c.f;if(D)c.det.forEach(x=>add(x.c,num(x.a)));else if(c.a>=c.f){c.fix.forEach(r=>add(r.c,num(r.a),'F'));add('카드 사용액',c.a-c.f)}else add('카드 사용액',c.a)}
+  for(const r of fxL(ym,show))if(r.k!=='card'){const v=num(r.a);if(r.k==='save')save+=v;else cash+=v;add(r.c,v,'F')}
   return{inc,card,cash,extra,save,by,bk}};
 const flow=ym=>{const l=led(ym),o=l.card+l.cash+l.extra+l.save;return{i:l.inc,o,by:l.by,sv:l.inc-o,save:l.save,rate:l.inc?(l.inc-o+l.save)/l.inc:null,n:lActive(ym)?1:0}};
 const lPaid=(l,upTo)=>(l.pay||[]).filter(x=>!upTo||x.d<=upTo).reduce((a,x)=>a+num(x.a),0);
@@ -578,7 +591,7 @@ async function writeAll(msg){
     try{await putFile(doc,msg);syncBase=snapBase(S);if(pendingRender&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||''))render();return}catch(e){if(e.status!==409&&e.status!==422)throw e;if(!syncBase){const r=await getFile();sha=r?r.sha:null}}}
   const e=new Error('PUT conflict');e.status=409;throw e}
 function norm(x){const n=blank();if(Array.isArray(x.fixed))n.fixed=x.fixed.filter(r=>r&&r.n!=null).map(r=>({...r}));if(Array.isArray(x.special))n.special=x.special.filter(e=>e&&e.d&&(e.t==='in'||e.t==='out')).map(e=>({...e}));if(Array.isArray(x.cards))n.cards=x.cards.filter(c=>typeof c==='string'&&c.trim());if(Array.isArray(x.estate))n.estate=x.estate.map(e=>({...e,hist:(e.hist||[]).map(h=>({...h}))}));Object.assign(n.budget,x.budget||{});Object.assign(n.th,x.th||{});n.loans=(x.loans||[]).map(l=>({...l,pay:(l.pay||[]).map(p=>({...p}))}));n.pensions=(x.pensions||[]).map(l=>({...l,pay:(l.pay||[]).map(p=>({...p}))}));if(x.kids){if(Array.isArray(x.kids.who)&&x.kids.who.length)n.kids.who=[...x.kids.who];for(const [ym,L] of Object.entries(x.kids.m||{}))if(/^\d{4}-\d{2}$/.test(ym)&&Array.isArray(L))n.kids.m[ym]=L.map(r=>({...r}))}
-  for(const [ym,m] of Object.entries(x.months||{}))if(/^\d{4}-\d{2}$/.test(ym))n.months[ym]={...m,snap:(m.snap||[]).map(r=>({...r,c:CMAP[r.c]||r.c})),tx:(m.tx||[]).map(r=>({...r})),note:{sum:'',warn:'',todo:'',...(m.note||{})},closed:m.closed||null,...(m.inc?{inc:{sal:+m.inc.sal||0,act:+m.inc.act||0}}:{}),...(Array.isArray(m.fx)?{fx:m.fx.map(r=>({...r}))}:{})};for(const k of Object.keys(x))if(!(k in n)&&k!=='tok'&&k!=='v')n[k]=x[k];return n}
+  for(const [ym,m] of Object.entries(x.months||{}))if(/^\d{4}-\d{2}$/.test(ym))n.months[ym]={...m,snap:(m.snap||[]).map(r=>({...r,c:CMAP[r.c]||r.c})),tx:(m.tx||[]).map(r=>({...r})),note:{sum:'',warn:'',todo:'',...(m.note||{})},closed:m.closed||null,...(m.inc?{inc:{...m.inc,sal:+m.inc.sal||0,act:+m.inc.act||0}}:{}),...(Array.isArray(m.fx)?{fx:m.fx.map(r=>({...r}))}:{})};for(const k of Object.keys(x))if(!(k in n)&&k!=='tok'&&k!=='v')n[k]=x[k];return n}
 async function loadTok(){tok='';try{const t=localStorage.getItem('an_tok');if(t)tok=(await unseal(JSON.parse(t))).t||''}catch(e){tok=''}}
 async function saveTok(t){tok=t;try{localStorage.setItem('an_tok',JSON.stringify(await seal({t})))}catch(e){}}
 async function keepTab(){try{sessionStorage.setItem('an_skey',toB64(new Uint8Array(await crypto.subtle.exportKey('raw',key))))}catch(e){}}
@@ -681,7 +694,7 @@ function rSpecial(){if(!$('#sp-list'))return;const L=(S.special||[]).slice().sor
     :`<p class="mute" style="margin:6px 0">${L.length?'조건에 맞는 기록이 없어요.':'아직 기록이 없어요. 위에서 성과금이나 자동차 구입 같은 큰 수입·지출을 추가해 보세요.'}</p>`;
   const ay=[...new Set(L.map(x=>x.d.slice(0,4)))];$('#sp-yr').innerHTML=ay.length?ay.map(yy=>{const R=L.filter(x=>x.d.startsWith(yy)),a=sum(R,'in'),b=sum(R,'out');
     return `<tr><td>${yy}년</td><td class="r num">${fw(a)}</td><td class="r num">${fw(b)}</td><td class="r num">${(a-b<0?'-':'')+fw(Math.abs(a-b))}</td><td class="r">${R.length}</td></tr>`}).join(''):'<tr><td colspan="5" class="mute">기록이 생기면 연도별로 모아 보여 드려요.</td></tr>';
-  const M_=L.filter(x=>x.d.slice(0,7)===cur);const lp=$('#l-sp');if(lp){lp.hidden=!M_.length;lp.innerHTML=M_.length?`★ 이 달 특별 기록 (지출 합계에는 미포함): ${M_.map(x=>`${x.t==='in'?'수입':'지출'} ${esc(x.m)} ${fw(num(x.a))}`).join(', ')}`:''}}
+  const M_=L.filter(x=>x.d.slice(0,7)===cur);const lp=$('#l-sp');if(lp){lp.hidden=!M_.length;lp.innerHTML=M_.length?`★ 이 달 특별 기록 (저축 가능 금액에는 미포함): ${M_.map(x=>`${x.t==='in'?'수입':'지출'} ${esc(x.m)} ${fw(num(x.a))}`).join(', ')}`:''}}
 function render(){
   if(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&document.activeElement.closest('#assets,#notes,#bud-ed,#ths,#ln-list,#pn-list,#kids,#est')&&document.activeElement.id!=='ymp-y'){pendingRender=true;return}
   pendingRender=false;
@@ -1137,7 +1150,7 @@ function rPens(){
 }
 function catOpts(){const t=$('#t-t').value;$('#t-c').innerHTML=(t==='in'?ICATS:ECATS).map(c=>`<option>${c}</option>`).join('')}
 const srcOf=x=>x.s==='fix'?'fix':'card';
-const xflow=ym=>{const l=led(ym);return{F:l.cash+l.save,C:l.extra+l.card,O:l.cash+l.save+l.extra+l.card,I:l.inc,V:l.save,L:l}};
+const xflow=(ym,show)=>{const l=led(ym,show);return{F:l.cash+l.save,C:l.extra+l.card,O:l.cash+l.save+l.extra+l.card,I:l.inc,V:l.save,L:l}};
 const XKW=[['주거·관리비',/관리비|도시가스|가스|전기|한전|수도|아파트/],['보험',/보험|화재|생명|손해/],['통신',/SKT|SK텔레콤|KT|LG ?U\+|유플러스|알뜰폰|통신|인터넷/i],
  ['식비',/마트|편의점|GS25|CU|세븐일레븐|이마트|홈플러스|코스트코|하나로|카페|커피|스타벅스|투썸|이디야|메가|빽다방|배달|요기요|쿠팡이츠|식당|베이커리|파리바게|뚜레쥬르|맥도날드|버거|치킨|피자|김밥|정육|반찬|푸드|음식/i],
  ['교통·차량',/주유|에너지|칼텍스|S-?OIL|오일뱅크|택시|카카오T|티머니|교통|코레일|KTX|SRT|주차|하이패스|도로공사|세차|타이어|자동차/i],
@@ -1148,8 +1161,8 @@ const guessCat=m=>{for(const [c,re] of XKW)if(re.test(m||''))return c;return '�
 let fxEd=null;
 const feAll=()=>!Object.keys(S.months).some(m=>m>cur&&lActive(m));
 function feDraw(){const pl=[...new Set([...S.cards,...fxEd.L.filter(r=>r.k==='card').map(r=>r.p).filter(Boolean)])],o=(v,L)=>[...new Set([...L,v].filter(Boolean))].map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('');
-  $('#fxm-body').innerHTML=[['card','카드 고정지출','카드'],['cash','현금 자동이체','이체 방법']].map(([g,t,pn])=>`<section class="fxs ${g}"><div class="fxt"><div><b>${t}</b></div><strong class="num" data-fes="${g}"></strong></div><div class="fet">${fxEd.L.filter(r=>(r.k==='card')===(g==='card')).map(r=>`<div class="fer" data-fe="${esc(r.id)}"><select data-ff="p" aria-label="${pn}">${g==='card'?o(r.p,pl)+'<option value="__new">+ 새 카드</option>':o(r.p,['자동이체','수동이체'])}</select><input data-ff="n" value="${esc(r.n)}" placeholder="항목 이름" aria-label="항목 이름"><input data-ff="a" class="num money" inputmode="numeric" value="${num(r.a)?num(r.a).toLocaleString():''}" placeholder="0" aria-label="금액(원)"><button type="button" data-act="fe-del" aria-label="${esc(r.n)} 삭제">삭제</button>${g==='cash'?`<label class="fec"><input type="checkbox" data-ff="k"${r.k==='save'?' checked':''}> 재테크(모으는 돈)</label>`:''}</div>`).join('')}</div><button type="button" data-act="fe-add" data-g="${g}">+ ${t} 항목 추가</button></section>`).join('')}
-function feSum(){const T=g=>fxEd.L.filter(r=>(r.k==='card')===(g==='card')).reduce((a,r)=>a+num(r.a),0);for(const g of ['card','cash']){const e=$(`[data-fes="${g}"]`);if(e)e.textContent=fw(T(g))}$('#fx-tot').textContent=fw(T('card')+T('cash'))}
+  for(const [g,t,pn] of [['card','카드 고정비','카드'],['cash','현금 자동이체','이체 방법']])$(g==='card'?'#cf-list':'#fxm-body').innerHTML=`<section class="fxs ${g}"><div class="fxt"><div><b>${t}</b></div><strong class="num" data-fes="${g}"></strong></div><div class="fet">${fxEd.L.filter(r=>(r.k==='card')===(g==='card')).map(r=>`<div class="fer" data-fe="${esc(r.id)}"><select data-ff="p" aria-label="${pn}">${g==='card'?o(r.p,pl)+'<option value="__new">+ 새 카드</option>':o(r.p,['자동이체','수동이체'])}</select><input data-ff="n" value="${esc(r.n)}" placeholder="항목 이름" aria-label="항목 이름"><input data-ff="a" class="num money" inputmode="numeric" value="${num(r.a)?num(r.a).toLocaleString():''}" placeholder="0" aria-label="금액(원)"><button type="button" data-act="fe-del" aria-label="${esc(r.n)} 삭제">삭제</button>${g==='cash'?`<label class="fec"><input type="checkbox" data-ff="k"${r.k==='save'?' checked':''}> 재테크(모으는 돈)</label>`:''}</div>`).join('')}</div><button type="button" data-act="fe-add" data-g="${g}">+ ${t} 항목 추가</button></section>`}
+function feSum(){const T=g=>fxEd.L.filter(r=>(r.k==='card')===(g==='card')).reduce((a,r)=>a+num(r.a),0);for(const g of ['card','cash']){const e=$(`[data-fes="${g}"]`);if(e)e.textContent=fw(T(g))}$('#fx-tot').textContent=fw(T('cash'));$('#cf-tot').textContent=fw(T('card'))}
 function feSet(t){const r=fxEd?.L.find(x=>x.id===t.closest('[data-fe]')?.dataset.fe);if(!r)return;const k=t.dataset.ff;if(k==='p'&&t.value==='__new'){if(fxEd.ask)return;fxEd.ask=true;const n=(prompt('새 카드 이름을 적어 주세요.')||'').trim();fxEd.ask=false;if(n){r.p=n;fxEd.ch=true}feDraw();feSum();return}if(k==='a')r.a=Math.round(num(t.value));else if(k==='k')r.k=t.checked?'save':'cash';else r[k]=t.value.trim();fxEd.ch=true;feSum()}
 document.addEventListener('input',e=>{if(e.target.matches?.('[data-ff]'))feSet(e.target)});document.addEventListener('change',e=>{if(e.target.matches?.('[data-ff]'))feSet(e.target)});
 function feAct(a,b){
@@ -1166,38 +1179,50 @@ function feAct(a,b){
 function rLedger(){
   const lk=!!peek(cur)?.closed;$('#l-lock').hidden=!lk;
   const tx=(peek(cur)?.tx||[]).slice().sort((a,b)=>b.d.localeCompare(a.d)||(a.m||'').localeCompare(b.m||'')),out=tx.filter(x=>x.t!=='in'),fx=out.filter(x=>srcOf(x)==='fix'),inc=tx.filter(x=>x.t==='in');
-  const f=xflow(cur),L=f.L,FL=fxL(cur,true),fixL=FL,saveL=FL.filter(r=>r.k==='save'),sum=R=>R.reduce((a,r)=>a+num(r.a),0),fixT=sum(fixL),saveT=sum(saveL);
+  const f=xflow(cur,true),L=f.L,FL=fxL(cur,true),fixL=FL.filter(r=>r.k!=='card'),saveL=FL.filter(r=>r.k==='save'),CU=cardU(cur,true),sum=R=>R.reduce((a,r)=>a+num(r.a),0),fixT=sum(fixL),saveT=sum(saveL);
   const pm=Object.keys(S.months).filter(m=>m<cur&&lActive(m)).sort().pop(),p=pm?xflow(pm):null;
-  const incM=peek(cur)?.inc||{},incT=num(incM.sal)+num(incM.act)+inc.reduce((a,x)=>a+num(x.a),0),exT=L.extra+L.card,sv=incT-fixT-exT,sgn=v=>(v<0?'−':'')+fw(Math.abs(v));
-  $('#l-hero').innerHTML=`<div class="eq"><div><span>수입</span><b class="num">${fw(incT)}</b></div><i>−</i><div><span>고정 지출</span><b class="num">${fw(fixT)}</b></div><i>−</i><div><span>추가 지출</span><b class="num">${fw(exT)}</b></div><i>=</i>
-    <div class="res${incT&&sv<0?' neg':''}"><span>더 저축할 수 있는 돈</span><b class="num">${incT?sgn(sv):'–'}</b><small>${incT?'수입의 '+pc(sv/incT):'① 수입을 입력하면 계산돼요'}</small></div></div>
-    ${incT&&saveT?`<p class="sub">고정 지출 안에 <b>재테크 ${fw(saveT)}</b>이 들어 있어요. 합치면 이 달에 모을 수 있는 돈은 모두 <b>${sgn(sv+saveT)}</b>(수입의 ${pc((sv+saveT)/incT)})이에요.${p&&p.I?` · 전월(${ymL(pm)}) 남은 돈 ${sgn(p.I-p.O)}`:''}</p>`:''}`;
+  const incM=peek(cur)?.inc||{},incT=L.inc,exT=L.extra,sv=incT-fixT-exT-L.card,inX=inc.reduce((a,x)=>a+num(x.a),0),sgn=v=>(v<0?'−':'')+fw(Math.abs(v));
+  const ln=(t,v,o)=>`<p${o?' class="t"':''}><span>${t}</span><span class="num">${v}</span></p>`,est=CU.filter(c=>c.est);
+  $('#l-hero').innerHTML=`<h3>${ymL(cur)} 계산서</h3>
+    <div class="rl">${ln('소득',fw(incT),1)}${[['급여',num(incM.sal)],['활동비',num(incM.act)],['기타 소득',num(incM.etc)+inX]].filter(x=>x[1]).map(x=>ln(x[0],fw(x[1]))).join('')}</div>
+    <div class="rl">${ln('− 카드값',fw(L.card),1)}${CU.filter(c=>c.a).map(c=>ln(esc(c.k)+(c.est?'<em>고정비만</em>':''),fw(c.a))).join('')}</div>
+    <div class="rl">${ln('− 현금 고정지출',fw(fixT),1)}${ln('생활 고정비',fw(fixT-saveT))}${saveT?ln('재테크 (연금·적금 등)',fw(saveT)):''}</div>
+    ${exT?`<div class="rl">${ln('− 그 외 현금 지출',fw(exT),1)}</div>`:''}
+    <div class="fin${incT&&sv<0?' neg':''}"><span>${incT&&sv<0?'이번 달 부족한 금액':'최종 저축 가능 금액'}</span><b class="num">${incT?fw(Math.abs(sv)):'–'}</b><small>${incT?(sv<0?'소득보다 나가는 돈이 많아요':'소득의 '+pc(sv/incT)):'① 소득을 입력하면 계산돼요'}</small></div>
+    ${incT&&est.length?`<p class="sub">${est.map(c=>esc(c.k)).join(', ')}는 카드값을 아직 안 적어서 고정비만 뺐어요.</p>`:''}
+    ${incT&&saveT?`<p class="sub mute">이미 모으는 재테크 ${fw(saveT)}까지 더하면 모두 <b>${sgn(sv+saveT)}</b>이에요.</p>`:''}`;
   $('#in-tot').textContent=fw(incT);
-  for(const k of ['sal','act']){const el=$('#inc-'+k);if(document.activeElement!==el)el.value=num(incM[k])?num(incM[k]).toLocaleString():''}
+  for(const k of ['sal','act','etc']){const el=$('#inc-'+k);if(document.activeElement!==el)el.value=num(incM[k])?num(incM[k]).toLocaleString():''}
   const pi=Object.keys(S.months).filter(m=>m<cur&&peek(m)?.inc).sort().pop(),pv=pi?peek(pi).inc:null;
-  $('#inc-prev').hidden=!pv||lk;$('#inc-note').textContent=(pv?`전월 기록(${ymL(pi)}): 급여 ${fw(num(pv.sal))} · 활동비 ${fw(num(pv.act))}`:'급여와 활동비를 적어 주세요.')+(inc.length?` · 기타 수입 ${inc.length}건 ${fw(inc.reduce((a,x)=>a+num(x.a),0))} 포함`:'');
-  $('#fx-tot').textContent=fw(fixT);$('#ex-tot').textContent=fw(exT);
+  $('#inc-prev').hidden=!pv||lk;$('#inc-note').textContent=(pv?`전월 기록(${ymL(pi)}): 급여 ${fw(num(pv.sal))} · 활동비 ${fw(num(pv.act))}${num(pv.etc)?` · 기타 ${fw(num(pv.etc))}`:''}`:'급여, 활동비, 그 밖의 소득을 적으면 바로 계산되고 자동 저장돼요.')+(inc.length?` · 기타 수입 ${inc.length}건 ${fw(inc.reduce((a,x)=>a+num(x.a),0))} 포함`:'');
+  $('#fx-tot').textContent=fw(fixT);$('#ex-tot').textContent=exT?'· '+fw(exT):'';$('#in-det').hidden=!inc.length;
+  // 카드사별 입력 (입력 중 커서를 잃지 않도록 줄 구성이 같으면 값만 바꿔요)
+  $('#cd-tot').textContent=fw(L.card);$('#cf-tot').textContent=fw(CU.reduce((a,c)=>a+c.f,0));
+  const PC=new Map((pm?cardU(pm):[]).map(c=>[c.k,c])),cb=$('#cm-body'),sig=cur+JSON.stringify(CU.map(c=>[c.k,!!c.fix.length]));
+  if(cb._sig!==sig||!cb.children.length){cb._sig=sig;cb.innerHTML=CU.length?CU.map(c=>`<tr data-cm="${esc(c.k)}"><td><b>${esc(c.k)}</b><span class="fx0"></span></td><td><input class="num money" inputmode="numeric" data-cmv placeholder="금액 입력" aria-label="${esc(c.k)} 이번 달 카드값"></td><td class="num r pv"></td><td class="r">${c.fix.length?'':'<button type="button" data-act="cm-del" aria-label="'+esc(c.k)+' 빼기">빼기</button>'}</td></tr>`).join(''):'<tr><td colspan="4" class="mute">아래에서 카드를 등록해 주세요.</td></tr>'}
+  CU.forEach((c,i)=>{const tr=cb.children[i],el=tr.querySelector('input'),p0=PC.get(c.k);if(document.activeElement!==el)el.value=c.sum?num(c.sum.a).toLocaleString():'';tr.querySelector('.fx0').textContent=c.f?'고정비 '+fw(c.f)+' 포함':'';tr.querySelector('.pv').textContent=p0?.a?fw(p0.a):'–'});
+  const low=CU.filter(c=>c.sum&&c.a<c.f);$('#cm-st').textContent=low.length?`${low.map(c=>c.k).join(', ')} 카드값이 등록된 고정비보다 적어요. 금액을 확인해 주세요.`:'카드 명세서의 총 청구 금액을 적으세요. 비워 두면 그 카드의 고정비만 빼고 계산해요.';
   if(fxEd&&(lk||fxEd.ym!==cur)){if(fxEd.ch)toast('저장하지 않은 고정 지출 수정은 취소됐어요.');fxEd=null}
   const G2=[['card','카드 고정지출',r=>r.k==='card','카드로 결제되는 고정비'],['cash','현금 자동이체',r=>r.k!=='card','통장에서 빠지는 고정비·재테크']];
-  $('#fe-open').hidden=!!fxEd||lk;$$('#ledger .feb').forEach(e=>e.hidden=!fxEd);
-  if(!fxEd)$('#fxm-body').innerHTML=G2.map(([g,t,ok,d])=>{const R=FL.filter(ok),by={};for(const r of R){const k=r.p||(g==='card'?'카드':'자동이체');(by[k]=by[k]||[]).push(r)}
-    return `<section class="fxs ${g}"><div class="fxt"><div><b>${t}</b><span class="small mute">${d}</span></div><strong class="num">${fw(sum(R))}</strong></div><div class="fgs">${R.length?Object.entries(by).map(([k,L2])=>`<div class="fgr"><h5><span>${esc(k)}</span><span class="num">${fw(sum(L2))}</span>${L2.length>1?`<small>${L2.length}건</small>`:''}</h5><div class="fgi">${L2.map(r=>`<p><span>${esc(r.n)}${r.k==='save'?'<em class="svt">재테크</em>':r.c?`<small>${esc(r.c)}</small>`:''}</span><span class="num${num(r.a)?'':' z'}">${num(r.a)?fw(num(r.a)):'–'}</span></p>`).join('')}</div></div>`).join(''):'<p class="mute">항목이 없어요. ‘수정’을 눌러 추가하세요.</p>'}</div></section>`}).join('');
-  else if(!$('#fxm-body').contains(document.activeElement)||!$('#fxm-body .fet'))feDraw();
+  $$('#ledger .fe-op').forEach(e=>e.hidden=!!fxEd||lk);$$('#ledger .feb').forEach(e=>e.hidden=!fxEd);
+  if(!fxEd)G2.forEach(([g,t,ok,d])=>{const R=FL.filter(ok),by={};for(const r of R){const k=r.p||(g==='card'?'카드':'자동이체');(by[k]=by[k]||[]).push(r)}
+    $(g==='card'?'#cf-list':'#fxm-body').innerHTML=`<section class="fxs ${g}"><div class="fxt"><div><b>${t}</b><span class="small mute">${d}</span></div><strong class="num">${fw(sum(R))}</strong></div><div class="fgs">${R.length?Object.entries(by).map(([k,L2])=>`<div class="fgr"><h5><span>${esc(k)}</span><span class="num">${fw(sum(L2))}</span>${L2.length>1?`<small>${L2.length}건</small>`:''}</h5><div class="fgi">${L2.map(r=>`<p><span>${esc(r.n)}${r.k==='save'?'<em class="svt">재테크</em>':r.c?`<small>${esc(r.c)}</small>`:''}</span><span class="num${num(r.a)?'':' z'}">${num(r.a)?fw(num(r.a)):'–'}</span></p>`).join('')}</div></div>`).join(''):'<p class="mute">항목이 없어요. ‘수정’을 눌러 추가하세요.</p>'}</div></section>`});
+  else if(!document.activeElement?.closest?.('#fxm-body,#cf-list')||!$('#fxm-body .fet'))feDraw();
   if(fxEd)feSum();
   const own=peek(cur)?.fx,diff=own&&JSON.stringify(own.map(r=>[r.n,num(r.a),r.k]))!==JSON.stringify((S.fixed||[]).map(r=>[r.n,num(r.a),r.k]));
   $('#fxm-st').innerHTML=fxEd?(feAll()?`저장하면 ${ymL(cur)}과 앞으로 새로 시작하는 달에 적용돼요. 지난달 기록은 그대로예요.`:`이후 달 기록이 이미 있어서 ${ymL(cur)}에만 적용돼요.`):diff?`이 달은 입력할 때의 고정비 목록으로 계산돼요. ${lk?'':'<button type="button" data-act="fx-sync" style="padding:3px 9px;min-height:0;font-size:13px">지금 목록으로 다시 맞추기</button>'}`:lk?'':'항목이나 금액이 바뀌면 ‘수정’을 눌러 고치고 ‘저장’하세요. 다음 달부터도 자동으로 반영돼요.';
   const del=x=>`<td><button data-act="del-tx" aria-label="삭제">삭제</button></td>`,dd=x=>esc(x.d.slice(5).replace('-','.'));
-  const exL=out.filter(x=>srcOf(x)==='fix'||x.sum||srcOf(x)==='card');
-  $('#fx-body').innerHTML=exL.length?exL.sort((a,b)=>a.d.localeCompare(b.d)).map(x=>`<tr data-id="${esc(x.id)}"><td class="num">${dd(x)}</td><td>${esc(x.c)}</td><td>${esc(x.m)||'–'}</td><td class="num r">${fw(num(x.a))}</td>${del(x)}</tr>`).join(''):'<tr><td colspan="5" class="mute" style="padding:12px 6px">이 달 추가 지출이 없어요. 생활비 등을 위에서 추가하세요.</td></tr>';
+  const exL=out.filter(x=>srcOf(x)==='fix');
+  $('#fx-body').innerHTML=exL.length?exL.sort((a,b)=>a.d.localeCompare(b.d)).map(x=>`<tr data-id="${esc(x.id)}"><td class="num">${dd(x)}</td><td>${esc(x.c)}</td><td>${esc(x.m)||'–'}</td><td class="num r">${fw(num(x.a))}</td>${del(x)}</tr>`).join(''):'<tr><td colspan="5" class="mute" style="padding:12px 6px">이 달에 따로 적은 현금 지출이 없어요.</td></tr>';
   // category bars
   const by=Object.entries(L.by).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]),mx=Math.max(1,...by.map(([,v])=>v));
-  $('#l-cat').innerHTML=by.length?by.map(([c,v])=>`<div class="r1"><span>${esc(c)}</span><div class="bar"><i style="width:${v/mx*100}%;background:var(--${L.bk[c]==='F'?'c1':'c2'})"></i></div><span class="num r">${fw(v)} <span class="small mute">${f.O?pc(v/f.O):''}</span></span></div>`).join(''):'<p class="small mute" style="margin:0">고정 지출과 추가 지출이 들어오면 분류별 합계가 보여요.</p>';
+  $('#l-cat').innerHTML=by.length?by.map(([c,v])=>`<div class="r1"><span>${esc(c)}</span><div class="bar"><i style="width:${v/mx*100}%;background:var(--${L.bk[c]==='F'?'c1':'c2'})"></i></div><span class="num r">${fw(v)} <span class="small mute">${f.O?pc(v/f.O):''}</span></span></div>`).join(''):'<p class="small mute" style="margin:0">카드값과 고정지출이 들어오면 분류별 합계가 보여요.</p>';
   // 12-month trend
   const ms=[];for(let k=11;k>=0;k--){const m=addM(cur,-k);ms.push([m,xflow(m)])}
   const W=600,H=210,P={l:8,r:8,t:24,b:24},bw=(W-P.l-P.r)/12,top=Math.max(1,...ms.map(([,x])=>x.O)),Y=v=>(H-P.t-P.b)*v/top;let o='';
   ms.forEach(([m,x],i)=>{const cx=P.l+bw*i+bw/2,w=bw*.56,hF=Y(x.F),hC=Y(x.C),b=H-P.b,on=m===cur;
-    if(x.F)o+=`<rect x="${cx-w/2}" y="${b-hF}" width="${w}" height="${hF}" rx="3" fill="var(--c1)"${on?'':' opacity=".75"'}><title>${ymL(m)} 고정 ${fw(x.F)}</title></rect>`;
-    if(x.C)o+=`<rect x="${cx-w/2}" y="${b-hF-hC-(x.F?2:0)}" width="${w}" height="${hC}" rx="3" fill="var(--c2)"${on?'':' opacity=".75"'}><title>${ymL(m)} 추가 ${fw(x.C)}</title></rect>`;
+    if(x.F)o+=`<rect x="${cx-w/2}" y="${b-hF}" width="${w}" height="${hF}" rx="3" fill="var(--c1)"${on?'':' opacity=".75"'}><title>${ymL(m)} 현금 고정 ${fw(x.F)}</title></rect>`;
+    if(x.C)o+=`<rect x="${cx-w/2}" y="${b-hF-hC-(x.F?2:0)}" width="${w}" height="${hC}" rx="3" fill="var(--c2)"${on?'':' opacity=".75"'}><title>${ymL(m)} 카드·그 외 ${fw(x.C)}</title></rect>`;
     if(x.O)o+=`<text x="${cx}" y="${b-hF-hC-8}" text-anchor="middle" font-size="11" font-weight="${on?800:600}" fill="currentColor">${x.O>=1e6?(x.O/1e4).toFixed(0)+'만':Math.round(x.O/1e3)+'천'}</text>`;
     o+=`<text x="${cx}" y="${H-6}" text-anchor="middle" font-size="12" fill="currentColor" opacity="${on?1:.6}" font-weight="${on?800:400}">${+m.slice(5)}월</text>`});
   $('#l-trend').innerHTML=ms.some(([,x])=>x.O)?o:`<text x="300" y="105" text-anchor="middle" font-size="14" fill="currentColor" opacity=".6">수입·지출을 입력하면 월별 추이가 보여요</text>`;
@@ -1257,16 +1282,19 @@ $('#spf').addEventListener('submit',e=>{e.preventDefault();if(!guardS())return;c
 document.addEventListener('click',e=>{const b=e.target.closest('[data-spt]');if(!b)return;spT=b.dataset.spt;spForm()});
 document.addEventListener('change',e=>{if(e.target.id==='sp-fy'||e.target.id==='sp-ft2')rSpecial()});
 document.addEventListener('change',e=>{const t=e.target;
-  if(t.matches?.('[data-inc]')){if(!guard())return render();const m=M(cur);m.inc={sal:num(m.inc?.sal),act:num(m.inc?.act),[t.dataset.inc]:Math.round(num(t.value))};freeze(cur);markM(cur);render();return}
+  if(t.matches?.('[data-inc]')){if(!guard())return render();const m=M(cur);m.inc={...m.inc,sal:num(m.inc?.sal),act:num(m.inc?.act),[t.dataset.inc]:Math.round(num(t.value))};freeze(cur);markM(cur);render();return}
   if(t.matches?.('[data-fxa]')){if(!guard())return render();const id=t.closest('[data-fxm]').dataset.fxm;freeze(cur);const r=M(cur).fx.find(x=>x.id===id);if(r)r.a=Math.round(num(t.value));markM(cur);render();return}
 });
 $('#cmf').addEventListener('submit',e=>{e.preventDefault();if(!guardS())return;const n=$('#cm-n').value.trim();if(!n)return;
   if(S.cards.includes(n)){toast(n+'은 이미 등록돼 있어요.');return}S.cards.push(n);$('#cm-n').value='';markM(cur);render();toast(n+'을 등록했어요. 이번 달 사용액을 적어 주세요.');
   setTimeout(()=>$(`#cm-body tr[data-cm="${CSS.escape(n)}"] input`)?.focus(),50)});
-document.addEventListener('change',e=>{const t=e.target;if(!t.matches?.('[data-cmv]'))return;const k=t.closest('tr').dataset.cm;if(!guard())return;
-  const a=Math.round(num(t.value)),L=M(cur).tx,i=L.findIndex(x=>x.sum&&x.k===k);
+function setCard(t){const k=t.closest('tr').dataset.cm,a=Math.round(num(t.value)),L=M(cur).tx,i=L.findIndex(x=>x.sum&&x.k===k);
   if(!a){if(i>=0)L.splice(i,1)}else if(i>=0)L[i].a=a;else L.push({id:uid(),t:'out',s:'card',sum:true,k,d:cur+'-01',c:'카드 사용액',m:k+' '+(+cur.slice(5))+'월 사용액',a});
-  if(!S.cards.includes(k))S.cards.push(k);freeze(cur);markM(cur);render()});
+  if(!S.cards.includes(k))S.cards.push(k);freeze(cur);markM(cur)}
+document.addEventListener('change',e=>{const t=e.target;if(!t.matches?.('[data-cmv]'))return;if(!guard())return;setCard(t);render()});
+document.addEventListener('input',e=>{const t=e.target;if(!t.matches?.('[data-cmv],[data-inc]')||mode!=='gh'||peek(cur)?.closed)return;
+  if(t.matches('[data-cmv]'))setCard(t);else{const m=M(cur);m.inc={...m.inc,sal:num(m.inc?.sal),act:num(m.inc?.act),[t.dataset.inc]:Math.round(num(t.value))};freeze(cur);markM(cur)}rLedger()});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing||!e.target.matches?.('[data-cmv],[data-inc]'))return;e.preventDefault();const A=$$('#ledger [data-inc],#ledger [data-cmv]'),n=A[A.indexOf(e.target)+1];n?(n.focus(),n.select()):e.target.blur()});
 $('#cd-file').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';await importCard(f)});
 $('.filebtn').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#cd-file').click()}});
 
