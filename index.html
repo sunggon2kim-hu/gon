@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="app-ver" content="v202612272224">
+<meta name="app-ver" content="v202612272226">
 <meta name="robots" content="noindex,nofollow">
 <title>곤패밀리 자산 노트</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
@@ -140,7 +140,7 @@ button:disabled{opacity:.45;cursor:default}
 .spi .am{font-weight:800;white-space:nowrap}.spi.in .am{color:color-mix(in srgb,var(--c3) 70%,var(--ink))}.spi.out .am{color:var(--c8)}
 .spi .mm{grid-column:2/-1;font-size:13px;color:var(--mute)}.spi .ac{display:flex;gap:4px}.spi .ac button{padding:3px 9px;min-height:0;font-size:13px}
 @media(max-width:600px){.spi{grid-template-columns:52px 1fr auto}.spi .ac{grid-column:2/-1}}
-.mmx{display:grid;gap:10px}.mmg{display:grid;grid-auto-flow:column;grid-template-rows:repeat(4,auto);grid-template-columns:7.5em;grid-auto-columns:minmax(0,1fr)}.mmg>*{display:contents}.mmg span{padding:8px 6px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap;font-size:15px}.mmg span:nth-child(4){font-weight:800;border-bottom:0}.mmg .hd0 span{text-align:left;font-weight:700;font-size:14px}.mmg .mh{font-size:13.5px;color:var(--mute);font-weight:700}.mmg .on span{background:color-mix(in srgb,#ffd84a 28%,transparent)}.mmg .on .mh{color:var(--ink)}.mmg .on span:first-child{border-radius:10px 10px 0 0}.mmg .on span:last-child{border-radius:0 0 10px 10px}.mmg button{font:inherit;color:inherit;text-align:inherit;cursor:pointer}.mmg button:hover span{background:var(--card)}.mmg button.on:hover span{background:color-mix(in srgb,#ffd84a 40%,transparent)}.mmg .sum span{background:var(--card)}.mmg .neg{color:#c62f30}.mmg .z{color:var(--mute);font-weight:400!important}
+.mmx{display:grid;gap:10px}.mmt{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 16px}.mmb{background:#ffd84a;color:#101418;border-radius:14px;padding:10px 16px;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px}.mmb span{font-size:14px;font-weight:700}.mmb b{font-size:24px;line-height:1.2;white-space:nowrap}.mmb.neg{background:#c62f30;color:#fff}.mmg{display:grid;grid-auto-flow:column;grid-template-rows:repeat(4,auto);grid-template-columns:7.5em;grid-auto-columns:minmax(0,1fr)}.mmg>*{display:contents}.mmg span{padding:8px 6px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap;font-size:15px}.mmg span:nth-child(4){font-weight:800;border-bottom:0}.mmg .hd0 span{text-align:left;font-weight:700;font-size:14px}.mmg .mh{font-size:13.5px;color:var(--mute);font-weight:700}.mmg .on span{background:color-mix(in srgb,#ffd84a 28%,transparent)}.mmg .on .mh{color:var(--ink)}.mmg .on span:first-child{border-radius:10px 10px 0 0}.mmg .on span:last-child{border-radius:0 0 10px 10px}.mmg button{font:inherit;color:inherit;text-align:inherit;cursor:pointer}.mmg button:hover span{background:var(--card)}.mmg button.on:hover span{background:color-mix(in srgb,#ffd84a 40%,transparent)}.mmg .sum span{background:var(--card)}.mmg .neg{color:#c62f30}.mmg .z{color:var(--mute);font-weight:400!important}
 @media(max-width:900px){.mmg{grid-auto-flow:row;grid-template-rows:none;grid-template-columns:auto repeat(3,minmax(0,1fr))}.mmg .emp{display:none}.mmg span,.mmg span:nth-child(4){border-bottom:1px solid var(--line);padding:11px 6px}.mmg .hd0 span{text-align:right;font-size:13px;color:var(--mute)}.mmg .mh,.mmg .hd0 span:first-child{text-align:left}.mmg .on span:first-child{border-radius:10px 0 0 10px}.mmg .on span:last-child{border-radius:0 10px 10px 0}}
 .lgrid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}.lgrid>.rcp{grid-column:2;grid-row:1;position:sticky;top:var(--rtop,16px)}.lgrid>.lin{grid-column:1;grid-row:1;display:grid;gap:18px;min-width:0}
 .rcp{background:var(--card);border-radius:18px;padding:18px;display:grid;gap:12px}.rcp h3{margin:0;font-size:16px}.rcp .rl{display:grid;gap:3px;padding-bottom:10px;border-bottom:1px solid var(--line)}.rcp .rl p{margin:0;display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--mute)}.rcp .rl p.t{font-size:16px;font-weight:700;color:var(--ink)}.rcp .rl p .num{white-space:nowrap}.rcp .rl em{font-style:normal;font-size:12px;border:1px solid var(--line);border-radius:6px;padding:0 5px;margin-left:5px;white-space:nowrap}
@@ -198,6 +198,7 @@ button:disabled{opacity:.45;cursor:default}
       </div>
       <div class="box nwb"><div class="nwh"><div class="ct">금융자산 추이 <span class="mute small">최근 12개월, 부동산 제외</span></div><div class="nwk" id="nw-k"></div></div><div class="fig"><svg id="nw" role="img" aria-label="금융자산 추이 그래프. 월별 점을 누르면 그달 자산이 보입니다"></svg><div id="nw-tip" class="nw-tip" hidden></div></div><ul class="nwe" id="nw-e" hidden></ul></div>
     </div>
+    <div class="box mmx"><div class="mmt"><div><h2 style="margin:0">월별 저축 가능 금액</h2><span class="small mute">단위: 만원 · 달을 누르면 그 달의 월별 지출로 이동해요</span></div><div class="mmb" id="d-mmb"></div></div><div id="d-mm" class="mmg"></div><p class="small mute" id="d-mmn" style="margin:0"></p></div>
     <div class="box"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:10px"><h2 style="margin:0">자산 구성</h2><span class="small mute" id="alloc-s"></span></div>
       <div class="agrid"><div class="apie"><svg id="pie" viewBox="0 0 340 250" role="img" aria-label="금융자산 구성 원형 그래프"></svg><ul class="aleg" id="aleg"></ul></div><div class="asum"><h3 style="margin:0 0 8px;font-size:16px">현황 요약</h3><ul id="asum"></ul></div></div>
       <div id="alloc"></div></div>
@@ -747,7 +748,8 @@ function rDash(){
   $('#h-a').textContent=t.has?fm(t.fn):'–';$('#h-d').textContent=t.has?fm(t.d):'–';$('#h-re').textContent=t.has?fm(t.re):'–';
   $('#h-y').textContent=t.has&&y.has?(t.fa-y.fa>=0?'+':'-')+fm(Math.abs(t.fa-y.fa)):'–';
   const f=flow(cur);
-  $('#stats').innerHTML=[['수입',fwc(f.i)],['지출',fwc(f.o)],['남은 돈',fwc(f.sv)],[f.save?'저축률 (재테크 포함)':'저축률',f.rate==null?'–':pc(f.rate)]].map(([k,v])=>`<div><span class="small mute">${k}</span><b class="num">${v}</b></div>`).join('');
+  rMonths();
+  $('#stats').innerHTML=[['수입',fwc(f.i)],['지출',fwc(f.o)],['저축 가능 금액',fwc(f.sv)],[f.save?'저축률 (재테크 포함)':'저축률',f.rate==null?'–':pc(f.rate)]].map(([k,v])=>`<div><span class="small mute">${k}</span><b class="num">${v}</b></div>`).join('');
   const fin=t.fa||1;
   rAlloc(t,bm,p);
   {const bm2=bYm(),rc=(peek(cur)?.snap||[]).filter(r=>r.c==='부동산'),rb=((bm2&&peek(bm2)?.snap)||[]).filter(r=>r.c==='부동산'),nm=[...new Set([...rc,...rb].map(r=>r.n))],sm=(L,n)=>L.filter(r=>r.n===n).reduce((x,r)=>x+num(r.a),0);
@@ -1198,9 +1200,10 @@ function rMonths(){
   const cell=(tag,at,cls,h,I,O,ok)=>{const sv=I-O;return `<${tag}${at} class="${cls}"><span class="mh">${h}</span><span class="num${ok&&I?'':' z'}">${ok&&I?w(I):'–'}</span><span class="num${ok?'':' z'}">${ok?w(O):'–'}</span><span class="num${!ok||!I?' z':sv<0?' neg':''}">${ok&&I?w(sv):'–'}</span></${tag}>`};
   let py='';const H=ms.map(m=>{const ok=lActive(m),x=ok?xflow(m):{I:0,O:0},y=m.slice(0,4),h=(y!==py?"’"+y.slice(2)+'년 ':'')+ +m.slice(5)+'월';py=y;if(ok&&x.I){T.I+=x.I;T.O+=x.O;T.n++}
     const say=ok?`수입 ${fw(x.I)}, 지출 ${fw(x.O)}${x.I?`, 저축 가능 ${x.I<x.O?'−':''}${fw(Math.abs(x.I-x.O))}`:''}`:'기록 없음';return cell('button',` type="button" data-mm="${m}" title="${ymL(m)} · ${say}" aria-label="${ymL(m)} ${say}"${m===cur?' aria-current="true"':''}`,(m===cur?'on':'')+(ok||m===cur?'':' emp'),h,x.I,x.O,ok)}).join('');
-  $('#l-mm').innerHTML=`<div class="hd0"><span>월</span><span>수입</span><span>지출</span><span>저축 가능</span></div>${H}${T.n>1?cell('div','','sum','합계',T.I,T.O,true):''}`;
-  $('#l-mmn').textContent='지출은 카드값 + 현금 고정지출(재테크 포함) + 그 외 현금 지출이에요.'+(T.n>1?` 합계는 소득을 적은 ${T.n}개월만 더했고, 한 달 평균 저축 가능 금액은 ${w((T.I-T.O)/T.n)}만원이에요.`:' 지난달도 맨 위에서 달을 골라 소득과 카드값을 적으면 여기에 나와요.')}
-document.addEventListener('click',e=>{const b=e.target.closest?.('[data-mm]');if(b&&b.dataset.mm!==cur)setCur(b.dataset.mm)});
+  $('#l-mm').innerHTML=$('#d-mm').innerHTML=`<div class="hd0"><span>월</span><span>수입</span><span>지출</span><span>저축 가능</span></div>${H}${T.n>1?cell('div','','sum','합계',T.I,T.O,true):''}`;
+  {const x=xflow(cur),ok=lActive(cur)&&x.I>0,sv=x.I-x.O,b=$('#d-mmb');b.classList.toggle('neg',ok&&sv<0);b.innerHTML=`<span>${ymL(cur)} ${ok&&sv<0?'부족한 금액':'저축 가능 금액'}</span><b class="num">${ok?fw(Math.abs(sv)):'소득 입력 전'}</b>`}
+  $('#l-mmn').textContent=$('#d-mmn').textContent='지출은 카드값 + 현금 고정지출(재테크 포함) + 그 외 현금 지출이에요.'+(T.n>1?` 합계는 소득을 적은 ${T.n}개월만 더했고, 한 달 평균 저축 가능 금액은 ${w((T.I-T.O)/T.n)}만원이에요.`:' 월별 지출 탭에서 달마다 소득과 카드값을 적으면 여기에 나와요.')}
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-mm]');if(!b)return;const go=!!b.closest('#d-mm'),m=b.dataset.mm;if(m!==cur)setCur(m);if(go){location.hash='#ledger';window.scrollTo(0,0)}});
 function rLedger(){
   rMonths();
   const lk=!!peek(cur)?.closed;$('#l-lock').hidden=!lk;
